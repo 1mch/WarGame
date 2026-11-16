@@ -17,7 +17,7 @@ object GameConfig {
 
     // Unit properties (in logical points where 350 = screen width)
     const val UNIT_RADIUS = 3.5f
-    const val BASE_SPEED = 62f
+    const val BASE_SPEED = 50f
     const val SPEED_VARIATION = 0.15f
     const val SPAWN_INTERVAL_MS = 50L
     const val CLASH_DESTROY_CHANCE = 0.90f
@@ -28,7 +28,7 @@ object GameConfig {
     const val SEPARATION_RADIUS = 3.0f * UNIT_RADIUS
     const val BOUNDARY_MARGIN = 14f
     const val BOUNDARY_FORCE = 3.0f
-    const val BASE_AVOIDANCE_RADIUS = 44f
+    const val BASE_AVOIDANCE_RADIUS = 35f
     const val BASE_REPEL_WEIGHT = 9.0f
     const val BASE_TANGENT_WEIGHT = 1.5f
     const val OBSTACLE_AVOIDANCE_RADIUS = 44f

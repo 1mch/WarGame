@@ -231,7 +231,7 @@ class CanvasRenderer {
                 baseSelectRingPaint.color = Color.WHITE
             }
 
-            textPaint.textSize = 15f * s
+            textPaint.textSize = 12f * s
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.color = Color.WHITE
             textPaint.setShadowLayer(4f * s, 0f, 1f * s, Color.argb(160, 0, 0, 0))
