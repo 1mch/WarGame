@@ -31,7 +31,7 @@ object GameConfig {
     const val BASE_AVOIDANCE_RADIUS = 35f
     const val BASE_REPEL_WEIGHT = 9.0f
     const val BASE_TANGENT_WEIGHT = 1.5f
-    const val OBSTACLE_AVOIDANCE_RADIUS = 44f
+    const val OBSTACLE_AVOIDANCE_RADIUS = 30f
     const val OBSTACLE_REPEL_WEIGHT = 11.0f
     const val OBSTACLE_TANGENT_WEIGHT = 2.2f
 

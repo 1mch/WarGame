@@ -6,7 +6,7 @@ import org.json.JSONObject
 
 object LevelLoader {
 
-    const val TOTAL_LEVELS = 10
+    const val TOTAL_LEVELS = 11
 
     /**
      * Picks a random level index in 1..TOTAL_LEVELS, avoiding [excludeIndex] so the same map
