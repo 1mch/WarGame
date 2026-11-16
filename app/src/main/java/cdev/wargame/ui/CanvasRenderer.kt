@@ -105,8 +105,8 @@ class CanvasRenderer {
         // 1. Tactical Dark Blue-Black Background (#090D16)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
-        // 2. Tactical Grid
-        val gridSize = 35f * s
+        // 2. Tactical Grid (starts from center, 1 division = 1/7 of logical width = 50f)
+        val gridSize = (GameConfig.LOGICAL_WIDTH / 7f) * s
         var gx = centerX % gridSize
         while (gx < width) {
             canvas.drawLine(gx, 0f, gx, height.toFloat(), gridPaint)

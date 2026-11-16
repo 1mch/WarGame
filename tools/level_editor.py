@@ -60,12 +60,39 @@ from PyQt6.QtWidgets import (
 )
 
 # ---------------------------------------------------------------------------
-# Constants matching GameConfig.kt & Base.kt
+# Constants matching GameConfig.kt & Base.kt (auto-synced from GameConfig.kt)
 # ---------------------------------------------------------------------------
 LOGICAL_WIDTH = 350.0
 LOGICAL_HALF_WIDTH = 175.0
 LOGICAL_HEIGHT = 600.0
 LOGICAL_HALF_HEIGHT = 300.0
+GRID_DIVISIONS_X = 7
+GRID_STEP = LOGICAL_WIDTH / GRID_DIVISIONS_X  # 350 / 7 = 50.0
+
+BASE_AVOIDANCE_RADIUS = 35.0
+OBSTACLE_AVOIDANCE_RADIUS = 30.0
+
+
+def _sync_constants_from_game_config() -> None:
+    """Reads BASE_AVOIDANCE_RADIUS and OBSTACLE_AVOIDANCE_RADIUS directly from GameConfig.kt if present."""
+    global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS
+    script_dir = Path(__file__).resolve().parent
+    cfg_path = script_dir.parent / "app" / "src" / "main" / "java" / "cdev" / "wargame" / "core" / "GameConfig.kt"
+    if not cfg_path.exists():
+        return
+    try:
+        text = cfg_path.read_text(encoding="utf-8")
+        m_base = re.search(r"BASE_AVOIDANCE_RADIUS\s*=\s*([0-9.]+)f?", text)
+        if m_base:
+            BASE_AVOIDANCE_RADIUS = float(m_base.group(1))
+        m_obs = re.search(r"OBSTACLE_AVOIDANCE_RADIUS\s*=\s*([0-9.]+)f?", text)
+        if m_obs:
+            OBSTACLE_AVOIDANCE_RADIUS = float(m_obs.group(1))
+    except Exception:
+        pass
+
+
+_sync_constants_from_game_config()
 
 BASE_RADII = {
     "small": 14.0,
@@ -397,23 +424,36 @@ class BattlefieldCanvas(QWidget):
                 "TOP HUD ZONE (Y: -300 .. -255)",
             )
 
-        # 3. Tactical Grid (every 35 logical points)
-        grid_pen = QPen(QColor(255, 255, 255, 16), 1.0)
+        # 3. Tactical Grid: starts at center (0, 0), 1 division = 1/7 of width (50 logical points)
+        grid_pen = QPen(QColor(255, 255, 255, 18), 1.0)
         painter.setPen(grid_pen)
-        step = 35.0
-        x = -LOGICAL_HALF_WIDTH
-        while x <= LOGICAL_HALF_WIDTH + 0.1:
-            p1 = self.to_screen(x, -LOGICAL_HALF_HEIGHT)
-            p2 = self.to_screen(x, LOGICAL_HALF_HEIGHT)
-            painter.drawLine(p1, p2)
-            x += step
+        step = GRID_STEP  # 350 / 7 = 50.0
 
-        y = -LOGICAL_HALF_HEIGHT
-        while y <= LOGICAL_HALF_HEIGHT + 0.1:
-            p1 = self.to_screen(-LOGICAL_HALF_WIDTH, y)
-            p2 = self.to_screen(LOGICAL_HALF_WIDTH, y)
-            painter.drawLine(p1, p2)
-            y += step
+        # Vertical grid lines outward from center X = 0 (±50, ±100, ±150)
+        dx = step
+        while dx <= LOGICAL_HALF_WIDTH + 0.01:
+            painter.drawLine(
+                self.to_screen(dx, -LOGICAL_HALF_HEIGHT),
+                self.to_screen(dx, LOGICAL_HALF_HEIGHT),
+            )
+            painter.drawLine(
+                self.to_screen(-dx, -LOGICAL_HALF_HEIGHT),
+                self.to_screen(-dx, LOGICAL_HALF_HEIGHT),
+            )
+            dx += step
+
+        # Horizontal grid lines outward from center Y = 0 (±50, ±100, ±150, ±200, ±250, ±300)
+        dy = step
+        while dy <= LOGICAL_HALF_HEIGHT + 0.01:
+            painter.drawLine(
+                self.to_screen(-LOGICAL_HALF_WIDTH, dy),
+                self.to_screen(LOGICAL_HALF_WIDTH, dy),
+            )
+            painter.drawLine(
+                self.to_screen(-LOGICAL_HALF_WIDTH, -dy),
+                self.to_screen(LOGICAL_HALF_WIDTH, -dy),
+            )
+            dy += step
 
         # 4. Center Axes X=0, Y=0
         axis_pen = QPen(QColor(0, 210, 255, 70), 1.2, Qt.PenStyle.DashDotLine)
@@ -459,8 +499,8 @@ class BattlefieldCanvas(QWidget):
             is_sel = self.selected_kind == "obstacle" and self.selected_index == i
 
             if self.show_avoidance:
-                av_rad = (orad + 44.0) * scale
-                painter.setPen(QPen(QColor(244, 63, 94, 55), 1.0, Qt.PenStyle.DotLine))
+                av_rad = (orad + OBSTACLE_AVOIDANCE_RADIUS) * scale
+                painter.setPen(QPen(QColor(244, 63, 94, 65), 1.1, Qt.PenStyle.DotLine))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawEllipse(sp, av_rad, av_rad)
 
@@ -512,8 +552,8 @@ class BattlefieldCanvas(QWidget):
             dark_col = QColor(dark_hex)
 
             if self.show_avoidance:
-                av_rad = (brad + 44.0) * scale
-                painter.setPen(QPen(QColor(0, 210, 255, 45), 1.0, Qt.PenStyle.DotLine))
+                av_rad = (brad + BASE_AVOIDANCE_RADIUS) * scale
+                painter.setPen(QPen(QColor(0, 210, 255, 55), 1.1, Qt.PenStyle.DotLine))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawEllipse(sp, av_rad, av_rad)
 
@@ -780,7 +820,7 @@ class LevelEditorWindow(QMainWindow):
         self.chk_snap.setChecked(True)
         self.chk_snap.toggled.connect(self._on_view_options_changed)
         self.spn_snap = QDoubleSpinBox()
-        self.spn_snap.setRange(1.0, 35.0)
+        self.spn_snap.setRange(1.0, 50.0)
         self.spn_snap.setSingleStep(5.0)
         self.spn_snap.setValue(5.0)
         self.spn_snap.valueChanged.connect(self._on_view_options_changed)
@@ -788,7 +828,9 @@ class LevelEditorWindow(QMainWindow):
         snap_row.addWidget(self.spn_snap)
         view_layout.addLayout(snap_row)
 
-        self.chk_avoidance = QCheckBox("Zobraziť polomer obchádzania (+44)")
+        self.chk_avoidance = QCheckBox(
+            f"Zobraziť polomer obchádzania (Base +{BASE_AVOIDANCE_RADIUS:g} / Obs +{OBSTACLE_AVOIDANCE_RADIUS:g})"
+        )
         self.chk_avoidance.toggled.connect(self._on_view_options_changed)
         view_layout.addWidget(self.chk_avoidance)
 
