@@ -107,7 +107,8 @@ class GameEngine(
                         position = Vector2(b.x, b.y),
                         ownerId = b.ownerId,
                         unitCount = b.initialUnits,
-                        type = type
+                        type = type,
+                        region = b.region
                     )
                 )
             }

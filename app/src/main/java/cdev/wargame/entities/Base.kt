@@ -27,7 +27,8 @@ class Base(
     override var position: Vector2,
     override var ownerId: Int,
     var unitCount: Int,
-    val type: BaseType = BaseType.MEDIUM
+    val type: BaseType = BaseType.MEDIUM,
+    val region: List<Vector2> = emptyList()
 ) : Entity(id, position, type.radius, ownerId) {
 
     val maxUnits: Int = type.maxUnits

@@ -10,12 +10,12 @@ Coordinate System:
   Logical Width:  350  -> X in [-175, +175]
   Logical Height: 600  -> Y in [-300, +300]
   Center Origin:  (0, 0)
+  Grid:           Starts from center (0, 0), 1 division = 1/7 width = 50.0
 """
 
 import copy
 import json
 import math
-import os
 import re
 import sys
 from pathlib import Path
@@ -29,7 +29,6 @@ from PyQt6.QtGui import (
     QFont,
     QKeySequence,
     QPainter,
-    QPainterPath,
     QPen,
     QPolygonF,
     QRadialGradient,
@@ -40,7 +39,6 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
     QFormLayout,
-    QFrame,
     QGroupBox,
     QHBoxLayout,
     QInputDialog,
@@ -128,10 +126,21 @@ def find_levels_dir() -> Path:
     for c in candidates:
         if c.exists():
             return c
-    # Fallback: create in project path
     target = candidates[0]
     target.mkdir(parents=True, exist_ok=True)
     return target
+
+
+def _point_to_segment_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
+    dx = x2 - x1
+    dy = y2 - y1
+    if dx == 0.0 and dy == 0.0:
+        return math.hypot(px - x1, py - y1)
+    t = ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)
+    t = max(0.0, min(1.0, t))
+    proj_x = x1 + t * dx
+    proj_y = y1 + t * dy
+    return math.hypot(px - proj_x, py - proj_y)
 
 
 # ---------------------------------------------------------------------------
@@ -151,11 +160,16 @@ class BattlefieldCanvas(QWidget):
         self.level_data: dict = {"name": "New Level", "bases": [], "obstacles": []}
         self.selected_kind: Optional[str] = None  # "base" or "obstacle"
         self.selected_index: int = -1
+        self.selected_region_vertex: int = -1
 
         self.dragging: bool = False
+        self.dragging_region_vertex: bool = False
         self.drag_offset_x: float = 0.0
         self.drag_offset_y: float = 0.0
         self.drag_snapshot_saved: bool = False
+
+        self.region_edit_mode: bool = False
+        self.move_region_with_base: bool = True
 
         self.snap_to_grid: bool = True
         self.snap_step: float = 5.0
@@ -204,12 +218,27 @@ class BattlefieldCanvas(QWidget):
     def clear_selection(self) -> None:
         self.selected_kind = None
         self.selected_index = -1
+        self.selected_region_vertex = -1
         self.selectionChanged.emit()
         self.update()
 
     # --- Hit testing ---
+    def hit_test_region_vertex(self, lx: float, ly: float) -> int:
+        """Checks if (lx, ly) hits a region vertex handle of the currently selected base."""
+        if self.selected_kind != "base":
+            return -1
+        base = self.get_selected_item()
+        if base is None:
+            return -1
+        reg = base.get("region", [])
+        for idx, pt in enumerate(reg):
+            vx = float(pt.get("x", 0.0))
+            vy = float(pt.get("y", 0.0))
+            if math.hypot(lx - vx, ly - vy) <= 8.0:
+                return idx
+        return -1
+
     def hit_test(self, lx: float, ly: float) -> Tuple[Optional[str], int]:
-        # Check bases (reverse order so top-most is picked first)
         bases = self.level_data.get("bases", [])
         for i in range(len(bases) - 1, -1, -1):
             b = bases[i]
@@ -226,14 +255,97 @@ class BattlefieldCanvas(QWidget):
 
         return None, -1
 
+    # --- Region manipulation helpers ---
+    def generate_ngon_region(self, n_sides: int = 6, radius: float = 60.0) -> None:
+        if self.selected_kind != "base":
+            return
+        base = self.get_selected_item()
+        if base is None:
+            return
+        self.parent_window_push_undo()
+        bx = float(base.get("x", 0.0))
+        by = float(base.get("y", 0.0))
+        pts = []
+        for i in range(n_sides):
+            ang = (2.0 * math.pi * i) / n_sides - math.pi / 2.0
+            vx = max(-LOGICAL_HALF_WIDTH, min(LOGICAL_HALF_WIDTH, self.snap_value(bx + math.cos(ang) * radius)))
+            vy = max(-LOGICAL_HALF_HEIGHT, min(LOGICAL_HALF_HEIGHT, self.snap_value(by + math.sin(ang) * radius)))
+            pts.append({"x": vx, "y": vy})
+        base["region"] = pts
+        self.selected_region_vertex = -1
+        self.dataModified.emit()
+        self.update()
+
+    def clear_selected_base_region(self) -> None:
+        if self.selected_kind != "base":
+            return
+        base = self.get_selected_item()
+        if base is None:
+            return
+        if "region" in base and base["region"]:
+            self.parent_window_push_undo()
+            base.pop("region", None)
+            self.selected_region_vertex = -1
+            self.dataModified.emit()
+            self.update()
+
+    def insert_region_vertex_at(self, lx: float, ly: float) -> None:
+        if self.selected_kind != "base":
+            return
+        base = self.get_selected_item()
+        if base is None:
+            return
+        self.parent_window_push_undo()
+        sx = max(-LOGICAL_HALF_WIDTH, min(LOGICAL_HALF_WIDTH, self.snap_value(lx)))
+        sy = max(-LOGICAL_HALF_HEIGHT, min(LOGICAL_HALF_HEIGHT, self.snap_value(ly)))
+        reg: List[dict] = base.setdefault("region", [])
+        if len(reg) < 3:
+            reg.append({"x": sx, "y": sy})
+            self.selected_region_vertex = len(reg) - 1
+        else:
+            # Find closest edge to insert into
+            best_idx = len(reg)
+            best_dist = float("inf")
+            for i in range(len(reg)):
+                p1 = reg[i]
+                p2 = reg[(i + 1) % len(reg)]
+                d = _point_to_segment_dist(
+                    sx, sy, float(p1["x"]), float(p1["y"]), float(p2["x"]), float(p2["y"])
+                )
+                if d < best_dist:
+                    best_dist = d
+                    best_idx = i + 1
+            reg.insert(best_idx, {"x": sx, "y": sy})
+            self.selected_region_vertex = best_idx
+        self.dataModified.emit()
+        self.update()
+
     # --- Mouse & Keyboard Events ---
     def mousePressEvent(self, event) -> None:
         lx, ly = self.to_logical(event.position().x(), event.position().y())
 
         if event.button() == Qt.MouseButton.LeftButton:
+            # 1. Check if user clicked on a region vertex handle of the currently selected base
+            v_idx = self.hit_test_region_vertex(lx, ly)
+            if v_idx >= 0:
+                self.selected_region_vertex = v_idx
+                self.dragging_region_vertex = True
+                self.drag_snapshot_saved = False
+                self.update()
+                return
+
+            # 2. If in region_edit_mode and a base is selected, clicking empty space inserts a region vertex
+            if self.region_edit_mode and self.selected_kind == "base":
+                kind, idx = self.hit_test(lx, ly)
+                if not (kind == "base" and idx == self.selected_index):
+                    self.insert_region_vertex_at(lx, ly)
+                    return
+
+            # 3. Standard base / obstacle selection & dragging
             kind, idx = self.hit_test(lx, ly)
             self.selected_kind = kind
             self.selected_index = idx
+            self.selected_region_vertex = -1
             self.selectionChanged.emit()
 
             item = self.get_selected_item()
@@ -245,12 +357,28 @@ class BattlefieldCanvas(QWidget):
             self.update()
 
         elif event.button() == Qt.MouseButton.RightButton:
+            # Right-clicking a region vertex deletes that vertex
+            v_idx = self.hit_test_region_vertex(lx, ly)
+            if v_idx >= 0 and self.selected_kind == "base":
+                base = self.get_selected_item()
+                if base is not None and "region" in base:
+                    self.parent_window_push_undo()
+                    base["region"].pop(v_idx)
+                    if not base["region"]:
+                        base.pop("region", None)
+                    self.selected_region_vertex = -1
+                    self.dataModified.emit()
+                    self.update()
+                return
+
             kind, idx = self.hit_test(lx, ly)
             if kind is None:
-                # Quick add base at right-click position
                 sx = max(-LOGICAL_HALF_WIDTH, min(LOGICAL_HALF_WIDTH, self.snap_value(lx)))
                 sy = max(-LOGICAL_HALF_HEIGHT, min(LOGICAL_HALF_HEIGHT, self.snap_value(ly)))
-                self.add_base_at(sx, sy)
+                if self.region_edit_mode and self.selected_kind == "base":
+                    self.insert_region_vertex_at(sx, sy)
+                else:
+                    self.add_base_at(sx, sy)
 
     def mouseMoveEvent(self, event) -> None:
         lx, ly = self.to_logical(event.position().x(), event.position().y())
@@ -258,28 +386,66 @@ class BattlefieldCanvas(QWidget):
         self.hover_logical_y = ly
         self.cursorMoved.emit(lx, ly)
 
+        if self.dragging_region_vertex and self.selected_kind == "base":
+            base = self.get_selected_item()
+            if base is not None:
+                reg = base.get("region", [])
+                if 0 <= self.selected_region_vertex < len(reg):
+                    if not self.drag_snapshot_saved:
+                        self.parent_window_push_undo()
+                        self.drag_snapshot_saved = True
+                    nx = max(-LOGICAL_HALF_WIDTH, min(LOGICAL_HALF_WIDTH, self.snap_value(lx)))
+                    ny = max(-LOGICAL_HALF_HEIGHT, min(LOGICAL_HALF_HEIGHT, self.snap_value(ly)))
+                    reg[self.selected_region_vertex]["x"] = nx
+                    reg[self.selected_region_vertex]["y"] = ny
+                    self.dataModified.emit()
+                    self.update()
+            return
+
         if self.dragging:
             item = self.get_selected_item()
             if item is not None:
                 if not self.drag_snapshot_saved:
                     self.parent_window_push_undo()
                     self.drag_snapshot_saved = True
+                old_x = float(item["x"])
+                old_y = float(item["y"])
                 nx = self.snap_value(lx + self.drag_offset_x)
                 ny = self.snap_value(ly + self.drag_offset_y)
                 nx = max(-LOGICAL_HALF_WIDTH, min(LOGICAL_HALF_WIDTH, nx))
                 ny = max(-LOGICAL_HALF_HEIGHT, min(LOGICAL_HALF_HEIGHT, ny))
+                dx = nx - old_x
+                dy = ny - old_y
                 item["x"] = nx
                 item["y"] = ny
+
+                if self.selected_kind == "base" and self.move_region_with_base and "region" in item:
+                    for pt in item["region"]:
+                        pt["x"] = round(float(pt["x"]) + dx, 1)
+                        pt["y"] = round(float(pt["y"]) + dy, 1)
+
                 self.dataModified.emit()
                 self.update()
 
     def mouseReleaseEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self.dragging = False
+            self.dragging_region_vertex = False
             self.drag_snapshot_saved = False
 
     def keyPressEvent(self, event) -> None:
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
+            if self.selected_kind == "base" and self.selected_region_vertex >= 0:
+                base = self.get_selected_item()
+                if base and "region" in base and 0 <= self.selected_region_vertex < len(base["region"]):
+                    self.parent_window_push_undo()
+                    base["region"].pop(self.selected_region_vertex)
+                    if not base["region"]:
+                        base.pop("region", None)
+                    self.selected_region_vertex = -1
+                    self.dataModified.emit()
+                    self.update()
+                    return
             self.delete_selected()
         elif event.key() == Qt.Key.Key_B:
             sx = max(-LOGICAL_HALF_WIDTH, min(LOGICAL_HALF_WIDTH, self.snap_value(self.hover_logical_x)))
@@ -321,6 +487,7 @@ class BattlefieldCanvas(QWidget):
         )
         self.selected_kind = "base"
         self.selected_index = len(bases) - 1
+        self.selected_region_vertex = -1
         self.selectionChanged.emit()
         self.dataModified.emit()
         self.update()
@@ -340,6 +507,7 @@ class BattlefieldCanvas(QWidget):
         )
         self.selected_kind = "obstacle"
         self.selected_index = len(obs) - 1
+        self.selected_region_vertex = -1
         self.selectionChanged.emit()
         self.dataModified.emit()
         self.update()
@@ -374,6 +542,12 @@ class BattlefieldCanvas(QWidget):
             cloned["id"] = self._next_id("b", bases)
             cloned["x"] = mx
             cloned["y"] = my
+            if "region" in cloned and isinstance(cloned["region"], list):
+                for pt in cloned["region"]:
+                    if flip_x:
+                        pt["x"] = -float(pt.get("x", 0.0))
+                    if flip_y:
+                        pt["y"] = -float(pt.get("y", 0.0))
             bases.append(cloned)
             self.selected_index = len(bases) - 1
         elif self.selected_kind == "obstacle":
@@ -429,7 +603,6 @@ class BattlefieldCanvas(QWidget):
         painter.setPen(grid_pen)
         step = GRID_STEP  # 350 / 7 = 50.0
 
-        # Vertical grid lines outward from center X = 0 (±50, ±100, ±150)
         dx = step
         while dx <= LOGICAL_HALF_WIDTH + 0.01:
             painter.drawLine(
@@ -442,7 +615,6 @@ class BattlefieldCanvas(QWidget):
             )
             dx += step
 
-        # Horizontal grid lines outward from center Y = 0 (±50, ±100, ±150, ±200, ±250, ±300)
         dy = step
         while dy <= LOGICAL_HALF_HEIGHT + 0.01:
             painter.drawLine(
@@ -467,26 +639,41 @@ class BattlefieldCanvas(QWidget):
             self.to_screen(0, LOGICAL_HALF_HEIGHT),
         )
 
+        # 4.5 Draw Base Territory Regions (visual n-gon colored by base owner faction)
+        bases = self.level_data.get("bases", [])
+        for i, b in enumerate(bases):
+            reg = b.get("region", [])
+            if len(reg) >= 2:
+                owner = int(b.get("ownerId", 0))
+                _, primary_hex, _, _ = FACTIONS.get(owner, FACTIONS[0])
+                is_sel = self.selected_kind == "base" and self.selected_index == i
+
+                poly = QPolygonF()
+                for pt in reg:
+                    poly.append(self.to_screen(float(pt.get("x", 0.0)), float(pt.get("y", 0.0))))
+
+                fill_col = QColor(primary_hex)
+                fill_col.setAlpha(68 if is_sel else (34 if owner == 0 else 50))
+                stroke_col = QColor(primary_hex)
+                stroke_col.setAlpha(210 if is_sel else (105 if owner == 0 else 160))
+
+                painter.setBrush(QBrush(fill_col) if len(reg) >= 3 else Qt.BrushStyle.NoBrush)
+                painter.setPen(QPen(stroke_col, 2.2 if is_sel else 1.6))
+                painter.drawPolygon(poly)
+
         # Battlefield Border (-175..+175, -300..+300)
         border_pen = QPen(QColor("#334155"), 1.8)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(border_pen)
         painter.drawRect(field_rect)
 
         # Edge coordinate labels
         painter.setFont(QFont("Consolas", 8))
         painter.setPen(QColor("#64748B"))
-        painter.drawText(
-            QPointF(field_rect.left() + 4, cy - 4), "-175"
-        )
-        painter.drawText(
-            QPointF(field_rect.right() - 28, cy - 4), "+175"
-        )
-        painter.drawText(
-            QPointF(cx + 4, field_rect.top() + 12), "Y = -300"
-        )
-        painter.drawText(
-            QPointF(cx + 4, field_rect.bottom() - 6), "Y = +300"
-        )
+        painter.drawText(QPointF(field_rect.left() + 4, cy - 4), "-175")
+        painter.drawText(QPointF(field_rect.right() - 28, cy - 4), "+175")
+        painter.drawText(QPointF(cx + 4, field_rect.top() + 12), "Y = -300")
+        painter.drawText(QPointF(cx + 4, field_rect.bottom() - 6), "Y = +300")
 
         # 5. Draw Obstacles
         obstacles = self.level_data.get("obstacles", [])
@@ -504,7 +691,6 @@ class BattlefieldCanvas(QWidget):
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawEllipse(sp, av_rad, av_rad)
 
-            # Octagon rock
             poly = QPolygonF()
             for k in range(8):
                 ang = k * math.pi / 4.0
@@ -533,7 +719,6 @@ class BattlefieldCanvas(QWidget):
                 )
 
         # 6. Draw Bases
-        bases = self.level_data.get("bases", [])
         for i, b in enumerate(bases):
             bx = float(b.get("x", 0.0))
             by = float(b.get("y", 0.0))
@@ -601,6 +786,21 @@ class BattlefieldCanvas(QWidget):
                     f"{b.get('id', '')} ({bx:.0f},{by:.0f})",
                 )
 
+            # 7. Draw interactive vertex handles for the selected base's region
+            if is_sel and "region" in b:
+                reg = b["region"]
+                for v_idx, pt in enumerate(reg):
+                    vx = float(pt.get("x", 0.0))
+                    vy = float(pt.get("y", 0.0))
+                    vp = self.to_screen(vx, vy)
+                    is_v_sel = v_idx == self.selected_region_vertex
+                    painter.setBrush(QBrush(QColor("#FFC629") if is_v_sel else QColor("#00D2FF")))
+                    painter.setPen(QPen(QColor("#090D16"), 1.5))
+                    painter.drawEllipse(vp, 6.0 if is_v_sel else 5.0, 6.0 if is_v_sel else 5.0)
+                    painter.setFont(QFont("Consolas", 7, QFont.Weight.Bold))
+                    painter.setPen(QColor("#FFC629"))
+                    painter.drawText(QPointF(vp.x() + 7, vp.y() - 5), f"v{v_idx}")
+
 
 # ---------------------------------------------------------------------------
 # Main Editor Window
@@ -615,7 +815,7 @@ class LevelEditorWindow(QMainWindow):
         self._updating_ui: bool = False
 
         self.setWindowTitle("WarGame.io — Tactical Level Editor (350 × 600 | Center 0,0)")
-        self.resize(1220, 820)
+        self.resize(1260, 860)
         self._apply_dark_theme()
 
         self.canvas = BattlefieldCanvas(self)
@@ -685,6 +885,11 @@ class LevelEditorWindow(QMainWindow):
             QPushButton:hover {
                 background-color: #283548;
                 border-color: #00D2FF;
+            }
+            QPushButton:checked {
+                background-color: #0284C7;
+                border-color: #38BDF8;
+                color: #FFFFFF;
             }
             QPushButton#primaryBtn {
                 background-color: #FFC629;
@@ -848,7 +1053,8 @@ class LevelEditorWindow(QMainWindow):
 
         # 3. Base Inspector Group
         self.grp_base = QGroupBox("Vybraná Základňa (Base)")
-        base_form = QFormLayout(self.grp_base)
+        base_vbox = QVBoxLayout(self.grp_base)
+        base_form = QFormLayout()
 
         self.ed_base_id = QLineEdit()
         self.ed_base_id.textEdited.connect(self._apply_inspector_to_selected)
@@ -885,6 +1091,54 @@ class LevelEditorWindow(QMainWindow):
         self.cmb_base_type.currentTextChanged.connect(self._apply_inspector_to_selected)
         base_form.addRow("Veľkosť (type):", self.cmb_base_type)
 
+        base_vbox.addLayout(base_form)
+
+        # --- Sub-box: Region (N-gon) for Selected Base ---
+        grp_reg = QGroupBox("Región Základne (Vizuálny N-uholník)")
+        reg_layout = QVBoxLayout(grp_reg)
+
+        self.lbl_reg_info = QLabel("Vrcholy: 0 (žiadny región)")
+        self.lbl_reg_info.setStyleSheet("color: #38BDF8;")
+        reg_layout.addWidget(self.lbl_reg_info)
+
+        ngon_row = QHBoxLayout()
+        ngon_row.addWidget(QLabel("N:"))
+        self.spn_ngon_sides = QSpinBox()
+        self.spn_ngon_sides.setRange(3, 24)
+        self.spn_ngon_sides.setValue(6)
+        ngon_row.addWidget(self.spn_ngon_sides)
+
+        ngon_row.addWidget(QLabel("R:"))
+        self.spn_ngon_radius = QDoubleSpinBox()
+        self.spn_ngon_radius.setRange(20.0, 220.0)
+        self.spn_ngon_radius.setSingleStep(5.0)
+        self.spn_ngon_radius.setValue(60.0)
+        ngon_row.addWidget(self.spn_ngon_radius)
+
+        btn_gen_ngon = QPushButton("🔷 Vytvoriť N-uholník")
+        btn_gen_ngon.clicked.connect(
+            lambda: self.canvas.generate_ngon_region(
+                self.spn_ngon_sides.value(), self.spn_ngon_radius.value()
+            )
+        )
+        ngon_row.addWidget(btn_gen_ngon)
+        reg_layout.addLayout(ngon_row)
+
+        self.btn_edit_region_pts = QPushButton("✏️ Pridávať vrcholy klikom do mapy")
+        self.btn_edit_region_pts.setCheckable(True)
+        self.btn_edit_region_pts.toggled.connect(self._on_region_edit_toggled)
+        reg_layout.addWidget(self.btn_edit_region_pts)
+
+        self.chk_move_reg = QCheckBox("Posúvať región spolu so základňou")
+        self.chk_move_reg.setChecked(True)
+        self.chk_move_reg.toggled.connect(self._on_view_options_changed)
+        reg_layout.addWidget(self.chk_move_reg)
+
+        btn_clear_reg = QPushButton("🗑 Vymazať región základne")
+        btn_clear_reg.clicked.connect(self.canvas.clear_selected_base_region)
+        reg_layout.addWidget(btn_clear_reg)
+
+        base_vbox.addWidget(grp_reg)
         right_layout.addWidget(self.grp_base)
 
         # 4. Obstacle Inspector Group
@@ -943,15 +1197,15 @@ class LevelEditorWindow(QMainWindow):
         right_layout.addStretch(1)
 
         help_lbl = QLabel(
-            "💡 Tip: Pravý klik do mapy = rýchle pridanie základne.\n"
-            "Kláves 'B' = nová základňa na kurzore, 'O' = nová prekážka."
+            "💡 Tip: Vrcholy regiónu (v0, v1...) môžeš kedykoľvek ťahať myšou.\n"
+            "Pravý klik na vrchol regiónu = vymaže daný vrchol."
         )
         help_lbl.setStyleSheet("color: #64748B; font-size: 11px;")
         help_lbl.setWordWrap(True)
         right_layout.addWidget(help_lbl)
 
         splitter.addWidget(right_widget)
-        splitter.setSizes([250, 620, 350])
+        splitter.setSizes([240, 620, 400])
 
         self.status_bar = QStatusBar(self)
         self.setStatusBar(self.status_bar)
@@ -1027,7 +1281,6 @@ class LevelEditorWindow(QMainWindow):
             formatted = json.dumps(self.canvas.level_data, indent=2, ensure_ascii=False) + "\n"
             self.current_file.write_text(formatted, encoding="utf-8")
             self.status_bar.showMessage(f"✅ Uložené do {self.current_file.name}", 4000)
-            # Update display title in list
             cur_item = self.level_list.currentItem()
             if cur_item is not None:
                 cur_item.setText(f"{self.current_file.name}  —  {self.canvas.level_data.get('name', '')}")
@@ -1083,18 +1336,24 @@ class LevelEditorWindow(QMainWindow):
             return
         self.canvas.level_data["name"] = text
 
+    def _on_region_edit_toggled(self, checked: bool) -> None:
+        self.canvas.region_edit_mode = checked
+        self.canvas.update()
+
     def _on_view_options_changed(self) -> None:
         self.canvas.snap_to_grid = self.chk_snap.isChecked()
         self.canvas.snap_step = self.spn_snap.value()
         self.canvas.show_avoidance = self.chk_avoidance.isChecked()
         self.canvas.show_hud_zone = self.chk_hud.isChecked()
         self.canvas.show_coords_on_nodes = self.chk_coords.isChecked()
+        self.canvas.move_region_with_base = self.chk_move_reg.isChecked()
         self.canvas.update()
 
     def _on_cursor_moved(self, lx: float, ly: float) -> None:
         fname = self.current_file.name if self.current_file else "-"
+        mode_str = " [REŽIM PRIDÁVANIA VRCHOLOV REGIÓNU]" if self.canvas.region_edit_mode else ""
         self.status_bar.showMessage(
-            f"Súbor: {fname}   |   Kurzor: X = {lx:+.1f}, Y = {ly:+.1f}   |   Rozsah poľa: X ∈ [-175, +175], Y ∈ [-300, +300]"
+            f"Súbor: {fname}   |   Kurzor: X = {lx:+.1f}, Y = {ly:+.1f}   |   Mriežka: 50b (1/7 šírky){mode_str}"
         )
 
     def _on_canvas_data_modified(self) -> None:
@@ -1117,6 +1376,11 @@ class LevelEditorWindow(QMainWindow):
             self.spn_base_units.setValue(int(item.get("initialUnits", 10)))
             btype = str(item.get("type", "medium")).lower()
             self.cmb_base_type.setCurrentText(btype)
+
+            reg = item.get("region", [])
+            self.lbl_reg_info.setText(
+                f"Vrcholy regiónu: {len(reg)}" if reg else "Vrcholy: 0 (žiadny región)"
+            )
         elif self.canvas.selected_kind == "obstacle" and item is not None:
             self.grp_base.setVisible(False)
             self.grp_obs.setVisible(True)
@@ -1136,12 +1400,24 @@ class LevelEditorWindow(QMainWindow):
         if item is None:
             return
         if self.canvas.selected_kind == "base":
+            old_x = float(item.get("x", 0.0))
+            old_y = float(item.get("y", 0.0))
+            new_x = round(self.spn_base_x.value(), 1)
+            new_y = round(self.spn_base_y.value(), 1)
+            dx = new_x - old_x
+            dy = new_y - old_y
+
             item["id"] = self.ed_base_id.text().strip() or "b"
-            item["x"] = round(self.spn_base_x.value(), 1)
-            item["y"] = round(self.spn_base_y.value(), 1)
+            item["x"] = new_x
+            item["y"] = new_y
             item["ownerId"] = int(self.cmb_base_owner.currentData())
             item["initialUnits"] = int(self.spn_base_units.value())
             item["type"] = self.cmb_base_type.currentText()
+
+            if self.canvas.move_region_with_base and "region" in item and (dx != 0.0 or dy != 0.0):
+                for pt in item["region"]:
+                    pt["x"] = round(float(pt["x"]) + dx, 1)
+                    pt["y"] = round(float(pt["y"]) + dy, 1)
         elif self.canvas.selected_kind == "obstacle":
             item["id"] = self.ed_obs_id.text().strip() or "obs"
             item["x"] = round(self.spn_obs_x.value(), 1)
@@ -1159,4 +1435,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

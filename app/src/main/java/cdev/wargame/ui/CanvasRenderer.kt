@@ -75,6 +75,14 @@ class CanvasRenderer {
         style = Paint.Style.STROKE
         color = Color.parseColor("#475569")
     }
+    private val regionFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val regionStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
 
     private val arcRect = RectF()
     private val path = Path()
@@ -125,6 +133,29 @@ class CanvasRenderer {
     }
 
     private fun renderGameElements(canvas: Canvas, engine: GameEngine, now: Long) {
+        // 2.5 Base Territory Regions (visual n-gon colored by base owner faction)
+        regionStrokePaint.strokeWidth = 1.6f * s
+        for (base in engine.bases) {
+            val reg = base.region
+            if (reg.size >= 3) {
+                val faction = GameConfig.getFaction(base.ownerId)
+                path.reset()
+                path.moveTo(toScreenX(reg[0].x), toScreenY(reg[0].y))
+                for (i in 1 until reg.size) {
+                    path.lineTo(toScreenX(reg[i].x), toScreenY(reg[i].y))
+                }
+                path.close()
+
+                regionFillPaint.color = faction.primaryColor
+                regionFillPaint.alpha = if (base.ownerId == 0) 20 else 30
+                canvas.drawPath(path, regionFillPaint)
+
+                regionStrokePaint.color = faction.primaryColor
+                regionStrokePaint.alpha = if (base.ownerId == 0) 60 else 120
+                canvas.drawPath(path, regionStrokePaint)
+            }
+        }
+
         // 3. Laser Drag Tethers
         if (engine.screenState == ScreenState.PLAYING && engine.dragState.active && engine.dragState.startBases.isNotEmpty()) {
             val targetScreenX = if (engine.dragState.hoverBase != null) {

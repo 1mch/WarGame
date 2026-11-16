@@ -1,7 +1,9 @@
 package cdev.wargame.levels
 
 import android.content.Context
+import cdev.wargame.core.Vector2
 import kotlin.random.Random
+import org.json.JSONArray
 import org.json.JSONObject
 
 object LevelLoader {
@@ -45,6 +47,7 @@ object LevelLoader {
         if (basesArray != null) {
             for (i in 0 until basesArray.length()) {
                 val b = basesArray.getJSONObject(i)
+                val regionPts = parseRegion(b.optJSONArray("region"))
                 basesList.add(
                     BaseDef(
                         id = b.optString("id", "b$i"),
@@ -52,7 +55,8 @@ object LevelLoader {
                         y = b.getDouble("y").toFloat(),
                         ownerId = b.getInt("ownerId"),
                         initialUnits = b.getInt("initialUnits"),
-                        type = b.optString("type", "medium")
+                        type = b.optString("type", "medium"),
+                        region = regionPts
                     )
                 )
             }
@@ -76,5 +80,28 @@ object LevelLoader {
         }
 
         return LevelData(cleanName, basesList, obsList)
+    }
+
+    private fun parseRegion(regionArray: JSONArray?): List<Vector2> {
+        if (regionArray == null || regionArray.length() < 3) return emptyList()
+        val points = mutableListOf<Vector2>()
+        for (i in 0 until regionArray.length()) {
+            val item = regionArray.get(i)
+            when (item) {
+                is JSONObject -> {
+                    val rx = item.optDouble("x", 0.0).toFloat()
+                    val ry = item.optDouble("y", 0.0).toFloat()
+                    points.add(Vector2(rx, ry))
+                }
+                is JSONArray -> {
+                    if (item.length() >= 2) {
+                        val rx = item.optDouble(0, 0.0).toFloat()
+                        val ry = item.optDouble(1, 0.0).toFloat()
+                        points.add(Vector2(rx, ry))
+                    }
+                }
+            }
+        }
+        return points
     }
 }
