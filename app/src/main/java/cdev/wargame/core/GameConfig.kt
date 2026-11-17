@@ -44,6 +44,14 @@ object GameConfig {
     const val DEFAULT_LEVEL_WEIGHT = 100
     const val END_LEVEL_MODAL_DELAY_MS = 1500L
 
+    // AI decision parameters
+    const val AI_DECISION_MIN_MS = 2000f
+    const val AI_DECISION_RANDOM_MS = 1000f
+    const val AI_MIN_UNITS_TO_ATTACK = 8
+    const val AI_SEND_RATIO_ONE_THIRD = 1f / 3f
+    const val AI_SEND_RATIO_TWO_THIRDS = 2f / 3f
+    const val AI_SEND_RATIO_ALL = 1.0f
+
     // Base Region (territory polygon) gameplay & visual parameters
     const val REGION_ENEMY_SPEED_MULTIPLIER = 0.5f
     const val NEUTRAL_REGION_SLOWS_UNITS = false
