@@ -23,6 +23,10 @@ object GameConfig {
     const val CLASH_DESTROY_CHANCE = 0.90f
     const val CANCEL_SENDING_ON_BASE_CLICK = true
 
+    // Audio configuration
+    const val SOUND_REPEAT_COOLDOWN_MS = 55L
+    const val SOUND_MASTER_VOLUME = 0.38f
+
     // Steering behavior weights & radii (in logical points)
     const val SEEK_WEIGHT = 5.0f
     const val SEPARATION_WEIGHT = 7.5f

@@ -4,6 +4,9 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.SystemClock
+import cdev.wargame.core.GameConfig
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.math.PI
 import kotlin.math.exp
@@ -12,30 +15,57 @@ import kotlin.math.sin
 class SoundManager(context: Context? = null) {
 
     var isMuted: Boolean = false
-    private val executor = Executors.newFixedThreadPool(2)
+    private val audioThread = Executors.newSingleThreadExecutor()
     private val sampleRate = 32000
 
-    private val soundBuffers = mutableMapOf<String, ByteArray>()
+    private val soundTracks = ConcurrentHashMap<String, AudioTrack>()
+    private val lastPlayTimeMs = ConcurrentHashMap<String, Long>()
 
     init {
-        // Pre-generate soft, warm 16-bit PCM procedural sounds
-        executor.execute {
-            soundBuffers["drag_select"] = generateSoftBlip(587f, 75)       // Warm D5 bell blip
-            soundBuffers["dispatched"] = generateSoftWhoosh(520f, 220f, 130) // Gentle downward air-glide
-            soundBuffers["clash"] = generateSoftClash(150f, 50)             // Low soft acoustic thud
-            soundBuffers["reinforce"] = generateSoftChime(listOf(523f, 659f), 100) // Warm C-E harmonic
-            soundBuffers["hit"] = generateSoftTap(120f, 45)                // Mellow shield absorption tap
-            soundBuffers["captured"] = generateWarmChord(listOf(330f, 392f, 523f), 300) // Lush E-G-C major triad
-            soundBuffers["lost"] = generateWarmChord(listOf(311f, 261f, 196f), 320)     // Soft mellow low descent
-            soundBuffers["victory"] = generateWarmFanfare(listOf(392f, 523f, 659f, 784f), 550) // Triumphant yet soft
-            soundBuffers["defeat"] = generateWarmChord(listOf(220f, 196f, 146f), 500)
+        // Pre-generate soft, warm 16-bit PCM procedural sounds and static AudioTracks once
+        audioThread.execute {
+            registerStaticTrack("drag_select", generateSoftBlip(587f, 75))
+            registerStaticTrack("dispatched", generateSoftWhoosh(520f, 220f, 130))
+            registerStaticTrack("clash", generateSoftClash(150f, 50))
+            registerStaticTrack("reinforce", generateSoftChime(listOf(523f, 659f), 85))
+            registerStaticTrack("hit", generateSoftTap(120f, 45))
+            registerStaticTrack("captured", generateWarmChord(listOf(330f, 392f, 523f), 300))
+            registerStaticTrack("lost", generateWarmChord(listOf(311f, 261f, 196f), 320))
+            registerStaticTrack("victory", generateWarmFanfare(listOf(392f, 523f, 659f, 784f), 550))
+            registerStaticTrack("defeat", generateWarmChord(listOf(220f, 196f, 146f), 500))
+        }
+    }
+
+    private fun registerStaticTrack(key: String, bytes: ByteArray) {
+        try {
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_GAME)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(sampleRate)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .build()
+                )
+                .setBufferSizeInBytes(bytes.size)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build()
+
+            track.write(bytes, 0, bytes.size)
+            soundTracks[key] = track
+        } catch (_: Exception) {
         }
     }
 
     /**
      * Converts a list of float audio samples (-1.0f to 1.0f) to 16-bit PCM byte array (little-endian).
      */
-    private fun toPcm16(samples: FloatArray, masterVolume: Float = 0.38f): ByteArray {
+    private fun toPcm16(samples: FloatArray, masterVolume: Float = GameConfig.SOUND_MASTER_VOLUME): ByteArray {
         val bytes = ByteArray(samples.size * 2)
         for (i in samples.indices) {
             val clamped = (samples[i] * masterVolume).coerceIn(-1.0f, 1.0f)
@@ -52,7 +82,7 @@ class SoundManager(context: Context? = null) {
     private fun generateSoftBlip(freq: Float, durationMs: Int): ByteArray {
         val count = (sampleRate * (durationMs / 1000f)).toInt().coerceAtLeast(1)
         val samples = FloatArray(count)
-        val attackSamples = (sampleRate * 0.008f).toInt().coerceAtLeast(1) // 8ms soft attack
+        val attackSamples = (sampleRate * 0.008f).toInt().coerceAtLeast(1)
 
         for (i in 0 until count) {
             val t = i.toDouble() / sampleRate
@@ -60,7 +90,6 @@ class SoundManager(context: Context? = null) {
                 0.5f * (1f - kotlin.math.cos((i.toFloat() / attackSamples) * PI.toFloat()))
             } else 1.0f
             val decay = exp(-5.5 * (i.toDouble() / count)).toFloat()
-            // Pure fundamental sine with soft overtone
             val wave = sin(2.0 * PI * freq * t).toFloat() + 0.25f * sin(2.0 * PI * (freq * 2f) * t).toFloat()
             samples[i] = wave * attack * decay
         }
@@ -158,7 +187,7 @@ class SoundManager(context: Context? = null) {
     private fun generateWarmChord(freqs: List<Float>, durationMs: Int): ByteArray {
         val count = (sampleRate * (durationMs / 1000f)).toInt().coerceAtLeast(1)
         val samples = FloatArray(count)
-        val attackSamples = (sampleRate * 0.035f).toInt().coerceAtLeast(1) // 35ms warm attack
+        val attackSamples = (sampleRate * 0.035f).toInt().coerceAtLeast(1)
 
         for (i in 0 until count) {
             val t = i.toDouble() / sampleRate
@@ -204,35 +233,29 @@ class SoundManager(context: Context? = null) {
         return toPcm16(samples, 0.35f)
     }
 
-    private fun playPcm(key: String) {
+    /**
+     * Plays a pre-loaded static AudioTrack immediately without blocking or queuing delayed tasks.
+     */
+    private fun playPcm(key: String, minCooldownMs: Long = 0L) {
         if (isMuted) return
-        executor.execute {
-            val bytes = soundBuffers[key] ?: return@execute
-            try {
-                val track = AudioTrack.Builder()
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_GAME)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build()
-                    )
-                    .setAudioFormat(
-                        AudioFormat.Builder()
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(sampleRate)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                            .build()
-                    )
-                    .setBufferSizeInBytes(bytes.size)
-                    .setTransferMode(AudioTrack.MODE_STATIC)
-                    .build()
 
-                track.write(bytes, 0, bytes.size)
+        val now = SystemClock.elapsedRealtime()
+        if (minCooldownMs > 0L) {
+            val last = lastPlayTimeMs[key] ?: 0L
+            if (now - last < minCooldownMs) {
+                return
+            }
+        }
+        lastPlayTimeMs[key] = now
+
+        audioThread.execute {
+            val track = soundTracks[key] ?: return@execute
+            try {
+                if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                    track.stop()
+                }
+                track.reloadStaticData()
                 track.play()
-                // Auto-cleanup after audio ends
-                Thread.sleep((bytes.size.toLong() * 1000L / (sampleRate * 2)) + 30)
-                track.stop()
-                track.release()
             } catch (_: Exception) {
             }
         }
@@ -240,15 +263,22 @@ class SoundManager(context: Context? = null) {
 
     fun playDragSelect() = playPcm("drag_select")
     fun playUnitsDispatched() = playPcm("dispatched")
-    fun playUnitClash() = playPcm("clash")
-    fun playBaseReinforce() = playPcm("reinforce")
-    fun playBaseHit() = playPcm("hit")
+    fun playUnitClash() = playPcm("clash", GameConfig.SOUND_REPEAT_COOLDOWN_MS)
+    fun playBaseReinforce() = playPcm("reinforce", GameConfig.SOUND_REPEAT_COOLDOWN_MS)
+    fun playBaseHit() = playPcm("hit", GameConfig.SOUND_REPEAT_COOLDOWN_MS)
     fun playBaseCaptured() = playPcm("captured")
     fun playBaseLost() = playPcm("lost")
     fun playVictory() = playPcm("victory")
     fun playDefeat() = playPcm("defeat")
 
     fun release() {
-        executor.shutdownNow()
+        audioThread.shutdownNow()
+        for (track in soundTracks.values) {
+            try {
+                track.release()
+            } catch (_: Exception) {
+            }
+        }
+        soundTracks.clear()
     }
 }
