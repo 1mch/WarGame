@@ -1,0 +1,101 @@
+# -*- coding: utf-8 -*-
+"""
+Configuration and constants for the WarGame Level Editor.
+Automatically syncs gameplay parameters from app/src/main/java/cdev/wargame/core/GameConfig.kt.
+"""
+
+import math
+import re
+from pathlib import Path
+from typing import Dict, Tuple
+
+LOGICAL_WIDTH = 350.0
+LOGICAL_HALF_WIDTH = 175.0
+LOGICAL_HEIGHT = 600.0
+LOGICAL_HALF_HEIGHT = 300.0
+GRID_DIVISIONS_X = 7
+GRID_STEP = LOGICAL_WIDTH / GRID_DIVISIONS_X  # 350 / 7 = 50.0
+
+BASE_AVOIDANCE_RADIUS = 35.0
+OBSTACLE_AVOIDANCE_RADIUS = 30.0
+REGION_ENEMY_SPEED_MULTIPLIER = 0.5
+DEFAULT_LEVEL_WEIGHT = 100
+
+BASE_RADII: Dict[str, float] = {
+    "small": 14.0,
+    "medium": 18.0,
+    "large": 23.0,
+}
+
+BASE_MAX_UNITS: Dict[str, int] = {
+    "small": 25,
+    "medium": 50,
+    "large": 100,
+}
+
+FACTIONS: Dict[int, Tuple[str, str, str, str]] = {
+    # ownerId: (Label, primaryHex, glowHex, darkHex)
+    0: ("0 - Neutral ( Sivá )", "#64748B", "#94A3B8", "#334155"),
+    1: ("1 - Player ( Cyan )", "#00D2FF", "#38BDF8", "#0284C7"),
+    2: ("2 - Enemy Red", "#FF3366", "#FB7185", "#E11D48"),
+    3: ("3 - Enemy Green", "#10B981", "#34D399", "#059669"),
+    4: ("4 - Enemy Orange", "#F59E0B", "#FBBF24", "#D97706"),
+    5: ("5 - Enemy Purple", "#A855F7", "#C084FC", "#7E22CE"),
+    6: ("6 - Enemy Yellow", "#EAB308", "#FDE047", "#CA8A04"),
+}
+
+
+def sync_constants_from_game_config() -> None:
+    """Reads avoidance radii, region speed multiplier, and default level weight from GameConfig.kt."""
+    global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, REGION_ENEMY_SPEED_MULTIPLIER, DEFAULT_LEVEL_WEIGHT
+    tools_dir = Path(__file__).resolve().parent.parent
+    cfg_path = tools_dir.parent / "app" / "src" / "main" / "java" / "cdev" / "wargame" / "core" / "GameConfig.kt"
+    if not cfg_path.exists():
+        return
+    try:
+        text = cfg_path.read_text(encoding="utf-8")
+        m_base = re.search(r"BASE_AVOIDANCE_RADIUS\s*=\s*([0-9.]+)f?", text)
+        if m_base:
+            BASE_AVOIDANCE_RADIUS = float(m_base.group(1))
+        m_obs = re.search(r"OBSTACLE_AVOIDANCE_RADIUS\s*=\s*([0-9.]+)f?", text)
+        if m_obs:
+            OBSTACLE_AVOIDANCE_RADIUS = float(m_obs.group(1))
+        m_reg = re.search(r"REGION_ENEMY_SPEED_MULTIPLIER\s*=\s*([0-9.]+)f?", text)
+        if m_reg:
+            REGION_ENEMY_SPEED_MULTIPLIER = float(m_reg.group(1))
+        m_w = re.search(r"DEFAULT_LEVEL_WEIGHT\s*=\s*(\d+)", text)
+        if m_w:
+            DEFAULT_LEVEL_WEIGHT = int(m_w.group(1))
+    except Exception:
+        pass
+
+
+sync_constants_from_game_config()
+
+
+def find_levels_dir() -> Path:
+    """Finds app/src/main/assets/levels relative to tools/ or current working dir."""
+    tools_dir = Path(__file__).resolve().parent.parent
+    candidates = [
+        tools_dir.parent / "app" / "src" / "main" / "assets" / "levels",
+        Path.cwd() / "app" / "src" / "main" / "assets" / "levels",
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    target = candidates[0]
+    target.mkdir(parents=True, exist_ok=True)
+    return target
+
+
+def point_to_segment_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
+    dx = x2 - x1
+    dy = y2 - y1
+    if dx == 0.0 and dy == 0.0:
+        return math.hypot(px - x1, py - y1)
+    t = ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)
+    t = max(0.0, min(1.0, t))
+    proj_x = x1 + t * dx
+    proj_y = y1 + t * dy
+    return math.hypot(px - proj_x, py - proj_y)
+
