@@ -7,9 +7,9 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 enum class BaseType(val maxUnits: Int, val radius: Float, val regenRateMs: Long) {
-    SMALL(25, 14f, 1200L),
-    MEDIUM(50, 18f, 800L),
-    LARGE(100, 23f, 500L);
+    SMALL(GameConfig.BASE_SMALL_MAX_UNITS, GameConfig.BASE_SMALL_RADIUS, GameConfig.BASE_SMALL_REGEN_MS),
+    MEDIUM(GameConfig.BASE_MEDIUM_MAX_UNITS, GameConfig.BASE_MEDIUM_RADIUS, GameConfig.BASE_MEDIUM_REGEN_MS),
+    LARGE(GameConfig.BASE_LARGE_MAX_UNITS, GameConfig.BASE_LARGE_RADIUS, GameConfig.BASE_LARGE_REGEN_MS);
 
     companion object {
         fun fromString(str: String?): BaseType {

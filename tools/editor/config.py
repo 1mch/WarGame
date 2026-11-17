@@ -46,7 +46,7 @@ FACTIONS: Dict[int, Tuple[str, str, str, str]] = {
 
 
 def sync_constants_from_game_config() -> None:
-    """Reads avoidance radii, region speed multiplier, and default level weight from GameConfig.kt."""
+    """Reads base properties, avoidance radii, region speed multiplier, and default level weight from GameConfig.kt."""
     global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, REGION_ENEMY_SPEED_MULTIPLIER, DEFAULT_LEVEL_WEIGHT
     tools_dir = Path(__file__).resolve().parent.parent
     cfg_path = tools_dir.parent / "app" / "src" / "main" / "java" / "cdev" / "wargame" / "core" / "GameConfig.kt"
@@ -66,6 +66,14 @@ def sync_constants_from_game_config() -> None:
         m_w = re.search(r"DEFAULT_LEVEL_WEIGHT\s*=\s*(\d+)", text)
         if m_w:
             DEFAULT_LEVEL_WEIGHT = int(m_w.group(1))
+
+        for btype, key_prefix in [("small", "BASE_SMALL"), ("medium", "BASE_MEDIUM"), ("large", "BASE_LARGE")]:
+            m_rad = re.search(rf"{key_prefix}_RADIUS\s*=\s*([0-9.]+)f?", text)
+            if m_rad:
+                BASE_RADII[btype] = float(m_rad.group(1))
+            m_max = re.search(rf"{key_prefix}_MAX_UNITS\s*=\s*(\d+)", text)
+            if m_max:
+                BASE_MAX_UNITS[btype] = int(m_max.group(1))
     except Exception:
         pass
 

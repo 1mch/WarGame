@@ -15,6 +15,19 @@ object GameConfig {
     const val LOGICAL_WIDTH = 350f
     const val LOGICAL_HALF_WIDTH = 175f
 
+    // Base properties by type (max capacity, radius in logical points, regeneration interval in ms)
+    const val BASE_SMALL_MAX_UNITS = 25
+    const val BASE_SMALL_RADIUS = 14f
+    const val BASE_SMALL_REGEN_MS = 1200L
+
+    const val BASE_MEDIUM_MAX_UNITS = 50
+    const val BASE_MEDIUM_RADIUS = 18f
+    const val BASE_MEDIUM_REGEN_MS = 1100L
+
+    const val BASE_LARGE_MAX_UNITS = 100
+    const val BASE_LARGE_RADIUS = 23f
+    const val BASE_LARGE_REGEN_MS = 1000L
+
     // Unit properties (in logical points where 350 = screen width)
     const val UNIT_RADIUS = 3.5f
     const val BASE_SPEED = 50f
