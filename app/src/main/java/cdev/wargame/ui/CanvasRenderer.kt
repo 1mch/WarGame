@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
 import cdev.wargame.core.ScreenState
+import cdev.wargame.core.UnitShape
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.min
@@ -279,31 +280,18 @@ class CanvasRenderer {
             textPaint.clearShadowLayer()
         }
 
-        // 7. Units
-        val unitR = toScreenRadius(GameConfig.UNIT_RADIUS)
+        // 7. Units (rendered with faction/player UnitShape rotated toward movement direction)
+        val unitBaseR = toScreenRadius(GameConfig.UNIT_RADIUS * GameConfig.UNIT_SHAPE_SIZE_MULTIPLIER)
         for (unit in engine.units) {
             if (unit.isDead) continue
             val ux = toScreenX(unit.position.x)
             val uy = toScreenY(unit.position.y)
             val faction = GameConfig.getFaction(unit.ownerId)
+            val shape = GameConfig.getUnitShape(unit.ownerId)
             val angle = atan2(unit.velocity.y, unit.velocity.x)
 
             unitPaint.color = faction.primaryColor
-            canvas.drawCircle(ux, uy, unitR, unitPaint)
-
-            val tipLen = unitR * 1.8f
-            val tipX = ux + cos(angle) * tipLen
-            val tipY = uy + sin(angle) * tipLen
-            val leftAngle = angle + 2.5f
-            val rightAngle = angle - 2.5f
-            val sideLen = unitR * 0.9f
-
-            path.reset()
-            path.moveTo(tipX, tipY)
-            path.lineTo(ux + cos(leftAngle) * sideLen, uy + sin(leftAngle) * sideLen)
-            path.lineTo(ux + cos(rightAngle) * sideLen, uy + sin(rightAngle) * sideLen)
-            path.close()
-            canvas.drawPath(path, unitTipPaint)
+            drawUnitShape(canvas, ux, uy, unitBaseR, angle, shape)
         }
 
         // 8. Particles
@@ -316,6 +304,93 @@ class CanvasRenderer {
             particlePaint.alpha = alpha
             canvas.drawCircle(px, py, pSize, particlePaint)
         }
+    }
+
+    private fun drawUnitShape(
+        canvas: Canvas,
+        cx: Float,
+        cy: Float,
+        r: Float,
+        angle: Float,
+        shape: UnitShape
+    ) {
+        if (shape == UnitShape.CIRCLE) {
+            canvas.drawCircle(cx, cy, r * 0.88f, unitPaint)
+            return
+        }
+
+        // Forward vector (fx, fy) and Right perpendicular vector (rx, ry)
+        val fx = cos(angle)
+        val fy = sin(angle)
+        val rx = -fy
+        val ry = fx
+
+        fun addPt(forward: Float, right: Float, isFirst: Boolean = false) {
+            val px = cx + fx * forward + rx * right
+            val py = cy + fy * forward + ry * right
+            if (isFirst) path.moveTo(px, py) else path.lineTo(px, py)
+        }
+
+        path.reset()
+        when (shape) {
+            UnitShape.SQUARE -> {
+                addPt(r, 0f, isFirst = true)
+                addPt(0f, r)
+                addPt(-r, 0f)
+                addPt(0f, -r)
+            }
+            UnitShape.TRIANGLE -> {
+                addPt(r * 1.18f, 0f, isFirst = true)
+                addPt(-r * 0.85f, r * 0.95f)
+                addPt(-r * 0.85f, -r * 0.95f)
+            }
+            UnitShape.RHOMBUS -> {
+                val len = r * GameConfig.UNIT_RHOMBUS_LENGTH_RATIO
+                val wid = r * GameConfig.UNIT_RHOMBUS_WIDTH_RATIO
+                addPt(len, 0f, isFirst = true)
+                addPt(0f, wid)
+                addPt(-len, 0f)
+                addPt(0f, -wid)
+            }
+            UnitShape.RECTANGLE -> {
+                val len = r * GameConfig.UNIT_RECT_LENGTH_RATIO
+                val wid = r * GameConfig.UNIT_RECT_WIDTH_RATIO
+                addPt(len, -wid, isFirst = true)
+                addPt(len, wid)
+                addPt(-len, wid)
+                addPt(-len, -wid)
+            }
+            UnitShape.ARROW -> {
+                // 4-vertex dart with 1 concave back vertex
+                val tip = r * GameConfig.UNIT_ARROW_TIP_RATIO
+                val wingBack = -r * GameConfig.UNIT_ARROW_WING_BACK_RATIO
+                val wingSpan = r * GameConfig.UNIT_ARROW_WING_SPAN_RATIO
+                val concaveBack = -r * GameConfig.UNIT_ARROW_CONCAVE_RATIO
+                addPt(tip, 0f, isFirst = true)
+                addPt(wingBack, wingSpan)
+                addPt(concaveBack, 0f)
+                addPt(wingBack, -wingSpan)
+            }
+            UnitShape.CROSS -> {
+                val a = r * GameConfig.UNIT_CROSS_ARM_RATIO
+                val t = r * GameConfig.UNIT_CROSS_THICKNESS_RATIO
+                addPt(a, -t, isFirst = true)
+                addPt(a, t)
+                addPt(t, t)
+                addPt(t, a)
+                addPt(-t, a)
+                addPt(-t, t)
+                addPt(-a, t)
+                addPt(-a, -t)
+                addPt(-t, -t)
+                addPt(-t, -a)
+                addPt(t, -a)
+                addPt(t, -t)
+            }
+            UnitShape.CIRCLE -> Unit
+        }
+        path.close()
+        canvas.drawPath(path, unitPaint)
     }
 
     private fun drawArrowhead(canvas: Canvas, x: Float, y: Float, angle: Float) {

@@ -35,13 +35,13 @@ BASE_MAX_UNITS: Dict[str, int] = {
 
 FACTIONS: Dict[int, Tuple[str, str, str, str]] = {
     # ownerId: (Label, primaryHex, glowHex, darkHex)
-    0: ("0 - Neutral ( Sivá )", "#64748B", "#94A3B8", "#334155"),
-    1: ("1 - Player ( Cyan )", "#00D2FF", "#38BDF8", "#0284C7"),
-    2: ("2 - Enemy Red", "#FF3366", "#FB7185", "#E11D48"),
-    3: ("3 - Enemy Green", "#10B981", "#34D399", "#059669"),
-    4: ("4 - Enemy Orange", "#F59E0B", "#FBBF24", "#D97706"),
-    5: ("5 - Enemy Purple", "#A855F7", "#C084FC", "#7E22CE"),
-    6: ("6 - Enemy Yellow", "#EAB308", "#FDE047", "#CA8A04"),
+    0: ("0 - Neutral ( Sivá | Krúžok )", "#64748B", "#94A3B8", "#334155"),
+    1: ("1 - Player ( Cyan | Štvorec )", "#00D2FF", "#38BDF8", "#0284C7"),
+    2: ("2 - Enemy Red ( Trojuholník )", "#FF3366", "#FB7185", "#E11D48"),
+    3: ("3 - Enemy Green ( Šípka )", "#10B981", "#34D399", "#059669"),
+    4: ("4 - Enemy Orange ( Kosoštvorec )", "#F59E0B", "#FBBF24", "#D97706"),
+    5: ("5 - Enemy Purple ( Krížik )", "#A855F7", "#C084FC", "#7E22CE"),
+    6: ("6 - Enemy Yellow ( Obdĺžnik )", "#EAB308", "#FDE047", "#CA8A04"),
 }
 
 

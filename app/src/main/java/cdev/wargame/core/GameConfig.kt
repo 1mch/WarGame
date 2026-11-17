@@ -2,12 +2,23 @@ package cdev.wargame.core
 
 import android.graphics.Color
 
+enum class UnitShape {
+    SQUARE,
+    TRIANGLE,
+    CROSS,
+    CIRCLE,
+    RECTANGLE,
+    RHOMBUS,
+    ARROW
+}
+
 data class Faction(
     val id: Int,
     val name: String,
     val primaryColor: Int,
     val glowColor: Int,
-    val darkColor: Int
+    val darkColor: Int,
+    val unitShape: UnitShape = UnitShape.SQUARE
 )
 
 object GameConfig {
@@ -28,8 +39,23 @@ object GameConfig {
     const val BASE_LARGE_RADIUS = 23f
     const val BASE_LARGE_REGEN_MS = 1000L
 
-    // Unit properties (in logical points where 350 = screen width)
+    // Unit properties & shape geometry (in logical points where 350 = screen width)
     const val UNIT_RADIUS = 3.5f
+    const val UNIT_SHAPE_SIZE_MULTIPLIER = 1.25f
+    const val UNIT_RECT_LENGTH_RATIO = 1.15f
+    const val UNIT_RECT_WIDTH_RATIO = 0.58f
+    const val UNIT_RHOMBUS_LENGTH_RATIO = 1.35f
+    const val UNIT_RHOMBUS_WIDTH_RATIO = 0.68f
+    const val UNIT_CROSS_ARM_RATIO = 1.10f
+    const val UNIT_CROSS_THICKNESS_RATIO = 0.36f
+    const val UNIT_ARROW_TIP_RATIO = 1.30f
+    const val UNIT_ARROW_WING_BACK_RATIO = 0.95f
+    const val UNIT_ARROW_WING_SPAN_RATIO = 0.95f
+    const val UNIT_ARROW_CONCAVE_RATIO = 0.30f
+
+    // Player's active unit shape (can be changed by the user in the future)
+    var playerUnitShape: UnitShape = UnitShape.SQUARE
+
     const val BASE_SPEED = 50f
     const val SPEED_VARIATION = 0.15f
     const val SPAWN_INTERVAL_MS = 50L
@@ -80,16 +106,20 @@ object GameConfig {
     val COLOR_GOLD = Color.parseColor("#FFC629")
 
     val FACTIONS = mapOf(
-        0 to Faction(0, "Neutral", Color.parseColor("#64748B"), Color.parseColor("#94A3B8"), Color.parseColor("#334155")),
-        1 to Faction(1, "Player", Color.parseColor("#00D2FF"), Color.parseColor("#38BDF8"), Color.parseColor("#0284C7")),
-        2 to Faction(2, "Red", Color.parseColor("#FF3366"), Color.parseColor("#FB7185"), Color.parseColor("#E11D48")),
-        3 to Faction(3, "Green", Color.parseColor("#10B981"), Color.parseColor("#34D399"), Color.parseColor("#059669")),
-        4 to Faction(4, "Orange", Color.parseColor("#F59E0B"), Color.parseColor("#FBBF24"), Color.parseColor("#D97706")),
-        5 to Faction(5, "Purple", Color.parseColor("#A855F7"), Color.parseColor("#C084FC"), Color.parseColor("#7E22CE")),
-        6 to Faction(6, "Yellow", Color.parseColor("#EAB308"), Color.parseColor("#FDE047"), Color.parseColor("#CA8A04"))
+        0 to Faction(0, "Neutral", Color.parseColor("#64748B"), Color.parseColor("#94A3B8"), Color.parseColor("#334155"), UnitShape.CIRCLE),
+        1 to Faction(1, "Player", Color.parseColor("#00D2FF"), Color.parseColor("#38BDF8"), Color.parseColor("#0284C7"), UnitShape.SQUARE),
+        2 to Faction(2, "Red", Color.parseColor("#ed1f3eff"), Color.parseColor("#FB7185"), Color.parseColor("#E11D48"), UnitShape.TRIANGLE),
+        3 to Faction(3, "Green", Color.parseColor("#10B981"), Color.parseColor("#34D399"), Color.parseColor("#059669"), UnitShape.ARROW),
+        4 to Faction(4, "Orange", Color.parseColor("#f5780bff"), Color.parseColor("#fb9e24ff"), Color.parseColor("#D97706"), UnitShape.RHOMBUS),
+        5 to Faction(5, "Purple", Color.parseColor("#A855F7"), Color.parseColor("#C084FC"), Color.parseColor("#7E22CE"), UnitShape.CROSS),
+        6 to Faction(6, "Yellow", Color.parseColor("#eac108ff"), Color.parseColor("#FDE047"), Color.parseColor("#caa604ff"), UnitShape.RECTANGLE)
     )
 
     fun getFaction(ownerId: Int): Faction {
         return FACTIONS[ownerId] ?: FACTIONS[0]!!
+    }
+
+    fun getUnitShape(ownerId: Int): UnitShape {
+        return if (ownerId == 1) playerUnitShape else getFaction(ownerId).unitShape
     }
 }
