@@ -55,6 +55,7 @@ import cdev.wargame.ui.components.PrimaryGlowPillButton
 import cdev.wargame.ui.components.PulsingRankBadge
 import cdev.wargame.ui.components.SecondaryButton
 import cdev.wargame.ui.components.WarGameCard
+import cdev.wargame.ui.components.WarGameModal
 import cdev.wargame.ui.components.rememberSafeNotchInsets
 import cdev.wargame.ui.theme.WarGameColors
 import java.util.Locale
@@ -693,96 +694,66 @@ private fun SettingsModalDialog(
 ) {
     val hostView = LocalView.current
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.82f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClose
-            ),
-        contentAlignment = Alignment.Center
+    WarGameModal(
+        title = res.getString(R.string.settings_title)
     ) {
-        WarGameCard(
-            modifier = Modifier
-                .width(290.dp)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {}
-                ),
-            borderColor = Color(0xFF333333),
-            borderWidth = 1.5.dp,
-            cornerRadius = 12.dp,
-            contentPadding = PaddingValues(20.dp)
-        ) {
-            Text(
-                text = res.getString(R.string.settings_title),
-                color = WarGameColors.Gold,
-                fontSize = 16.sp,
-                letterSpacing = 1.5.sp
-            )
-            Spacer(modifier = Modifier.height(14.dp))
+        // 1. Language Switch
+        SecondaryButton(
+            text = res.getString(R.string.settings_language),
+            iconRes = R.drawable.ic_globe,
+            textColor = WarGameColors.Cyan,
+            onClick = {
+                hostView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                engine.soundManager.playDragSelect()
+                campaignManager.language = if (campaignManager.language.equals("sk", ignoreCase = true)) "en" else "sk"
+                onMutated()
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(10.dp))
 
-            // 1. Language Switch
-            SecondaryButton(
-                text = res.getString(R.string.settings_language),
-                iconRes = R.drawable.ic_globe,
-                textColor = WarGameColors.Cyan,
-                onClick = {
-                    hostView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        // 2. Sound Toggle
+        val muted = engine.soundManager.isMuted
+        SecondaryButton(
+            text = res.getString(if (muted) R.string.settings_sound_muted else R.string.settings_sound_active),
+            iconRes = if (muted) R.drawable.ic_volume_off else R.drawable.ic_volume_on,
+            textColor = if (muted) Color(0xFFEF4444) else WarGameColors.Green,
+            onClick = {
+                hostView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                engine.soundManager.isMuted = !engine.soundManager.isMuted
+                if (!engine.soundManager.isMuted) {
                     engine.soundManager.playDragSelect()
-                    campaignManager.language = if (campaignManager.language.equals("sk", ignoreCase = true)) "en" else "sk"
-                    onMutated()
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+                }
+                onMutated()
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(10.dp))
 
-            // 2. Sound Toggle
-            val muted = engine.soundManager.isMuted
-            SecondaryButton(
-                text = res.getString(if (muted) R.string.settings_sound_muted else R.string.settings_sound_active),
-                iconRes = if (muted) R.drawable.ic_volume_off else R.drawable.ic_volume_on,
-                textColor = if (muted) Color(0xFFEF4444) else WarGameColors.Green,
-                onClick = {
-                    hostView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    engine.soundManager.isMuted = !engine.soundManager.isMuted
-                    if (!engine.soundManager.isMuted) {
-                        engine.soundManager.playDragSelect()
-                    }
-                    onMutated()
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+        // 3. Reset Progress
+        SecondaryButton(
+            text = res.getString(R.string.settings_reset_progress),
+            iconRes = R.drawable.ic_trash,
+            textColor = WarGameColors.Danger,
+            onClick = {
+                hostView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                engine.soundManager.playBaseLost()
+                campaignManager.resetProgress()
+                onMutated()
+                onClose()
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(14.dp))
 
-            // 3. Reset Progress
-            SecondaryButton(
-                text = res.getString(R.string.settings_reset_progress),
-                iconRes = R.drawable.ic_trash,
-                textColor = WarGameColors.Danger,
-                onClick = {
-                    hostView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    engine.soundManager.playBaseLost()
-                    campaignManager.resetProgress()
-                    onMutated()
-                    onClose()
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = res.getString(R.string.settings_close),
-                color = WarGameColors.TextSecondary,
-                fontSize = 12.sp,
-                modifier = Modifier
-                    .clickable(onClick = onClose)
-                    .padding(8.dp)
-            )
-        }
+        Text(
+            text = res.getString(R.string.settings_close),
+            color = WarGameColors.TextSecondary,
+            fontSize = 12.sp,
+            modifier = Modifier
+                .clickable(onClick = onClose)
+                .padding(8.dp)
+        )
     }
 }
 

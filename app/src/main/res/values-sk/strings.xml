@@ -77,6 +77,12 @@
     <string name="settings_reset_progress">RESETOVAŤ PROGRES</string>
     <string name="settings_close">ZAVRIEŤ</string>
 
+    <!-- Pause Modal -->
+    <string name="pause_title">PAUZA</string>
+    <string name="resume_mission">POKRAČOVAŤ</string>
+    <string name="restart_level">REŠTARTOVAŤ LEVEL</string>
+    <string name="end_level">UKONČIŤ LEVEL</string>
+
     <!-- Victory / Defeat Modal -->
     <string name="victory_title">VÍŤAZSTVO!</string>
     <string name="defeat_title">PREHRA</string>

@@ -2,19 +2,13 @@ package cdev.wargame.ui.screens
 
 import android.content.res.Resources
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,10 +36,9 @@ import cdev.wargame.core.GameStatus
 import cdev.wargame.ui.components.HudIconButton
 import cdev.wargame.ui.components.PrimaryGlowPillButton
 import cdev.wargame.ui.components.SecondaryButton
-import cdev.wargame.ui.components.WarGameCard
+import cdev.wargame.ui.components.WarGameModal
 import cdev.wargame.ui.components.rememberSafeNotchInsets
 import cdev.wargame.ui.theme.WarGameColors
-import java.util.Locale
 import kotlinx.coroutines.delay
 
 @Composable
@@ -64,8 +57,8 @@ fun GameHudScreen(
     val notchInsets = rememberSafeNotchInsets(minTop = 14.dp)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Top HUD Bar (respects notch / displayCutout + hidden statusBars height)
-        Row(
+        // Top HUD: Full-width FactionPowerBar + single Pause button underneath
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
@@ -74,39 +67,55 @@ fun GameHudScreen(
                     end = notchInsets.end + 14.dp
                 )
                 .align(Alignment.TopCenter),
-            verticalAlignment = Alignment.CenterVertically
+            horizontalAlignment = Alignment.End
         ) {
-            Column(
+            FactionPowerBar(
+                powerCounts = powerCounts,
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp)
-            ) {
-                Text(
-                    text = engine.levelName.uppercase(Locale.ROOT),
-                    color = WarGameColors.TextSecondary,
-                    fontSize = 10.5.sp,
-                    letterSpacing = 0.8.sp
-                )
-                Spacer(modifier = Modifier.height(5.dp))
-                FactionPowerBar(
-                    powerCounts = powerCounts,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                )
-            }
-
-            HudIconButton(iconRes = R.drawable.ic_home, onClick = onHome)
-            Spacer(modifier = Modifier.width(6.dp))
-            HudIconButton(iconRes = R.drawable.ic_rotate_ccw, onClick = onRestart)
-            Spacer(modifier = Modifier.width(6.dp))
+                    .fillMaxWidth()
+                    .height(8.dp)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
             HudIconButton(
-                iconRes = if (isPaused) R.drawable.ic_play else R.drawable.ic_pause,
+                iconRes = R.drawable.ic_pause,
                 onClick = onTogglePause
             )
         }
 
-        // Victory / Defeat Modal (shown after END_LEVEL_MODAL_DELAY_MS = 2000ms)
+        // Pause Modal (Restart Level / End Level / Resume)
+        if (isPaused && gameStatus == GameStatus.RUNNING) {
+            WarGameModal(
+                title = res.getString(R.string.pause_title)
+            ) {
+                SecondaryButton(
+                    text = res.getString(R.string.resume_mission),
+                    iconRes = R.drawable.ic_play,
+                    textColor = WarGameColors.Green,
+                    onClick = onTogglePause,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                SecondaryButton(
+                    text = res.getString(R.string.restart_level),
+                    iconRes = R.drawable.ic_rotate_ccw,
+                    textColor = WarGameColors.Gold,
+                    onClick = onRestart,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                SecondaryButton(
+                    text = res.getString(R.string.end_level),
+                    iconRes = R.drawable.ic_home,
+                    textColor = WarGameColors.Danger,
+                    onClick = onHome,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        // Victory / Defeat Modal (shown after END_LEVEL_MODAL_DELAY_MS)
         var showEndModal by remember(gameStatus) { mutableStateOf(false) }
         LaunchedEffect(gameStatus) {
             if (gameStatus != GameStatus.RUNNING) {
@@ -121,73 +130,55 @@ fun GameHudScreen(
             val isWin = gameStatus == GameStatus.VICTORY
             val accent = if (isWin) WarGameColors.Gold else WarGameColors.Danger
 
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xB9090D16))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {}
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                WarGameCard(
-                    modifier = Modifier.width(290.dp),
-                    borderColor = accent,
-                    borderWidth = 2.dp,
-                    cornerRadius = 16.dp,
-                    contentPadding = PaddingValues(24.dp)
-                ) {
-                    Text(
-                        text = res.getString(if (isWin) R.string.victory_title else R.string.defeat_title),
-                        color = accent,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = if (isWin) {
-                            res.getString(R.string.victory_subtitle_format, campaignManager.lastCreditsReward, campaignManager.lastGemsReward)
-                        } else {
-                            res.getString(R.string.defeat_subtitle)
-                        },
-                        color = WarGameColors.TextSecondary,
-                        fontSize = 11.5.sp,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    if (isWin) {
-                        PrimaryGlowPillButton(
-                            text = res.getString(R.string.next_mission),
-                            iconRes = R.drawable.ic_play,
-                            onClick = onNextMission,
-                            modifier = Modifier.fillMaxWidth(),
-                            height = 46.dp,
-                            fontSize = 14.sp,
-                            iconSize = 14.dp,
-                        )
+            WarGameModal {
+                Text(
+                    text = res.getString(if (isWin) R.string.victory_title else R.string.defeat_title),
+                    color = accent,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = if (isWin) {
+                        res.getString(R.string.victory_subtitle_format, campaignManager.lastCreditsReward, campaignManager.lastGemsReward)
                     } else {
-                        SecondaryButton(
-                            text = res.getString(R.string.retry_mission),
-                            iconRes = R.drawable.ic_rotate_ccw,
-                            textColor = Color.White,
-                            backgroundColor = Color(0xFFE11D48),
-                            borderColor = WarGameColors.Danger,
-                            onClick = onRestart,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                        res.getString(R.string.defeat_subtitle)
+                    },
+                    color = WarGameColors.TextSecondary,
+                    fontSize = 11.5.sp,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(18.dp))
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                if (isWin) {
+                    PrimaryGlowPillButton(
+                        text = res.getString(R.string.next_mission),
+                        iconRes = R.drawable.ic_play,
+                        onClick = onNextMission,
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 46.dp,
+                        fontSize = 14.sp,
+                        iconSize = 14.dp,
+                    )
+                } else {
                     SecondaryButton(
-                        text = res.getString(R.string.main_menu_btn),
-                        iconRes = R.drawable.ic_home,
-                        onClick = onHome,
+                        text = res.getString(R.string.retry_mission),
+                        iconRes = R.drawable.ic_rotate_ccw,
+                        textColor = Color.White,
+                        backgroundColor = Color(0xFFE11D48),
+                        borderColor = WarGameColors.Danger,
+                        onClick = onRestart,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+
+                Spacer(modifier = Modifier.height(10.dp))
+                SecondaryButton(
+                    text = res.getString(R.string.main_menu_btn),
+                    iconRes = R.drawable.ic_home,
+                    onClick = onHome,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -232,4 +223,3 @@ private fun FactionPowerBar(
         }
     }
 }
-

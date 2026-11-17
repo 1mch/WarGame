@@ -77,6 +77,12 @@
     <string name="settings_reset_progress">RESET PROGRESS</string>
     <string name="settings_close">CLOSE</string>
 
+    <!-- Pause Modal -->
+    <string name="pause_title">PAUSE</string>
+    <string name="resume_mission">RESUME</string>
+    <string name="restart_level">RESTART LEVEL</string>
+    <string name="end_level">END LEVEL</string>
+
     <!-- Victory / Defeat Modal -->
     <string name="victory_title">VICTORY!</string>
     <string name="defeat_title">DEFEAT</string>

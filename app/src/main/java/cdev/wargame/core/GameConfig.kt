@@ -82,6 +82,11 @@ object GameConfig {
     // Level selection & UI timing parameters
     const val DEFAULT_LEVEL_WEIGHT = 100
     const val END_LEVEL_MODAL_DELAY_MS = 1500L
+    const val MODAL_ANIM_DURATION_MS = 250
+    const val MODAL_INITIAL_SCALE = 1.05f
+    const val MODAL_BACKDROP_ALPHA = 0.70f
+    const val MODAL_TITLE_FONT_SIZE_SP = 24f
+    const val MODAL_TITLE_BOTTOM_MARGIN_DP = 24f
 
     // AI decision parameters
     const val AI_DECISION_MIN_MS = 2000f
