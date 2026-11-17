@@ -1,5 +1,6 @@
 {
   "name": "First Clash",
+  "weight": 100,
   "bases": [
     {
       "id": "b1",

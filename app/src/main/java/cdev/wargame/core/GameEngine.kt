@@ -138,7 +138,7 @@ class GameEngine(
     }
 
     fun loadRandomLevel(context: Context, startPlaying: Boolean = true): Int {
-        val randomLvl = LevelLoader.pickRandomLevelIndex(excludeIndex = currentLevelIndex)
+        val randomLvl = LevelLoader.pickRandomLevelIndex(context, excludeIndex = currentLevelIndex)
         campaignManager?.currentLevel = randomLvl
         loadLevel(randomLvl, context, startPlaying = startPlaying)
         return randomLvl

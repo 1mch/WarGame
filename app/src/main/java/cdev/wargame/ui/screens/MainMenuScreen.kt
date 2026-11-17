@@ -608,9 +608,9 @@ private fun LevelSelectSection(
     onBackToMenu: () -> Unit
 ) {
     val context = LocalContext.current
-    val titles = remember(context) {
-        (1..LevelLoader.TOTAL_LEVELS).map { idx ->
-            LevelLoader.loadLevel(context, idx).name
+    val levelEntries = remember(context) {
+        LevelLoader.getAvailableLevelIndices(context).map { idx ->
+            idx to LevelLoader.loadLevel(context, idx).name
         }
     }
 
@@ -629,8 +629,8 @@ private fun LevelSelectSection(
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        for (i in titles.indices) {
-            val isCurrent = (i + 1) == engine.currentLevelIndex
+        for ((lvlIdx, lvlTitle) in levelEntries) {
+            val isCurrent = lvlIdx == engine.currentLevelIndex
 
             WarGameCard(
                 modifier = Modifier
@@ -642,7 +642,7 @@ private fun LevelSelectSection(
                 cornerRadius = 8.dp,
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                 onClick = {
-                    onSelectLevel(i + 1)
+                    onSelectLevel(lvlIdx)
                 }
             ) {
                 Row(
@@ -651,7 +651,7 @@ private fun LevelSelectSection(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = titles[i],
+                        text = lvlTitle,
                         color = Color.White,
                         fontSize = 12.5.sp
                     )

@@ -35,6 +35,9 @@ object GameConfig {
     const val OBSTACLE_REPEL_WEIGHT = 11.0f
     const val OBSTACLE_TANGENT_WEIGHT = 2.2f
 
+    // Level selection parameters
+    const val DEFAULT_LEVEL_WEIGHT = 100
+
     // Base Region (territory polygon) gameplay & visual parameters
     const val REGION_ENEMY_SPEED_MULTIPLIER = 0.5f
     const val NEUTRAL_REGION_SLOWS_UNITS = false

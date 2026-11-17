@@ -1,5 +1,6 @@
 package cdev.wargame.levels
 
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.Vector2
 
 /**
@@ -28,6 +29,7 @@ data class ObstacleDef(
 
 data class LevelData(
     val name: String = "Operation",
+    val weight: Int = GameConfig.DEFAULT_LEVEL_WEIGHT,
     val bases: List<BaseDef>,
     val obstacles: List<ObstacleDef> = emptyList()
 )

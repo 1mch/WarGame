@@ -1,20 +1,108 @@
 {
   "name": "Asteroid Chokepoints",
+  "weight": 100,
   "bases": [
-    { "id": "b1", "x": -115.0, "y": 240.0,  "ownerId": 1, "initialUnits": 28, "type": "large" },
-    { "id": "b2", "x": 115.0,  "y": 240.0,  "ownerId": 1, "initialUnits": 16, "type": "small" },
-    { "id": "b3", "x": 115.0,  "y": -230.0, "ownerId": 2, "initialUnits": 28, "type": "large" },
-    { "id": "b4", "x": -115.0, "y": -230.0, "ownerId": 2, "initialUnits": 18, "type": "medium" },
-    { "id": "b5", "x": 0.0,    "y": 0.0,    "ownerId": 0, "initialUnits": 20, "type": "large" },
-    { "id": "b6", "x": 0.0,    "y": 135.0,  "ownerId": 0, "initialUnits": 10, "type": "medium" },
-    { "id": "b7", "x": 0.0,    "y": -135.0, "ownerId": 0, "initialUnits": 10, "type": "medium" },
-    { "id": "b8", "x": -125.0, "y": 0.0,    "ownerId": 0, "initialUnits": 8,  "type": "small" },
-    { "id": "b9", "x": 125.0,  "y": 0.0,    "ownerId": 0, "initialUnits": 8,  "type": "small" }
+    {
+      "id": "b1",
+      "x": -115.0,
+      "y": 240.0,
+      "ownerId": 1,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 115.0,
+      "y": 240.0,
+      "ownerId": 1,
+      "initialUnits": 16,
+      "type": "small"
+    },
+    {
+      "id": "b3",
+      "x": 115.0,
+      "y": -230.0,
+      "ownerId": 2,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b4",
+      "x": -115.0,
+      "y": -230.0,
+      "ownerId": 2,
+      "initialUnits": 18,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 0.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 20,
+      "type": "large"
+    },
+    {
+      "id": "b6",
+      "x": 0.0,
+      "y": 135.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 0.0,
+      "y": -135.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": -125.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    },
+    {
+      "id": "b9",
+      "x": 125.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    }
   ],
   "obstacles": [
-    { "id": "obs1", "x": -65.0, "y": 70.0,  "radius": 15.0, "type": "rock" },
-    { "id": "obs2", "x": 65.0,  "y": 70.0,  "radius": 15.0, "type": "rock" },
-    { "id": "obs3", "x": -65.0, "y": -70.0, "radius": 15.0, "type": "rock" },
-    { "id": "obs4", "x": 65.0,  "y": -70.0, "radius": 15.0, "type": "rock" }
+    {
+      "id": "obs1",
+      "x": -65.0,
+      "y": 70.0,
+      "radius": 15.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 65.0,
+      "y": 70.0,
+      "radius": 15.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs3",
+      "x": -65.0,
+      "y": -70.0,
+      "radius": 15.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs4",
+      "x": 65.0,
+      "y": -70.0,
+      "radius": 15.0,
+      "type": "rock"
+    }
   ]
 }

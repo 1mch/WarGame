@@ -70,11 +70,12 @@ GRID_STEP = LOGICAL_WIDTH / GRID_DIVISIONS_X  # 350 / 7 = 50.0
 BASE_AVOIDANCE_RADIUS = 35.0
 OBSTACLE_AVOIDANCE_RADIUS = 30.0
 REGION_ENEMY_SPEED_MULTIPLIER = 0.5
+DEFAULT_LEVEL_WEIGHT = 100
 
 
 def _sync_constants_from_game_config() -> None:
-    """Reads avoidance radii and region speed multiplier directly from GameConfig.kt if present."""
-    global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, REGION_ENEMY_SPEED_MULTIPLIER
+    """Reads avoidance radii, region speed multiplier, and default level weight from GameConfig.kt."""
+    global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, REGION_ENEMY_SPEED_MULTIPLIER, DEFAULT_LEVEL_WEIGHT
     script_dir = Path(__file__).resolve().parent
     cfg_path = script_dir.parent / "app" / "src" / "main" / "java" / "cdev" / "wargame" / "core" / "GameConfig.kt"
     if not cfg_path.exists():
@@ -90,6 +91,9 @@ def _sync_constants_from_game_config() -> None:
         m_reg = re.search(r"REGION_ENEMY_SPEED_MULTIPLIER\s*=\s*([0-9.]+)f?", text)
         if m_reg:
             REGION_ENEMY_SPEED_MULTIPLIER = float(m_reg.group(1))
+        m_w = re.search(r"DEFAULT_LEVEL_WEIGHT\s*=\s*(\d+)", text)
+        if m_w:
+            DEFAULT_LEVEL_WEIGHT = int(m_w.group(1))
     except Exception:
         pass
 
@@ -1015,6 +1019,13 @@ class LevelEditorWindow(QMainWindow):
         self.ed_level_name.textEdited.connect(self._on_level_name_edited)
         meta_form.addRow("Názov:", self.ed_level_name)
 
+        self.spn_level_weight = QSpinBox()
+        self.spn_level_weight.setRange(0, 10000)
+        self.spn_level_weight.setSingleStep(10)
+        self.spn_level_weight.setValue(DEFAULT_LEVEL_WEIGHT)
+        self.spn_level_weight.valueChanged.connect(self._on_level_weight_edited)
+        meta_form.addRow("Váha výberu (weight):", self.spn_level_weight)
+
         self.lbl_counts = QLabel("0 základní | 0 prekážok")
         self.lbl_counts.setStyleSheet("color: #94A3B8;")
         meta_form.addRow("Objekty:", self.lbl_counts)
@@ -1251,9 +1262,11 @@ class LevelEditorWindow(QMainWindow):
             try:
                 data = json.loads(f.read_text(encoding="utf-8"))
                 title = data.get("name", f.stem)
+                w = int(data.get("weight", DEFAULT_LEVEL_WEIGHT))
             except Exception:
                 title = f.stem
-            item = QListWidgetItem(f"{f.name}  —  {title}")
+                w = DEFAULT_LEVEL_WEIGHT
+            item = QListWidgetItem(f"{f.name}  —  {title}  [w:{w}]")
             item.setData(Qt.ItemDataRole.UserRole, str(f))
             self.level_list.addItem(item)
         self.level_list.blockSignals(False)
@@ -1287,7 +1300,8 @@ class LevelEditorWindow(QMainWindow):
             self.status_bar.showMessage(f"✅ Uložené do {self.current_file.name}", 4000)
             cur_item = self.level_list.currentItem()
             if cur_item is not None:
-                cur_item.setText(f"{self.current_file.name}  —  {self.canvas.level_data.get('name', '')}")
+                w = int(self.canvas.level_data.get("weight", DEFAULT_LEVEL_WEIGHT))
+                cur_item.setText(f"{self.current_file.name}  —  {self.canvas.level_data.get('name', '')}  [w:{w}]")
         except Exception as e:
             QMessageBox.critical(self, "Chyba uloženia", f"Nepodarilo sa uložiť {self.current_file}:\n{e}")
 
@@ -1304,6 +1318,7 @@ class LevelEditorWindow(QMainWindow):
         new_path = self._next_available_level_path()
         template = {
             "name": name.strip(),
+            "weight": DEFAULT_LEVEL_WEIGHT,
             "bases": [
                 {"id": "b1", "x": 0.0, "y": 240.0, "ownerId": 1, "initialUnits": 25, "type": "large"},
                 {"id": "b2", "x": 0.0, "y": -230.0, "ownerId": 2, "initialUnits": 25, "type": "large"},
@@ -1329,6 +1344,7 @@ class LevelEditorWindow(QMainWindow):
     def _update_header_fields(self) -> None:
         self._updating_ui = True
         self.ed_level_name.setText(str(self.canvas.level_data.get("name", "")))
+        self.spn_level_weight.setValue(int(self.canvas.level_data.get("weight", DEFAULT_LEVEL_WEIGHT)))
         nb = len(self.canvas.level_data.get("bases", []))
         no = len(self.canvas.level_data.get("obstacles", []))
         self.lbl_counts.setText(f"{nb} základní | {no} prekážok")
@@ -1339,6 +1355,11 @@ class LevelEditorWindow(QMainWindow):
         if self._updating_ui:
             return
         self.canvas.level_data["name"] = text
+
+    def _on_level_weight_edited(self, value: int) -> None:
+        if self._updating_ui:
+            return
+        self.canvas.level_data["weight"] = int(value)
 
     def _on_region_edit_toggled(self, checked: bool) -> None:
         self.canvas.region_edit_mode = checked

@@ -1,6 +1,7 @@
 package cdev.wargame.levels
 
 import android.content.Context
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.Vector2
 import kotlin.random.Random
 import org.json.JSONArray
@@ -9,15 +10,55 @@ import org.json.JSONObject
 object LevelLoader {
 
     const val TOTAL_LEVELS = 11
+    private val levelFileRegex = Regex("^level(\\d+)\\.json$", RegexOption.IGNORE_CASE)
 
     /**
-     * Picks a random level index in 1..TOTAL_LEVELS, avoiding [excludeIndex] so the same map
-     * is not picked twice in a row.
+     * Returns all available level indices discovered in `assets/levels/level*.json`.
      */
-    fun pickRandomLevelIndex(excludeIndex: Int? = null): Int {
-        if (TOTAL_LEVELS <= 1) return 1
-        val candidates = (1..TOTAL_LEVELS).filter { it != excludeIndex }
-        return candidates[Random.nextInt(candidates.size)]
+    fun getAvailableLevelIndices(context: Context): List<Int> {
+        return try {
+            val files = context.assets.list("levels") ?: emptyArray()
+            val indices = files.mapNotNull { fileName ->
+                levelFileRegex.matchEntire(fileName)?.groupValues?.getOrNull(1)?.toIntOrNull()
+            }.sorted()
+            indices.ifEmpty { (1..TOTAL_LEVELS).toList() }
+        } catch (_: Exception) {
+            (1..TOTAL_LEVELS).toList()
+        }
+    }
+
+    /**
+     * Picks a random level index using weighted probability based on each level's `weight`
+     * (default [GameConfig.DEFAULT_LEVEL_WEIGHT] = 100), avoiding [excludeIndex] so the same
+     * map is not picked twice in a row.
+     */
+    fun pickRandomLevelIndex(context: Context, excludeIndex: Int? = null): Int {
+        val allIndices = getAvailableLevelIndices(context)
+        if (allIndices.size <= 1) return allIndices.firstOrNull() ?: 1
+
+        val candidates = allIndices.filter { it != excludeIndex }.ifEmpty { allIndices }
+        val weightedCandidates = candidates.map { idx ->
+            val weight = try {
+                loadLevel(context, idx).weight.coerceAtLeast(0)
+            } catch (_: Exception) {
+                GameConfig.DEFAULT_LEVEL_WEIGHT
+            }
+            idx to weight
+        }
+
+        val totalWeight = weightedCandidates.sumOf { it.second }
+        if (totalWeight <= 0) {
+            return candidates[Random.nextInt(candidates.size)]
+        }
+
+        var roll = Random.nextInt(totalWeight)
+        for ((idx, weight) in weightedCandidates) {
+            if (roll < weight) {
+                return idx
+            }
+            roll -= weight
+        }
+        return weightedCandidates.last().first
     }
 
     /**
@@ -28,8 +69,7 @@ object LevelLoader {
      *   Y axis = -300 (top)  .. +300 (bottom)
      */
     fun loadLevel(context: Context, levelIndex: Int): LevelData {
-        val safeIndex = levelIndex.coerceIn(1, TOTAL_LEVELS)
-        val fileName = "levels/level$safeIndex.json"
+        val fileName = "levels/level$levelIndex.json"
         context.assets.open(fileName).use { stream ->
             val jsonStr = stream.bufferedReader().use { it.readText() }
             return parseJson(jsonStr)
@@ -41,6 +81,7 @@ object LevelLoader {
         val rawName = root.optString("name", defaultName)
         // Strip any "Mission X:" prefix if present
         val cleanName = rawName.replace(Regex("^Mission\\s+\\d+\\s*:\\s*", RegexOption.IGNORE_CASE), "").trim()
+        val weight = root.optInt("weight", GameConfig.DEFAULT_LEVEL_WEIGHT).coerceAtLeast(0)
 
         val basesList = mutableListOf<BaseDef>()
         val basesArray = root.optJSONArray("bases")
@@ -79,7 +120,7 @@ object LevelLoader {
             }
         }
 
-        return LevelData(cleanName, basesList, obsList)
+        return LevelData(cleanName, weight, basesList, obsList)
     }
 
     private fun parseRegion(regionArray: JSONArray?): List<Vector2> {
