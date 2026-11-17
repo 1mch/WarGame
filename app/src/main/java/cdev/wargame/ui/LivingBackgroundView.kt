@@ -14,6 +14,7 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
+import cdev.wargame.core.GameConfig
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
@@ -54,7 +55,9 @@ class LivingBackgroundRenderer {
         val vx: Float,
         val vy: Float,
         val radius: Float,
-        val color: Int
+        val color: Int,
+        var angleRad: Float,
+        val angularVelRad: Float
     )
 
     private val particles = mutableListOf<Particle>()
@@ -77,6 +80,7 @@ class LivingBackgroundRenderer {
     private val particlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val particlePath = Path()
     private val radarPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
@@ -115,22 +119,30 @@ class LivingBackgroundRenderer {
         )
         gradPaint.shader = ComposeShader(radial, ditherNoiseShader, PorterDuff.Mode.ADD)
 
-        // 35 autonómnych svetelných častíc (iba žltá alebo biela + alpha)
-        repeat(35) {
+        // Autonómne štvorcové svetelné častice rotujúce do náhodnej strany (iba žltá alebo biela + alpha)
+        repeat(GameConfig.BG_PARTICLE_COUNT) {
             val isYellow = Random.nextFloat() < 0.60f
             val color = if (isYellow) {
                 yellowAlpha((Random.nextFloat() * 100 + 45).toInt())
             } else {
                 whiteAlpha((Random.nextFloat() * 85 + 35).toInt())
             }
+            val sizeSpan = (GameConfig.BG_PARTICLE_MAX_SIZE - GameConfig.BG_PARTICLE_MIN_SIZE).coerceAtLeast(0.1f)
+            val rotSpeedDeg = GameConfig.BG_PARTICLE_MIN_ROT_SPEED_DEG +
+                Random.nextFloat() * (GameConfig.BG_PARTICLE_MAX_ROT_SPEED_DEG - GameConfig.BG_PARTICLE_MIN_ROT_SPEED_DEG)
+            val rotDir = if (Random.nextBoolean()) 1f else -1f
+            val angularVelRad = Math.toRadians((rotSpeedDeg * rotDir).toDouble()).toFloat()
+
             particles.add(
                 Particle(
                     x = Random.nextFloat() * wf,
                     y = Random.nextFloat() * hf,
                     vx = (Random.nextFloat() - 0.5f) * 14f * s,
                     vy = (-Random.nextFloat() * 24f - 9f) * s,
-                    radius = (Random.nextFloat() * 1.5f + 0.8f) * s,
-                    color = color
+                    radius = (GameConfig.BG_PARTICLE_MIN_SIZE + Random.nextFloat() * sizeSpan) * s,
+                    color = color,
+                    angleRad = Random.nextFloat() * (Math.PI.toFloat() * 2f),
+                    angularVelRad = angularVelRad
                 )
             )
         }
@@ -150,10 +162,11 @@ class LivingBackgroundRenderer {
         // 2. Stredový radiálny gradient v dolnej tretine obrazovky
         canvas.drawRect(0f, 0f, w, h, gradPaint)
 
-        // 3. Kozmický kinetický prach (Floating Particles)
+        // 3. Kozmický kinetický prach (Floating Rotating Square Particles)
         for (p in particles) {
             p.x += p.vx * dt
             p.y += p.vy * dt
+            p.angleRad += p.angularVelRad * dt
 
             if (p.y < -10f) {
                 p.y = h + 10f
@@ -162,8 +175,18 @@ class LivingBackgroundRenderer {
             if (p.x < -10f) p.x = w + 10f
             if (p.x > w + 10f) p.x = -10f
 
+            val dx = cos(p.angleRad) * p.radius
+            val dy = sin(p.angleRad) * p.radius
+
+            particlePath.reset()
+            particlePath.moveTo(p.x + dx, p.y + dy)
+            particlePath.lineTo(p.x - dy, p.y + dx)
+            particlePath.lineTo(p.x - dx, p.y - dy)
+            particlePath.lineTo(p.x + dy, p.y - dx)
+            particlePath.close()
+
             particlePaint.color = p.color
-            canvas.drawCircle(p.x, p.y, p.radius, particlePaint)
+            canvas.drawPath(particlePath, particlePaint)
         }
 
         // 4. Taktický vektorový radar – každý element rotuje vlastnou rýchlosťou a smerom

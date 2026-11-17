@@ -109,6 +109,13 @@ object GameConfig {
     const val REGION_NEUTRAL_STROKE_ALPHA = 60
     const val REGION_OWNED_STROKE_ALPHA = 120
 
+    // Living background particle parameters
+    const val BG_PARTICLE_COUNT = 35
+    const val BG_PARTICLE_MIN_SIZE = 1.4f
+    const val BG_PARTICLE_MAX_SIZE = 3.2f
+    const val BG_PARTICLE_MIN_ROT_SPEED_DEG = 25f
+    const val BG_PARTICLE_MAX_ROT_SPEED_DEG = 95f
+
     // Visual colors
     val COLOR_BACKGROUND = Color.parseColor("#090D16")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)
