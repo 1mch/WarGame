@@ -35,6 +35,15 @@ object GameConfig {
     const val OBSTACLE_REPEL_WEIGHT = 11.0f
     const val OBSTACLE_TANGENT_WEIGHT = 2.2f
 
+    // Base Region (territory polygon) gameplay & visual parameters
+    const val REGION_ENEMY_SPEED_MULTIPLIER = 0.5f
+    const val NEUTRAL_REGION_SLOWS_UNITS = false
+    const val REGION_STROKE_WIDTH = 1.6f
+    const val REGION_NEUTRAL_FILL_ALPHA = 20
+    const val REGION_OWNED_FILL_ALPHA = 30
+    const val REGION_NEUTRAL_STROKE_ALPHA = 60
+    const val REGION_OWNED_STROKE_ALPHA = 120
+
     // Visual colors
     val COLOR_BACKGROUND = Color.parseColor("#090D16")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)

@@ -90,9 +90,29 @@ object SteeringBehavior {
 
         if (desiredDir.magSq() == 0f) desiredDir = targetDir
 
-        val desiredVelocity = desiredDir.normalize().mul(unit.speed)
+        val effectiveSpeed = getEffectiveSpeed(unit, bases)
+        val desiredVelocity = desiredDir.normalize().mul(effectiveSpeed)
         val steer = desiredVelocity.sub(unit.velocity)
         return steer.mul(min(1f, dtSeconds * 16f))
+    }
+
+    /**
+     * Returns unit speed adjusted by [GameConfig.REGION_ENEMY_SPEED_MULTIPLIER] when the unit
+     * is passing through an enemy base's polygon region.
+     */
+    fun getEffectiveSpeed(unit: Unit, bases: List<Base>): Float {
+        for (base in bases) {
+            if (base.region.size < 3) continue
+            val isHostileRegion = if (GameConfig.NEUTRAL_REGION_SLOWS_UNITS) {
+                base.ownerId != unit.ownerId
+            } else {
+                base.ownerId != 0 && base.ownerId != unit.ownerId
+            }
+            if (isHostileRegion && base.containsPointInRegion(unit.position)) {
+                return unit.speed * GameConfig.REGION_ENEMY_SPEED_MULTIPLIER
+            }
+        }
+        return unit.speed
     }
 
     fun applySteering(
@@ -103,7 +123,8 @@ object SteeringBehavior {
         dtSeconds: Float
     ) {
         val steer = calculateSteering(unit, allUnits, bases, obstacles, dtSeconds)
-        unit.velocity = unit.velocity.add(steer).normalize().mul(unit.speed)
+        val effectiveSpeed = getEffectiveSpeed(unit, bases)
+        unit.velocity = unit.velocity.add(steer).normalize().mul(effectiveSpeed)
 
         // Hard boundary collision correction for non-target bases
         for (base in bases) {

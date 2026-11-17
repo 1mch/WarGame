@@ -69,11 +69,12 @@ GRID_STEP = LOGICAL_WIDTH / GRID_DIVISIONS_X  # 350 / 7 = 50.0
 
 BASE_AVOIDANCE_RADIUS = 35.0
 OBSTACLE_AVOIDANCE_RADIUS = 30.0
+REGION_ENEMY_SPEED_MULTIPLIER = 0.5
 
 
 def _sync_constants_from_game_config() -> None:
-    """Reads BASE_AVOIDANCE_RADIUS and OBSTACLE_AVOIDANCE_RADIUS directly from GameConfig.kt if present."""
-    global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS
+    """Reads avoidance radii and region speed multiplier directly from GameConfig.kt if present."""
+    global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, REGION_ENEMY_SPEED_MULTIPLIER
     script_dir = Path(__file__).resolve().parent
     cfg_path = script_dir.parent / "app" / "src" / "main" / "java" / "cdev" / "wargame" / "core" / "GameConfig.kt"
     if not cfg_path.exists():
@@ -86,6 +87,9 @@ def _sync_constants_from_game_config() -> None:
         m_obs = re.search(r"OBSTACLE_AVOIDANCE_RADIUS\s*=\s*([0-9.]+)f?", text)
         if m_obs:
             OBSTACLE_AVOIDANCE_RADIUS = float(m_obs.group(1))
+        m_reg = re.search(r"REGION_ENEMY_SPEED_MULTIPLIER\s*=\s*([0-9.]+)f?", text)
+        if m_reg:
+            REGION_ENEMY_SPEED_MULTIPLIER = float(m_reg.group(1))
     except Exception:
         pass
 
@@ -653,9 +657,9 @@ class BattlefieldCanvas(QWidget):
                     poly.append(self.to_screen(float(pt.get("x", 0.0)), float(pt.get("y", 0.0))))
 
                 fill_col = QColor(primary_hex)
-                fill_col.setAlpha(68 if is_sel else (34 if owner == 0 else 50))
+                fill_col.setAlpha(55 if is_sel else (20 if owner == 0 else 30))
                 stroke_col = QColor(primary_hex)
-                stroke_col.setAlpha(210 if is_sel else (105 if owner == 0 else 160))
+                stroke_col.setAlpha(200 if is_sel else (60 if owner == 0 else 120))
 
                 painter.setBrush(QBrush(fill_col) if len(reg) >= 3 else Qt.BrushStyle.NoBrush)
                 painter.setPen(QPen(stroke_col, 2.2 if is_sel else 1.6))
@@ -1094,7 +1098,7 @@ class LevelEditorWindow(QMainWindow):
         base_vbox.addLayout(base_form)
 
         # --- Sub-box: Region (N-gon) for Selected Base ---
-        grp_reg = QGroupBox("Región Základne (Vizuálny N-uholník)")
+        grp_reg = QGroupBox(f"Región Základne (Spomalenie nepriateľov: {REGION_ENEMY_SPEED_MULTIPLIER:g}x)")
         reg_layout = QVBoxLayout(grp_reg)
 
         self.lbl_reg_info = QLabel("Vrcholy: 0 (žiadny región)")

@@ -101,6 +101,30 @@ class Base(
         regenTimer = 0f
     }
 
+    /**
+     * Checks whether [point] lies inside this base's polygon [region] using ray-casting.
+     */
+    fun containsPointInRegion(point: Vector2): Boolean {
+        val n = region.size
+        if (n < 3) return false
+        var inside = false
+        var j = n - 1
+        for (i in 0 until n) {
+            val xi = region[i].x
+            val yi = region[i].y
+            val xj = region[j].x
+            val yj = region[j].y
+
+            val intersects = ((yi > point.y) != (yj > point.y)) &&
+                (point.x < (xj - xi) * (point.y - yi) / (yj - yi) + xi)
+            if (intersects) {
+                inside = !inside
+            }
+            j = i
+        }
+        return inside
+    }
+
     fun sendUnitsTo(target: Base, ratio: Float = 1.0f) {
         if (unitCount <= 0 || target === this) return
         val amount = (unitCount * ratio).toInt().coerceAtLeast(1)

@@ -134,7 +134,7 @@ class CanvasRenderer {
 
     private fun renderGameElements(canvas: Canvas, engine: GameEngine, now: Long) {
         // 2.5 Base Territory Regions (visual n-gon colored by base owner faction)
-        regionStrokePaint.strokeWidth = 1.6f * s
+        regionStrokePaint.strokeWidth = GameConfig.REGION_STROKE_WIDTH * s
         for (base in engine.bases) {
             val reg = base.region
             if (reg.size >= 3) {
@@ -147,11 +147,19 @@ class CanvasRenderer {
                 path.close()
 
                 regionFillPaint.color = faction.primaryColor
-                regionFillPaint.alpha = if (base.ownerId == 0) 20 else 30
+                regionFillPaint.alpha = if (base.ownerId == 0) {
+                    GameConfig.REGION_NEUTRAL_FILL_ALPHA
+                } else {
+                    GameConfig.REGION_OWNED_FILL_ALPHA
+                }
                 canvas.drawPath(path, regionFillPaint)
 
                 regionStrokePaint.color = faction.primaryColor
-                regionStrokePaint.alpha = if (base.ownerId == 0) 60 else 120
+                regionStrokePaint.alpha = if (base.ownerId == 0) {
+                    GameConfig.REGION_NEUTRAL_STROKE_ALPHA
+                } else {
+                    GameConfig.REGION_OWNED_STROKE_ALPHA
+                }
                 canvas.drawPath(path, regionStrokePaint)
             }
         }
