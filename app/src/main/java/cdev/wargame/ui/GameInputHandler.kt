@@ -3,6 +3,7 @@ package cdev.wargame.ui
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
 import cdev.wargame.core.GameStatus
 import cdev.wargame.core.ScreenState
@@ -27,6 +28,9 @@ class GameInputHandler(
                 MotionEvent.ACTION_DOWN -> {
                     val touchedBase = findBaseAtLogical(lx, ly)
                     if (touchedBase != null && touchedBase.ownerId == 1) {
+                        if (GameConfig.CANCEL_SENDING_ON_BASE_CLICK && touchedBase.isSendingUnits()) {
+                            touchedBase.stopSendingUnits()
+                        }
                         engine.dragState.active = true
                         engine.dragState.startBases.clear()
                         engine.dragState.startBases.add(touchedBase)

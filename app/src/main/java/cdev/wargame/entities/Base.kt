@@ -101,6 +101,13 @@ class Base(
         regenTimer = 0f
     }
 
+    fun isSendingUnits(): Boolean = sendingUnitsCount > 0 && targetBase != null
+
+    fun stopSendingUnits() {
+        sendingUnitsCount = 0
+        targetBase = null
+    }
+
     /**
      * Checks whether [point] lies inside this base's polygon [region] using ray-casting.
      */

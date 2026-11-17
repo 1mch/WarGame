@@ -21,6 +21,7 @@ object GameConfig {
     const val SPEED_VARIATION = 0.15f
     const val SPAWN_INTERVAL_MS = 50L
     const val CLASH_DESTROY_CHANCE = 0.90f
+    const val CANCEL_SENDING_ON_BASE_CLICK = true
 
     // Steering behavior weights & radii (in logical points)
     const val SEEK_WEIGHT = 5.0f
