@@ -34,6 +34,7 @@ import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
 import cdev.wargame.core.GameStatus
 import cdev.wargame.ui.components.HudIconButton
+import cdev.wargame.ui.components.ModalPillButton
 import cdev.wargame.ui.components.PrimaryGlowPillButton
 import cdev.wargame.ui.components.SecondaryButton
 import cdev.wargame.ui.components.WarGameModal
@@ -87,28 +88,25 @@ fun GameHudScreen(
             WarGameModal(
                 title = res.getString(R.string.pause_title)
             ) {
-                SecondaryButton(
+                ModalPillButton(
                     text = res.getString(R.string.resume_mission),
                     iconRes = R.drawable.ic_play,
-                    textColor = WarGameColors.Green,
                     onClick = onTogglePause,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                SecondaryButton(
+                ModalPillButton(
                     text = res.getString(R.string.restart_level),
                     iconRes = R.drawable.ic_rotate_ccw,
-                    textColor = WarGameColors.Gold,
                     onClick = onRestart,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                SecondaryButton(
+                ModalPillButton(
                     text = res.getString(R.string.end_level),
                     iconRes = R.drawable.ic_home,
-                    textColor = WarGameColors.Danger,
                     onClick = onHome,
                     modifier = Modifier.fillMaxWidth()
                 )

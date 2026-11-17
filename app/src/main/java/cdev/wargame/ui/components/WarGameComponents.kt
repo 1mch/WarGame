@@ -211,6 +211,56 @@ fun SecondaryButton(
 }
 
 /**
+ * Pill-shaped button for modal dialogs (e.g. Pause modal).
+ * Default background: Black with 0.7 alpha; default text/icon color: White.
+ * Both text color, background color, and optional icon can be customized.
+ */
+@Composable
+fun ModalPillButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes iconRes: Int? = null,
+    textColor: Color = Color.White,
+    backgroundColor: Color = Color.Black.copy(alpha = GameConfig.MODAL_BUTTON_BG_ALPHA),
+    height: Dp = GameConfig.MODAL_BUTTON_HEIGHT_DP.dp,
+    fontSize: TextUnit = GameConfig.MODAL_BUTTON_FONT_SIZE_SP.sp,
+    iconSize: Dp = GameConfig.MODAL_BUTTON_ICON_SIZE_DP.dp
+) {
+    Box(
+        modifier = modifier
+            .height(height)
+            .clip(CircleShape)
+            .background(backgroundColor, CircleShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (iconRes != null) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = textColor,
+                    modifier = Modifier.size(iconSize)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(
+                text = text,
+                color = textColor,
+                fontSize = fontSize,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.5.sp
+            )
+        }
+    }
+}
+
+/**
  * Circular icon button used in Top HUD (e.g. Settings).
  */
 @Composable
@@ -308,7 +358,7 @@ fun WarGameCard(
 fun WarGameModal(
     title: String? = null,
     width: Dp = 295.dp,
-    cornerRadius: Dp = 16.dp,
+    cornerRadius: Dp = 10.dp,
     backgroundColor: Color = WarGameColors.CardBg,
     contentPadding: PaddingValues = PaddingValues(24.dp),
     content: @Composable ColumnScope.() -> Unit

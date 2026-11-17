@@ -246,7 +246,7 @@ class CanvasRenderer {
             canvas.drawCircle(bx, by, br, baseFillPaint)
 
             baseFillPaint.color = faction.darkColor
-            canvas.drawCircle(bx, by, br * 0.72f, baseFillPaint)
+            //canvas.drawCircle(bx, by, br * 0.72f, baseFillPaint)
 
             val ringRadius = br + 3.5f * s
             canvas.drawCircle(bx, by, ringRadius, baseRingBgPaint)

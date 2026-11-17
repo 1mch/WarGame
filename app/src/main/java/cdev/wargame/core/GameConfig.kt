@@ -87,6 +87,10 @@ object GameConfig {
     const val MODAL_BACKDROP_ALPHA = 0.70f
     const val MODAL_TITLE_FONT_SIZE_SP = 24f
     const val MODAL_TITLE_BOTTOM_MARGIN_DP = 24f
+    const val MODAL_BUTTON_BG_ALPHA = 0.7f
+    const val MODAL_BUTTON_HEIGHT_DP = 52f
+    const val MODAL_BUTTON_FONT_SIZE_SP = 16f
+    const val MODAL_BUTTON_ICON_SIZE_DP = 18f
 
     // AI decision parameters
     const val AI_DECISION_MIN_MS = 2000f
