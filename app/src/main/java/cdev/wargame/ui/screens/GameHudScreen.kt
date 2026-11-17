@@ -18,7 +18,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +46,7 @@ import cdev.wargame.ui.components.WarGameCard
 import cdev.wargame.ui.components.rememberSafeNotchInsets
 import cdev.wargame.ui.theme.WarGameColors
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 @Composable
 fun GameHudScreen(
@@ -101,8 +106,18 @@ fun GameHudScreen(
             )
         }
 
-        // Victory / Defeat Modal
-        if (gameStatus != GameStatus.RUNNING) {
+        // Victory / Defeat Modal (shown after END_LEVEL_MODAL_DELAY_MS = 2000ms)
+        var showEndModal by remember(gameStatus) { mutableStateOf(false) }
+        LaunchedEffect(gameStatus) {
+            if (gameStatus != GameStatus.RUNNING) {
+                delay(GameConfig.END_LEVEL_MODAL_DELAY_MS)
+                showEndModal = true
+            } else {
+                showEndModal = false
+            }
+        }
+
+        if (gameStatus != GameStatus.RUNNING && showEndModal) {
             val isWin = gameStatus == GameStatus.VICTORY
             val accent = if (isWin) WarGameColors.Gold else WarGameColors.Danger
 

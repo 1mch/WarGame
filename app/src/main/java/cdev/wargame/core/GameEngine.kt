@@ -206,10 +206,12 @@ class GameEngine(
 
                 if (playerBases == 0 && playerUnits == 0) {
                     status = GameStatus.DEFEAT
+                    dragState.reset()
                     soundManager.playDefeat()
                     campaignManager?.recordDefeat(currentLevelIndex)
                 } else if (enemyBases == 0 && enemyUnits == 0 && playerBases > 0) {
                     status = GameStatus.VICTORY
+                    dragState.reset()
                     soundManager.playVictory()
                     completedLvl = currentLevelIndex
                 }
