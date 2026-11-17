@@ -79,6 +79,13 @@ object GameConfig {
     const val OBSTACLE_REPEL_WEIGHT = 11.0f
     const val OBSTACLE_TANGENT_WEIGHT = 2.2f
 
+    // Camera parameters (Intro zoom-in at level start, Outro zoom-out at level end)
+    const val CAMERA_START_ZOOM = 0.80f
+    const val CAMERA_PLAY_ZOOM = 1.00f
+    const val CAMERA_END_ZOOM = 0.80f
+    const val CAMERA_INTRO_DURATION_MS = 850f
+    const val CAMERA_OUTRO_DURATION_MS = 1400f
+
     // Level selection & UI timing parameters
     const val DEFAULT_LEVEL_WEIGHT = 100
     const val END_LEVEL_MODAL_DELAY_MS = 1500L

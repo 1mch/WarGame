@@ -61,6 +61,14 @@ class GameEngine(
     @Volatile var currentLevelIndex: Int = 1
     @Volatile var levelName: String = "Operation"
 
+    // 2D Camera state (zoom & logical center offset)
+    @Volatile var cameraZoom: Float = GameConfig.CAMERA_PLAY_ZOOM
+    @Volatile var cameraX: Float = 0f
+    @Volatile var cameraY: Float = 0f
+    private var levelIntroTimerMs: Float = 0f
+    private var levelOutroTimerMs: Float = 0f
+    private var outroStartZoom: Float = GameConfig.CAMERA_PLAY_ZOOM
+
     var screenWidth: Int = 1080
     var screenHeight: Int = 1920
     var aspect: Float = 9f / 16f
@@ -96,7 +104,15 @@ class GameEngine(
 
             if (startPlaying) {
                 screenState = ScreenState.PLAYING
+                cameraZoom = GameConfig.CAMERA_START_ZOOM
+            } else {
+                cameraZoom = GameConfig.CAMERA_PLAY_ZOOM
             }
+            cameraX = 0f
+            cameraY = 0f
+            levelIntroTimerMs = 0f
+            levelOutroTimerMs = 0f
+            outroStartZoom = cameraZoom
 
             // Instantiate bases
             for (b in levelData.bases) {
@@ -197,6 +213,28 @@ class GameEngine(
             // 5. Update particle effects & ripples
             particleSystem.update(dtMs)
 
+            // 5.5 Update Camera (Intro zoom-in while RUNNING, Outro zoom-out on VICTORY / DEFEAT)
+            if (status == GameStatus.RUNNING) {
+                if (levelIntroTimerMs < GameConfig.CAMERA_INTRO_DURATION_MS) {
+                    levelIntroTimerMs = (levelIntroTimerMs + dtMs).coerceAtMost(GameConfig.CAMERA_INTRO_DURATION_MS)
+                    val t = (levelIntroTimerMs / GameConfig.CAMERA_INTRO_DURATION_MS).coerceIn(0f, 1f)
+                    val inv = 1f - t
+                    val easeOutCubic = 1f - inv * inv * inv
+                    cameraZoom = GameConfig.CAMERA_START_ZOOM +
+                        (GameConfig.CAMERA_PLAY_ZOOM - GameConfig.CAMERA_START_ZOOM) * easeOutCubic
+                } else {
+                    cameraZoom = GameConfig.CAMERA_PLAY_ZOOM
+                }
+            } else {
+                if (levelOutroTimerMs < GameConfig.CAMERA_OUTRO_DURATION_MS) {
+                    levelOutroTimerMs = (levelOutroTimerMs + dtMs).coerceAtMost(GameConfig.CAMERA_OUTRO_DURATION_MS)
+                    val t = (levelOutroTimerMs / GameConfig.CAMERA_OUTRO_DURATION_MS).coerceIn(0f, 1f)
+                    val easeInOut = t * t * (3f - 2f * t)
+                    cameraZoom = outroStartZoom +
+                        (GameConfig.CAMERA_END_ZOOM - outroStartZoom) * easeInOut
+                }
+            }
+
             // 6. Check Win/Loss conditions
             if (status == GameStatus.RUNNING) {
                 val playerBases = bases.count { it.ownerId == 1 }
@@ -206,11 +244,15 @@ class GameEngine(
 
                 if (playerBases == 0 && playerUnits == 0) {
                     status = GameStatus.DEFEAT
+                    outroStartZoom = cameraZoom
+                    levelOutroTimerMs = 0f
                     dragState.reset()
                     soundManager.playDefeat()
                     campaignManager?.recordDefeat(currentLevelIndex)
                 } else if (enemyBases == 0 && enemyUnits == 0 && playerBases > 0) {
                     status = GameStatus.VICTORY
+                    outroStartZoom = cameraZoom
+                    levelOutroTimerMs = 0f
                     dragState.reset()
                     soundManager.playVictory()
                     completedLvl = currentLevelIndex

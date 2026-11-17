@@ -20,9 +20,12 @@ class CanvasRenderer {
 
     var width: Int = 1080
     var height: Int = 1920
-    var scale: Float = 540f
+    var baseScale: Float = 3f
+    var scale: Float = 3f
     var centerX: Float = 540f
     var centerY: Float = 960f
+    var cameraX: Float = 0f
+    var cameraY: Float = 0f
     var s: Float = 3f
     var isPortrait: Boolean = true
 
@@ -96,32 +99,42 @@ class CanvasRenderer {
         width = w
         height = h
         isPortrait = width < height
-        s = width / GameConfig.LOGICAL_WIDTH
+        baseScale = width / GameConfig.LOGICAL_WIDTH
+        s = baseScale
         scale = s
         centerX = width / 2.0f
         centerY = height / 2.0f
     }
 
-    fun toScreenX(x: Float): Float = centerX + x * scale
-    fun toScreenY(y: Float): Float = centerY + y * scale
+    fun toScreenX(x: Float): Float = centerX + (x - cameraX) * scale
+    fun toScreenY(y: Float): Float = centerY + (y - cameraY) * scale
     fun toScreenRadius(r: Float): Float = r * scale
-    fun toLogicalX(screenX: Float): Float = (screenX - centerX) / scale
-    fun toLogicalY(screenY: Float): Float = (screenY - centerY) / scale
+    fun toLogicalX(screenX: Float): Float = (screenX - centerX) / scale + cameraX
+    fun toLogicalY(screenY: Float): Float = (screenY - centerY) / scale + cameraY
 
     fun render(canvas: Canvas, engine: GameEngine) {
         val now = System.currentTimeMillis()
 
+        // Apply active 2D camera zoom & position
+        val zoom = engine.cameraZoom.coerceAtLeast(0.1f)
+        cameraX = engine.cameraX
+        cameraY = engine.cameraY
+        s = baseScale * zoom
+        scale = s
+
         // 1. Tactical Dark Blue-Black Background (#090D16)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
-        // 2. Tactical Grid (starts from center, 1 division = 1/7 of logical width = 50f)
+        // 2. Tactical Grid (starts from camera-transformed center, 1 division = 1/7 of logical width = 50f)
         val gridSize = (GameConfig.LOGICAL_WIDTH / 7f) * s
-        var gx = centerX % gridSize
+        val originScreenX = toScreenX(0f)
+        val originScreenY = toScreenY(0f)
+        var gx = ((originScreenX % gridSize) + gridSize) % gridSize
         while (gx < width) {
             canvas.drawLine(gx, 0f, gx, height.toFloat(), gridPaint)
             gx += gridSize
         }
-        var gy = centerY % gridSize
+        var gy = ((originScreenY % gridSize) + gridSize) % gridSize
         while (gy < height) {
             canvas.drawLine(0f, gy, width.toFloat(), gy, gridPaint)
             gy += gridSize
