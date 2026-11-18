@@ -102,19 +102,29 @@ fun MainMenuScreen(
                 )
             } else {
                 when (activeTab) {
-                    0 -> MissionTabSection(
-                        res = res,
-                        campaignManager = campaignManager,
-                        onLaunchMission = onLaunchMission,
-                        onOpenLevelSelect = onOpenLevelSelect
-                    )
-                    1 -> TechTabSection(
+                    0 -> TechTabSection(
                         res = res,
                         engine = engine,
                         campaignManager = campaignManager,
                         onUpgraded = onStateMutated
                     )
-                    2 -> ArmoryTabSection(
+                    1 -> ShopTabSection(
+                        res = res,
+                        engine = engine,
+                        campaignManager = campaignManager,
+                        onPurchased = onStateMutated
+                    )
+                    2 -> MissionTabSection(
+                        res = res,
+                        campaignManager = campaignManager,
+                        onLaunchMission = onLaunchMission,
+                        onOpenLevelSelect = onOpenLevelSelect
+                    )
+                    3 -> ProfileTabSection(
+                        res = res,
+                        campaignManager = campaignManager
+                    )
+                    else -> ArmoryTabSection(
                         res = res,
                         engine = engine,
                         campaignManager = campaignManager,
@@ -153,12 +163,14 @@ fun MainMenuScreen(
             )
         }
 
-        // Bottom Navigation Bar
+        // Bottom Navigation Bar (0: TECH | 1: SHOP | 2: HOME | 3: PROFILE | 4: ARMORY)
         BottomNavBar(
             activeTab = if (screenState == ScreenState.LEVEL_SELECT) -1 else activeTab,
             titles = listOf(
-                res.getString(R.string.tab_mission),
                 res.getString(R.string.tab_tech),
+                res.getString(R.string.tab_shop),
+                res.getString(R.string.tab_home),
+                res.getString(R.string.tab_profile),
                 res.getString(R.string.tab_armory)
             ),
             onTabSelected = onTabChange,
@@ -681,6 +693,184 @@ private fun LevelSelectSection(
             onClick = onBackToMenu,
             modifier = Modifier.width(320.dp)
         )
+    }
+}
+
+@Composable
+private fun ShopTabSection(
+    res: Resources,
+    engine: GameEngine,
+    campaignManager: CampaignManager,
+    onPurchased: () -> Unit
+) {
+    val hostView = LocalView.current
+    val packs = listOf(
+        Triple(res.getString(R.string.shop_pack_small), 500, 10),
+        Triple(res.getString(R.string.shop_pack_medium), 1500, 25),
+        Triple(res.getString(R.string.shop_pack_large), 5000, 75)
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = res.getString(R.string.shop_title),
+            color = WarGameColors.Gold,
+            fontSize = 20.sp,
+            letterSpacing = 2.sp
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = res.getString(R.string.shop_subtitle),
+            color = Color(0xFF888888),
+            fontSize = 9.5.sp,
+            letterSpacing = 1.sp
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        for ((label, creditsAmount, gemCost) in packs) {
+            val canAfford = campaignManager.gems >= gemCost
+
+            WarGameCard(
+                modifier = Modifier
+                    .width(320.dp)
+                    .padding(bottom = 10.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_coins),
+                        contentDescription = null,
+                        tint = WarGameColors.Gold,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = label,
+                        color = Color.White,
+                        fontSize = 12.5.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    val btnBg = if (canAfford) WarGameColors.Cyan else WarGameColors.Divider
+                    val btnFg = if (canAfford) WarGameColors.GoldDarkText else WarGameColors.TextMuted
+
+                    Row(
+                        modifier = Modifier
+                            .width(88.dp)
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(btnBg)
+                            .clickable {
+                                if (campaignManager.gems >= gemCost) {
+                                    campaignManager.gems -= gemCost
+                                    campaignManager.credits += creditsAmount
+                                    hostView.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    engine.soundManager.playBaseCaptured()
+                                    onPurchased()
+                                } else {
+                                    hostView.performHapticFeedback(HapticFeedbackConstants.REJECT)
+                                    engine.soundManager.playBaseHit()
+                                }
+                            },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_gem),
+                            contentDescription = null,
+                            tint = btnFg,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "$gemCost",
+                            color = btnFg,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileTabSection(
+    res: Resources,
+    campaignManager: CampaignManager
+) {
+    val rank = res.getString(campaignManager.getRankResId())
+    val winRate = String.format(Locale.US, "%.1f%%", campaignManager.getWinRatePercent())
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = res.getString(R.string.profile_title),
+            color = WarGameColors.Cyan,
+            fontSize = 20.sp,
+            letterSpacing = 2.sp
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = res.getString(R.string.profile_subtitle),
+            color = Color(0xFF888888),
+            fontSize = 9.5.sp,
+            letterSpacing = 1.sp
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        WarGameCard(
+            modifier = Modifier.width(320.dp),
+            contentPadding = PaddingValues(18.dp)
+        ) {
+            PulsingRankBadge(
+                text = res.getString(R.string.rank_badge_format, rank, campaignManager.playerLevel)
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Text(
+                text = res.getString(R.string.sectors_conquered_format, campaignManager.sectorsConquered),
+                color = WarGameColors.Gold,
+                fontSize = 13.sp
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = res.getString(R.string.profile_matches_played, campaignManager.totalMatches),
+                color = Color.White,
+                fontSize = 11.5.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = res.getString(R.string.profile_wins_total, campaignManager.winsCount),
+                color = WarGameColors.Green,
+                fontSize = 11.5.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = res.getString(R.string.win_rate_format, winRate),
+                color = WarGameColors.Cyan,
+                fontSize = 11.5.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = res.getString(R.string.streak_format, campaignManager.winStreak),
+                color = WarGameColors.Gold,
+                fontSize = 11.5.sp
+            )
+        }
     }
 }
 

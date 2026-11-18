@@ -45,7 +45,7 @@ class GameEngine(
     val collisionSystem = CollisionSystem(particleSystem, soundManager)
 
     @Volatile var screenState: ScreenState = ScreenState.MAIN_MENU
-    var activeMenuTab: Int = 0 // 0 = MISSION, 1 = TECH, 2 = ARMORY/PROFILE
+    var activeMenuTab: Int = 2 // 0 = TECH, 1 = SHOP, 2 = HOME, 3 = PROFILE, 4 = ARMORY
     var isSettingsModalOpen: Boolean = false
     var campaignManager: CampaignManager? = null
 

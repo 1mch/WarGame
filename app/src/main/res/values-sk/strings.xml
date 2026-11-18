@@ -32,10 +32,26 @@
     <string name="tactical_hint_1">POTIAHNI ZO ZÁKLADNE PRE ÚTOK // ROJOVÁ OFENZÍVA</string>
     <string name="tactical_hint_2">SPOJ VIACERO ZÁKLADNÍ JEDNÝM ŤAHOM</string>
 
-    <!-- Bottom Navigation Tabs -->
-    <string name="tab_mission">MISIA</string>
+    <!-- Bottom Navigation Tabs (TECH | SHOP | HOME | PROFILE | ARMORY) -->
     <string name="tab_tech">TECH</string>
-    <string name="tab_armory">PROFIL</string>
+    <string name="tab_shop">OBCHOD</string>
+    <string name="tab_home">DOMOV</string>
+    <string name="tab_profile">PROFIL</string>
+    <string name="tab_armory">VÝZBROJ</string>
+    <string name="tab_mission">DOMOV</string>
+
+    <!-- Shop Tab -->
+    <string name="shop_title">ZÁSOBOVACÍ OBCHOD</string>
+    <string name="shop_subtitle">VYMEŇ DRAHOKAMY ZA TAKTICKÉ KREDITY</string>
+    <string name="shop_pack_small">500 KREDITOV</string>
+    <string name="shop_pack_medium">1 500 KREDITOV</string>
+    <string name="shop_pack_large">5 000 KREDITOV</string>
+
+    <!-- Profile Tab -->
+    <string name="profile_title">PROFIL PILOTA</string>
+    <string name="profile_subtitle">BOJOVÝ ZÁZNAM A ŠTATISTIKY</string>
+    <string name="profile_matches_played">ODOHRANÝCH BITIEK: %1$d</string>
+    <string name="profile_wins_total">VÍŤAZSTVÁ: %1$d</string>
 
     <!-- Tech Tab -->
     <string name="tech_title">TECHNOLÓGIE ROJA</string>

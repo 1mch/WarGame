@@ -32,10 +32,26 @@
     <string name="tactical_hint_1">DRAG FROM BASE TO ATTACK // SWARM CONQUEST</string>
     <string name="tactical_hint_2">CONNECT MULTIPLE NODES TO SWARM</string>
 
-    <!-- Bottom Navigation Tabs -->
-    <string name="tab_mission">MISSION</string>
+    <!-- Bottom Navigation Tabs (TECH | SHOP | HOME | PROFILE | ARMORY) -->
     <string name="tab_tech">TECH</string>
+    <string name="tab_shop">SHOP</string>
+    <string name="tab_home">HOME</string>
+    <string name="tab_profile">PROFILE</string>
     <string name="tab_armory">ARMORY</string>
+    <string name="tab_mission">HOME</string>
+
+    <!-- Shop Tab -->
+    <string name="shop_title">SUPPLY DEPOT</string>
+    <string name="shop_subtitle">EXCHANGE GEMS FOR TACTICAL CREDITS</string>
+    <string name="shop_pack_small">500 CREDITS</string>
+    <string name="shop_pack_medium">1,500 CREDITS</string>
+    <string name="shop_pack_large">5,000 CREDITS</string>
+
+    <!-- Profile Tab -->
+    <string name="profile_title">PILOT PROFILE</string>
+    <string name="profile_subtitle">COMBAT RECORD &amp; UNIT GEOMETRY</string>
+    <string name="profile_matches_played">TOTAL BATTLES: %1$d</string>
+    <string name="profile_wins_total">VICTORIES: %1$d</string>
 
     <!-- Tech Tab -->
     <string name="tech_title">SWARM TECH LAB</string>

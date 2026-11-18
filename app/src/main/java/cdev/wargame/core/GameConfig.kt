@@ -99,6 +99,18 @@ object GameConfig {
     const val MODAL_BUTTON_FONT_SIZE_SP = 16f
     const val MODAL_BUTTON_ICON_SIZE_DP = 18f
 
+    // Bottom Navigation Tab Bar parameters (matching HTML Framer Motion reference)
+    const val BOTTOM_TAB_BAR_HEIGHT_DP = 84f
+    const val BOTTOM_TAB_ACTIVE_PROTRUDE_DP = 10f
+    const val BOTTOM_TAB_ACTIVE_CORNER_RADIUS_DP = 10f
+    const val BOTTOM_TAB_PADDING_TOP_DP = 16f
+    const val BOTTOM_TAB_ICON_TEXT_GAP_DP = 4f
+    const val BOTTOM_TAB_CONTENT_ACTIVE_LIFT_DP = 10f
+    const val BOTTOM_TAB_TAP_SCALE = 0.95f
+    const val BOTTOM_TAB_TAP_OFFSET_Y_DP = 2f
+    const val BOTTOM_TAB_SPRING_STIFFNESS = 500f
+    const val BOTTOM_TAB_SPRING_DAMPING_RATIO = 0.67f // Exact match for Framer Motion stiffness=500, damping=30
+
     // AI decision parameters
     const val AI_DECISION_MIN_MS = 2000f
     const val AI_DECISION_RANDOM_MS = 1000f
