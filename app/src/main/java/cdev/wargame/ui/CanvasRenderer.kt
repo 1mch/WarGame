@@ -93,6 +93,12 @@ class CanvasRenderer {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.BUTT
     }
+    private val destructibleFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val destructibleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+    }
 
     private val arcRect = RectF()
     private val path = Path()
@@ -310,6 +316,35 @@ class CanvasRenderer {
                 path.close()
                 canvas.drawPath(path, rockFillPaint)
                 canvas.drawPath(path, rockStrokePaint)
+            }
+        }
+
+        // 5.5 Destructible Square Blocks (spawned inside destructibleRegions; regions themselves are hidden)
+        if (engine.destructibleBlocks.isNotEmpty()) {
+            destructibleFillPaint.color = GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL
+            destructibleFillPaint.alpha = GameConfig.DESTRUCTIBLE_BLOCK_FILL_ALPHA
+            destructibleStrokePaint.color = GameConfig.COLOR_DESTRUCTIBLE_BLOCK_STROKE
+            destructibleStrokePaint.alpha = GameConfig.DESTRUCTIBLE_BLOCK_STROKE_ALPHA
+            destructibleStrokePaint.strokeWidth = GameConfig.DESTRUCTIBLE_BLOCK_STROKE_WIDTH * s
+            val cornerR = GameConfig.DESTRUCTIBLE_BLOCK_CORNER_RADIUS * s
+
+            for (block in engine.destructibleBlocks) {
+                if (block.isDestroyed) continue
+                val bx = toScreenX(block.position.x)
+                val by = toScreenY(block.position.y)
+                val hs = toScreenRadius(block.halfSize)
+                arcRect.set(bx - hs, by - hs, bx + hs, by + hs)
+                if (cornerR > 0f) {
+                    canvas.drawRoundRect(arcRect, cornerR, cornerR, destructibleFillPaint)
+                    if (GameConfig.DESTRUCTIBLE_BLOCK_STROKE_WIDTH > 0f) {
+                        canvas.drawRoundRect(arcRect, cornerR, cornerR, destructibleStrokePaint)
+                    }
+                } else {
+                    canvas.drawRect(arcRect, destructibleFillPaint)
+                    if (GameConfig.DESTRUCTIBLE_BLOCK_STROKE_WIDTH > 0f) {
+                        canvas.drawRect(arcRect, destructibleStrokePaint)
+                    }
+                }
             }
         }
 

@@ -24,6 +24,8 @@ from PyQt6.QtWidgets import QSizePolicy, QWidget
 from .config import (
     BASE_AVOIDANCE_RADIUS,
     BASE_RADII,
+    DESTRUCTIBLE_BLOCK_GAP,
+    DESTRUCTIBLE_BLOCK_SIZE,
     FACTIONS,
     GRID_STEP,
     LOGICAL_HALF_HEIGHT,
@@ -52,6 +54,31 @@ def _point_in_polygon(px: float, py: float, pts: List[dict]) -> bool:
     return inside
 
 
+def compute_destructible_blocks(pts: List[dict]) -> List[Tuple[float, float]]:
+    """Computes the exact square centers that will spawn in-game for a destructible polygon."""
+    if len(pts) < 3 or DESTRUCTIBLE_BLOCK_SIZE <= 0:
+        return []
+    xs = [float(p.get("x", 0.0)) for p in pts]
+    ys = [float(p.get("y", 0.0)) for p in pts]
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+
+    step = max(1.0, DESTRUCTIBLE_BLOCK_SIZE + DESTRUCTIBLE_BLOCK_GAP)
+    start_x = math.floor(min_x / step) * step
+    start_y = math.floor(min_y / step) * step
+
+    blocks: List[Tuple[float, float]] = []
+    y = start_y
+    while y <= max_y + 1e-6:
+        x = start_x
+        while x <= max_x + 1e-6:
+            if _point_in_polygon(x, y, pts):
+                blocks.append((x, y))
+            x += step
+        y += step
+    return blocks
+
+
 class BattlefieldCanvas(QWidget):
     selectionChanged = pyqtSignal()
     dataModified = pyqtSignal()
@@ -69,8 +96,9 @@ class BattlefieldCanvas(QWidget):
             "bases": [],
             "obstacles": [],
             "blockedRegions": [],
+            "destructibleRegions": [],
         }
-        self.selected_kind: Optional[str] = None  # "base", "obstacle", or "blocked"
+        self.selected_kind: Optional[str] = None  # "base", "obstacle", "blocked", or "destructible"
         self.selected_index: int = -1
         self.selected_region_vertex: int = -1
 
@@ -132,6 +160,10 @@ class BattlefieldCanvas(QWidget):
             blks = self.level_data.get("blockedRegions", [])
             if 0 <= self.selected_index < len(blks):
                 return blks[self.selected_index]
+        elif self.selected_kind == "destructible":
+            dsts = self.level_data.get("destructibleRegions", [])
+            if 0 <= self.selected_index < len(dsts):
+                return dsts[self.selected_index]
         return None
 
     def _get_selected_polygon_points(self) -> Optional[List[dict]]:
@@ -140,7 +172,7 @@ class BattlefieldCanvas(QWidget):
             return None
         if self.selected_kind == "base":
             return item.get("region", [])
-        if self.selected_kind == "blocked":
+        if self.selected_kind in ("blocked", "destructible"):
             return item.get("points", [])
         return None
 
@@ -193,6 +225,18 @@ class BattlefieldCanvas(QWidget):
                 if point_to_segment_dist(lx, ly, float(p1["x"]), float(p1["y"]), float(p2["x"]), float(p2["y"])) <= 6.0:
                     return "blocked", i
 
+        # 4. Destructible Block Regions (inside polygon or near any edge)
+        dsts = self.level_data.get("destructibleRegions", [])
+        for i in range(len(dsts) - 1, -1, -1):
+            pts = dsts[i].get("points", [])
+            if _point_in_polygon(lx, ly, pts):
+                return "destructible", i
+            for k in range(len(pts)):
+                p1 = pts[k]
+                p2 = pts[(k + 1) % len(pts)]
+                if point_to_segment_dist(lx, ly, float(p1["x"]), float(p1["y"]), float(p2["x"]), float(p2["y"])) <= 6.0:
+                    return "destructible", i
+
         return None, -1
 
     # --- Region manipulation helpers ---
@@ -214,7 +258,7 @@ class BattlefieldCanvas(QWidget):
             self.selected_region_vertex = -1
             self.dataModified.emit()
             self.update()
-        elif self.selected_kind == "blocked":
+        elif self.selected_kind in ("blocked", "destructible"):
             self.parent_window_push_undo()
             old_pts = item.get("points", [])
             if old_pts:
@@ -248,7 +292,7 @@ class BattlefieldCanvas(QWidget):
 
     def insert_region_vertex_at(self, lx: float, ly: float) -> None:
         item = self.get_selected_item()
-        if item is None or self.selected_kind not in ("base", "blocked"):
+        if item is None or self.selected_kind not in ("base", "blocked", "destructible"):
             return
         self.parent_window_push_undo()
         sx = self.snap_value(lx)
@@ -290,8 +334,8 @@ class BattlefieldCanvas(QWidget):
                 self.update()
                 return
 
-            # 2. If in region_edit_mode and a base or blocked region is selected, clicking inserts a vertex
-            if self.region_edit_mode and self.selected_kind in ("base", "blocked"):
+            # 2. If in region_edit_mode and a base, blocked, or destructible region is selected, clicking inserts a vertex
+            if self.region_edit_mode and self.selected_kind in ("base", "blocked", "destructible"):
                 kind, idx = self.hit_test(lx, ly)
                 if not (kind == self.selected_kind and idx == self.selected_index):
                     self.insert_region_vertex_at(lx, ly)
@@ -318,7 +362,7 @@ class BattlefieldCanvas(QWidget):
         elif event.button() == Qt.MouseButton.RightButton:
             # Right-clicking a polygon vertex deletes that vertex
             v_idx = self.hit_test_region_vertex(lx, ly)
-            if v_idx >= 0 and self.selected_kind in ("base", "blocked"):
+            if v_idx >= 0 and self.selected_kind in ("base", "blocked", "destructible"):
                 item = self.get_selected_item()
                 key = "region" if self.selected_kind == "base" else "points"
                 if item is not None and key in item:
@@ -335,7 +379,7 @@ class BattlefieldCanvas(QWidget):
             if kind is None:
                 sx = self.snap_value(lx)
                 sy = self.snap_value(ly)
-                if self.region_edit_mode and self.selected_kind in ("base", "blocked"):
+                if self.region_edit_mode and self.selected_kind in ("base", "blocked", "destructible"):
                     self.insert_region_vertex_at(sx, sy)
                 else:
                     self.add_base_at(sx, sy)
@@ -346,7 +390,7 @@ class BattlefieldCanvas(QWidget):
         self.hover_logical_y = ly
         self.cursorMoved.emit(lx, ly)
 
-        if self.dragging_region_vertex and self.selected_kind in ("base", "blocked"):
+        if self.dragging_region_vertex and self.selected_kind in ("base", "blocked", "destructible"):
             pts = self._get_selected_polygon_points()
             if pts is not None and 0 <= self.selected_region_vertex < len(pts):
                 if not self.drag_snapshot_saved:
@@ -366,7 +410,7 @@ class BattlefieldCanvas(QWidget):
                     self.parent_window_push_undo()
                     self.drag_snapshot_saved = True
 
-                if self.selected_kind == "blocked":
+                if self.selected_kind in ("blocked", "destructible"):
                     cur_x = self.snap_value(lx)
                     cur_y = self.snap_value(ly)
                     dx = cur_x - self.drag_last_lx
@@ -406,7 +450,7 @@ class BattlefieldCanvas(QWidget):
 
     def keyPressEvent(self, event) -> None:
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
-            if self.selected_kind in ("base", "blocked") and self.selected_region_vertex >= 0:
+            if self.selected_kind in ("base", "blocked", "destructible") and self.selected_region_vertex >= 0:
                 item = self.get_selected_item()
                 key = "region" if self.selected_kind == "base" else "points"
                 if item and key in item and 0 <= self.selected_region_vertex < len(item[key]):
@@ -425,6 +469,8 @@ class BattlefieldCanvas(QWidget):
             self.add_obstacle_at(self.snap_value(self.hover_logical_x), self.snap_value(self.hover_logical_y))
         elif event.key() == Qt.Key.Key_R:
             self.add_blocked_region_at(self.snap_value(self.hover_logical_x), self.snap_value(self.hover_logical_y))
+        elif event.key() == Qt.Key.Key_D:
+            self.add_destructible_region_at(self.snap_value(self.hover_logical_x), self.snap_value(self.hover_logical_y))
         else:
             super().keyPressEvent(event)
 
@@ -506,6 +552,30 @@ class BattlefieldCanvas(QWidget):
         self.dataModified.emit()
         self.update()
 
+    def add_destructible_region_at(self, x: float = 0.0, y: float = 0.0, width: float = 80.0, height: float = 40.0) -> None:
+        self.parent_window_push_undo()
+        dsts = self.level_data.setdefault("destructibleRegions", [])
+        new_id = self._next_id("dst", dsts)
+        hw = width / 2.0
+        hh = height / 2.0
+        dsts.append(
+            {
+                "id": new_id,
+                "points": [
+                    {"x": self.snap_value(x - hw), "y": self.snap_value(y - hh)},
+                    {"x": self.snap_value(x + hw), "y": self.snap_value(y - hh)},
+                    {"x": self.snap_value(x + hw), "y": self.snap_value(y + hh)},
+                    {"x": self.snap_value(x - hw), "y": self.snap_value(y + hh)},
+                ],
+            }
+        )
+        self.selected_kind = "destructible"
+        self.selected_index = len(dsts) - 1
+        self.selected_region_vertex = -1
+        self.selectionChanged.emit()
+        self.dataModified.emit()
+        self.update()
+
     def delete_selected(self) -> None:
         if self.selected_kind == "base":
             bases = self.level_data.get("bases", [])
@@ -526,6 +596,13 @@ class BattlefieldCanvas(QWidget):
             if 0 <= self.selected_index < len(blks):
                 self.parent_window_push_undo()
                 blks.pop(self.selected_index)
+                self.clear_selection()
+                self.dataModified.emit()
+        elif self.selected_kind == "destructible":
+            dsts = self.level_data.get("destructibleRegions", [])
+            if 0 <= self.selected_index < len(dsts):
+                self.parent_window_push_undo()
+                dsts.pop(self.selected_index)
                 self.clear_selection()
                 self.dataModified.emit()
 
@@ -568,6 +645,17 @@ class BattlefieldCanvas(QWidget):
                     pt["y"] = -float(pt.get("y", 0.0))
             blks.append(cloned)
             self.selected_index = len(blks) - 1
+        elif self.selected_kind == "destructible":
+            dsts = self.level_data.setdefault("destructibleRegions", [])
+            cloned = copy.deepcopy(item)
+            cloned["id"] = self._next_id("dst", dsts)
+            for pt in cloned.get("points", []):
+                if flip_x:
+                    pt["x"] = -float(pt.get("x", 0.0))
+                if flip_y:
+                    pt["y"] = -float(pt.get("y", 0.0))
+            dsts.append(cloned)
+            self.selected_index = len(dsts) - 1
 
         self.selectionChanged.emit()
         self.dataModified.emit()
@@ -710,6 +798,62 @@ class BattlefieldCanvas(QWidget):
                         is_v_sel = v_idx == self.selected_region_vertex
                         painter.setBrush(QBrush(QColor("#FFC629") if is_v_sel else QColor("#FF3366")))
                         painter.setPen(QPen(QColor("#FFFFFF"), 1.5))
+                        painter.drawEllipse(vp, 6.0 if is_v_sel else 5.0, 6.0 if is_v_sel else 5.0)
+                        painter.setFont(QFont("Consolas", 7, QFont.Weight.Bold))
+                        painter.setPen(QColor("#FFC629"))
+                        painter.drawText(QPointF(vp.x() + 7, vp.y() - 5), f"v{v_idx}")
+
+        # 4.7 Draw Destructible Block Regions (dashed editor outline + live preview of spawned squares)
+        destructible_regions = self.level_data.get("destructibleRegions", [])
+        half_sq_screen = (DESTRUCTIBLE_BLOCK_SIZE * 0.5) * scale
+        for i, dr in enumerate(destructible_regions):
+            pts = dr.get("points", [])
+            if len(pts) >= 2:
+                is_sel = self.selected_kind == "destructible" and self.selected_index == i
+                poly = QPolygonF()
+                sum_x = 0.0
+                sum_y = 0.0
+                for pt in pts:
+                    sp = self.to_screen(float(pt.get("x", 0.0)), float(pt.get("y", 0.0)))
+                    poly.append(sp)
+                    sum_x += sp.x()
+                    sum_y += sp.y()
+
+                # Live preview of the exact square tiles that will spawn in-game
+                if len(pts) >= 3:
+                    blocks = compute_destructible_blocks(pts)
+                    painter.setBrush(QBrush(QColor(51, 65, 85, 220)))
+                    painter.setPen(QPen(QColor("#94A3B8"), 1.0))
+                    for bx, by in blocks:
+                        sp_b = self.to_screen(bx, by)
+                        sq_rect = QRectF(
+                            sp_b.x() - half_sq_screen,
+                            sp_b.y() - half_sq_screen,
+                            half_sq_screen * 2.0,
+                            half_sq_screen * 2.0,
+                        )
+                        painter.drawRoundedRect(sq_rect, 1.5 * scale, 1.5 * scale)
+
+                # Editor-only dashed polygon outline so designer can edit region bounds
+                outline_col = QColor("#FFC629") if is_sel else QColor("#F59E0B")
+                outline_col.setAlpha(235 if is_sel else 145)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.setPen(QPen(outline_col, 2.0 if is_sel else 1.3, Qt.PenStyle.DashLine))
+                painter.drawPolygon(poly)
+
+                if len(pts) > 0:
+                    cx_s = sum_x / len(pts)
+                    cy_s = sum_y / len(pts)
+                    painter.setFont(QFont("Consolas", 8, QFont.Weight.Bold))
+                    painter.setPen(QColor("#FCD34D"))
+                    painter.drawText(QPointF(cx_s - 20, cy_s + 4), f"🧱 {dr.get('id', '')}")
+
+                if is_sel:
+                    for v_idx, pt in enumerate(pts):
+                        vp = self.to_screen(float(pt.get("x", 0.0)), float(pt.get("y", 0.0)))
+                        is_v_sel = v_idx == self.selected_region_vertex
+                        painter.setBrush(QBrush(QColor("#FFC629") if is_v_sel else QColor("#F59E0B")))
+                        painter.setPen(QPen(QColor("#090D16"), 1.5))
                         painter.drawEllipse(vp, 6.0 if is_v_sel else 5.0, 6.0 if is_v_sel else 5.0)
                         painter.setFont(QFont("Consolas", 7, QFont.Weight.Bold))
                         painter.setPen(QColor("#FFC629"))

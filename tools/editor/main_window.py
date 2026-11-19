@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from .canvas import BattlefieldCanvas
+from .canvas import BattlefieldCanvas, compute_destructible_blocks
 from .config import (
     BASE_AVOIDANCE_RADIUS,
     DEFAULT_LEVEL_WEIGHT,
@@ -100,6 +100,10 @@ class LevelEditorWindow(QMainWindow):
         act_add_blk = QAction("🚫 Blocked (R)", self)
         act_add_blk.triggered.connect(lambda: self.canvas.add_blocked_region_at(0.0, 0.0))
         tb.addAction(act_add_blk)
+
+        act_add_dst = QAction("🧱 Blocks (D)", self)
+        act_add_dst.triggered.connect(lambda: self.canvas.add_destructible_region_at(0.0, 0.0))
+        tb.addAction(act_add_dst)
 
         act_del = QAction("🗑 Del", self)
         act_del.triggered.connect(self.canvas.delete_selected)
@@ -202,6 +206,9 @@ class LevelEditorWindow(QMainWindow):
         btn_out_obs.clicked.connect(lambda: self.canvas.add_obstacle_at(0.0, 0.0))
         btn_out_blk = QPushButton("+Blk")
         btn_out_blk.clicked.connect(lambda: self.canvas.add_blocked_region_at(0.0, 0.0))
+        btn_out_dst = QPushButton("+Dst")
+        btn_out_dst.setToolTip("Pridať zničiteľný región štvorčekov")
+        btn_out_dst.clicked.connect(lambda: self.canvas.add_destructible_region_at(0.0, 0.0))
         btn_out_del = QPushButton("🗑")
         btn_out_del.setObjectName("dangerBtn")
         btn_out_del.setToolTip("Zmazať vybraný objekt")
@@ -209,6 +216,7 @@ class LevelEditorWindow(QMainWindow):
         outliner_btns.addWidget(btn_out_base)
         outliner_btns.addWidget(btn_out_obs)
         outliner_btns.addWidget(btn_out_blk)
+        outliner_btns.addWidget(btn_out_dst)
         outliner_btns.addWidget(btn_out_del)
         outliner_layout.addLayout(outliner_btns)
 
@@ -488,6 +496,57 @@ class LevelEditorWindow(QMainWindow):
 
         right_layout.addWidget(self.grp_blocked)
 
+        # 4.6 Destructible Block Region Inspector Group (compact layout)
+        self.grp_destructible = QGroupBox("Zničiteľný Región (Štvorčeky)")
+        dst_vbox = QVBoxLayout(self.grp_destructible)
+        dst_vbox.setContentsMargins(6, 6, 6, 6)
+        dst_vbox.setSpacing(4)
+
+        dst_top = QHBoxLayout()
+        dst_top.setSpacing(4)
+        dst_top.addWidget(QLabel("ID:"))
+        self.ed_dst_id = QLineEdit()
+        self.ed_dst_id.textEdited.connect(self._apply_inspector_to_selected)
+        dst_top.addWidget(self.ed_dst_id, 1)
+        self.lbl_dst_info = QLabel("0b • 0☐")
+        self.lbl_dst_info.setStyleSheet("color: #FCD34D; font-weight: bold;")
+        dst_top.addWidget(self.lbl_dst_info)
+        dst_vbox.addLayout(dst_top)
+
+        dst_ngon_row = QHBoxLayout()
+        dst_ngon_row.setSpacing(3)
+        dst_ngon_row.addWidget(QLabel("N:"))
+        self.spn_dst_sides = QSpinBox()
+        self.spn_dst_sides.setRange(3, 24)
+        self.spn_dst_sides.setValue(4)
+        self.spn_dst_sides.setFixedWidth(44)
+        dst_ngon_row.addWidget(self.spn_dst_sides)
+
+        dst_ngon_row.addWidget(QLabel("R:"))
+        self.spn_dst_radius = QDoubleSpinBox()
+        self.spn_dst_radius.setRange(15.0, 300.0)
+        self.spn_dst_radius.setDecimals(0)
+        self.spn_dst_radius.setSingleStep(5.0)
+        self.spn_dst_radius.setValue(50.0)
+        self.spn_dst_radius.setFixedWidth(50)
+        dst_ngon_row.addWidget(self.spn_dst_radius)
+
+        btn_dst_ngon = QPushButton("🔷 N-uholník")
+        btn_dst_ngon.clicked.connect(
+            lambda: self.canvas.generate_ngon_region(
+                self.spn_dst_sides.value(), self.spn_dst_radius.value()
+            )
+        )
+        dst_ngon_row.addWidget(btn_dst_ngon, 1)
+        dst_vbox.addLayout(dst_ngon_row)
+
+        self.btn_edit_dst_pts = QPushButton("✏️ Pridávať vrcholy klikom do mapy")
+        self.btn_edit_dst_pts.setCheckable(True)
+        self.btn_edit_dst_pts.toggled.connect(self._on_region_edit_toggled)
+        dst_vbox.addWidget(self.btn_edit_dst_pts)
+
+        right_layout.addWidget(self.grp_destructible)
+
         # 5. Symmetry & Delete Row (single compact row)
         grp_actions = QGroupBox("Akcie")
         act_row = QHBoxLayout(grp_actions)
@@ -515,7 +574,7 @@ class LevelEditorWindow(QMainWindow):
 
         right_layout.addStretch(1)
 
-        help_lbl = QLabel("Tip: B=Base, O=Obs, R=Blocked, Pravý klik na vrchol=Zmaž vrchol.")
+        help_lbl = QLabel("Tip: B=Base, O=Obs, R=Blocked, D=Blocks, Pravý klik na vrchol=Zmaž vrchol.")
         help_lbl.setStyleSheet("color: #64748B; font-size: 10px;")
         help_lbl.setWordWrap(True)
         right_layout.addWidget(help_lbl)
@@ -663,6 +722,7 @@ class LevelEditorWindow(QMainWindow):
         bases = self.canvas.level_data.get("bases", [])
         obstacles = self.canvas.level_data.get("obstacles", [])
         blocked_regions = self.canvas.level_data.get("blockedRegions", [])
+        destructible_regions = self.canvas.level_data.get("destructibleRegions", [])
 
         # 1. Bases Root
         bases_root = QTreeWidgetItem(self.outliner_tree, [f"🏰 Bases ({len(bases)})", "", ""])
@@ -773,6 +833,45 @@ class LevelEditorWindow(QMainWindow):
                     item_to_select = v_item
                     br_item.setExpanded(True)
 
+        # 4. Destructible Block Regions Root
+        dst_root = QTreeWidgetItem(self.outliner_tree, [f"🧱 Blocks ({len(destructible_regions)})", "", ""])
+        dst_root.setForeground(0, QBrush(QColor("#F59E0B")))
+        dst_root.setExpanded(True)
+
+        for i, dr in enumerate(destructible_regions):
+            drid = str(dr.get("id", f"dst{i+1}"))
+            pts = dr.get("points", [])
+            tile_cnt = len(compute_destructible_blocks(pts))
+            cx_str = ""
+            if pts:
+                avg_x = sum(float(p.get("x", 0.0)) for p in pts) / len(pts)
+                avg_y = sum(float(p.get("y", 0.0)) for p in pts) / len(pts)
+                cx_str = f"{avg_x:.0f},{avg_y:.0f}"
+
+            dr_item = QTreeWidgetItem(dst_root, [drid, f"{len(pts)}b•{tile_cnt}☐", cx_str])
+            dr_item.setForeground(0, QBrush(QColor("#FCD34D")))
+            dr_item.setForeground(1, QBrush(QColor("#CBD5E1")))
+            dr_item.setForeground(2, QBrush(QColor("#94A3B8")))
+            dr_item.setData(0, Qt.ItemDataRole.UserRole, ("destructible", i, -1))
+
+            if self.canvas.selected_kind == "destructible" and self.canvas.selected_index == i and self.canvas.selected_region_vertex < 0:
+                item_to_select = dr_item
+
+            for v_idx, pt in enumerate(pts):
+                vx = float(pt.get("x", 0.0))
+                vy = float(pt.get("y", 0.0))
+                v_item = QTreeWidgetItem(dr_item, [f"v{v_idx}", "", f"{vx:.0f},{vy:.0f}"])
+                v_item.setForeground(0, QBrush(QColor("#FDE68A")))
+                v_item.setForeground(2, QBrush(QColor("#94A3B8")))
+                v_item.setData(0, Qt.ItemDataRole.UserRole, ("destructible_vertex", i, v_idx))
+                if (
+                    self.canvas.selected_kind == "destructible"
+                    and self.canvas.selected_index == i
+                    and self.canvas.selected_region_vertex == v_idx
+                ):
+                    item_to_select = v_item
+                    dr_item.setExpanded(True)
+
         if item_to_select is not None:
             self.outliner_tree.setCurrentItem(item_to_select)
 
@@ -807,6 +906,14 @@ class LevelEditorWindow(QMainWindow):
             self.canvas.selected_kind = "blocked"
             self.canvas.selected_index = int(idx)
             self.canvas.selected_region_vertex = int(v_idx)
+        elif kind == "destructible":
+            self.canvas.selected_kind = "destructible"
+            self.canvas.selected_index = int(idx)
+            self.canvas.selected_region_vertex = -1
+        elif kind == "destructible_vertex":
+            self.canvas.selected_kind = "destructible"
+            self.canvas.selected_index = int(idx)
+            self.canvas.selected_region_vertex = int(v_idx)
         self._sync_inspector_from_selection(refresh_outliner=False)
         self.canvas.update()
 
@@ -831,14 +938,11 @@ class LevelEditorWindow(QMainWindow):
 
     def _on_region_edit_toggled(self, checked: bool) -> None:
         self.canvas.region_edit_mode = checked
-        if self.btn_edit_region_pts.isChecked() != checked:
-            self.btn_edit_region_pts.blockSignals(True)
-            self.btn_edit_region_pts.setChecked(checked)
-            self.btn_edit_region_pts.blockSignals(False)
-        if self.btn_edit_blk_pts.isChecked() != checked:
-            self.btn_edit_blk_pts.blockSignals(True)
-            self.btn_edit_blk_pts.setChecked(checked)
-            self.btn_edit_blk_pts.blockSignals(False)
+        for btn in (self.btn_edit_region_pts, self.btn_edit_blk_pts, self.btn_edit_dst_pts):
+            if btn.isChecked() != checked:
+                btn.blockSignals(True)
+                btn.setChecked(checked)
+                btn.blockSignals(False)
         self.canvas.update()
 
     def _on_view_options_changed(self) -> None:
@@ -866,6 +970,7 @@ class LevelEditorWindow(QMainWindow):
             self.grp_base.setVisible(True)
             self.grp_obs.setVisible(False)
             self.grp_blocked.setVisible(False)
+            self.grp_destructible.setVisible(False)
             self.ed_base_id.setText(str(item.get("id", "")))
             self.spn_base_x.setValue(float(item.get("x", 0.0)))
             self.spn_base_y.setValue(float(item.get("y", 0.0)))
@@ -883,6 +988,7 @@ class LevelEditorWindow(QMainWindow):
             self.grp_base.setVisible(False)
             self.grp_obs.setVisible(True)
             self.grp_blocked.setVisible(False)
+            self.grp_destructible.setVisible(False)
             self.ed_obs_id.setText(str(item.get("id", "")))
             self.spn_obs_x.setValue(float(item.get("x", 0.0)))
             self.spn_obs_y.setValue(float(item.get("y", 0.0)))
@@ -891,13 +997,24 @@ class LevelEditorWindow(QMainWindow):
             self.grp_base.setVisible(False)
             self.grp_obs.setVisible(False)
             self.grp_blocked.setVisible(True)
+            self.grp_destructible.setVisible(False)
             self.ed_blk_id.setText(str(item.get("id", "")))
             pts = item.get("points", [])
             self.lbl_blk_info.setText(f"{len(pts)}b")
+        elif self.canvas.selected_kind == "destructible" and item is not None:
+            self.grp_base.setVisible(False)
+            self.grp_obs.setVisible(False)
+            self.grp_blocked.setVisible(False)
+            self.grp_destructible.setVisible(True)
+            self.ed_dst_id.setText(str(item.get("id", "")))
+            pts = item.get("points", [])
+            tile_cnt = len(compute_destructible_blocks(pts))
+            self.lbl_dst_info.setText(f"{len(pts)}b • {tile_cnt}☐")
         else:
             self.grp_base.setVisible(False)
             self.grp_obs.setVisible(False)
             self.grp_blocked.setVisible(False)
+            self.grp_destructible.setVisible(False)
         self._updating_ui = False
         if refresh_outliner:
             self._refresh_outliner()
@@ -934,5 +1051,7 @@ class LevelEditorWindow(QMainWindow):
             item["radius"] = round(self.spn_obs_radius.value(), 1)
         elif self.canvas.selected_kind == "blocked":
             item["id"] = self.ed_blk_id.text().strip() or "blk"
+        elif self.canvas.selected_kind == "destructible":
+            item["id"] = self.ed_dst_id.text().strip() or "dst"
         self._refresh_outliner()
         self.canvas.update()

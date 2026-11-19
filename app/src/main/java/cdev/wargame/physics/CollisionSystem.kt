@@ -4,6 +4,7 @@ import cdev.wargame.audio.SoundManager
 import cdev.wargame.core.GameConfig
 import cdev.wargame.effects.ParticleSystem
 import cdev.wargame.entities.Base
+import cdev.wargame.entities.DestructibleBlock
 import cdev.wargame.entities.Unit
 import kotlin.random.Random
 
@@ -13,7 +14,8 @@ class CollisionSystem(
 ) {
     fun handleCollisions(
         units: MutableList<Unit>,
-        bases: List<Base>
+        bases: List<Base>,
+        destructibleBlocks: MutableList<DestructibleBlock> = mutableListOf()
     ) {
         // 1. Unit vs Unit collisions (clash between hostile units)
         val unitCount = units.size
@@ -56,7 +58,31 @@ class CollisionSystem(
             }
         }
 
-        // 2. Unit vs Target Base collisions
+        // 2. Unit vs DestructibleBlock collisions (unit destroys block and vanishes)
+        if (destructibleBlocks.isNotEmpty()) {
+            val unitRadius = GameConfig.UNIT_RADIUS
+            for (unit in units) {
+                if (unit.isDead) continue
+                for (block in destructibleBlocks) {
+                    if (block.isDestroyed) continue
+                    if (block.intersectsCircle(unit.position, unitRadius)) {
+                        block.isDestroyed = true
+                        unit.isDead = true
+                        val unitFaction = GameConfig.getFaction(unit.ownerId)
+                        particleSystem.spawnClashSparks(
+                            block.position,
+                            unitFaction.primaryColor,
+                            GameConfig.COLOR_DESTRUCTIBLE_BLOCK_STROKE
+                        )
+                        soundManager.playUnitClash()
+                        break
+                    }
+                }
+            }
+            destructibleBlocks.removeAll { it.isDestroyed }
+        }
+
+        // 3. Unit vs Target Base collisions
         for (unit in units) {
             if (unit.isDead) continue
             val target = unit.target

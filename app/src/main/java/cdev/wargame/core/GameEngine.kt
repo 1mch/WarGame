@@ -6,6 +6,7 @@ import cdev.wargame.audio.SoundManager
 import cdev.wargame.effects.ParticleSystem
 import cdev.wargame.entities.Base
 import cdev.wargame.entities.BlockedRegion
+import cdev.wargame.entities.DestructibleBlock
 import cdev.wargame.entities.Obstacle
 import cdev.wargame.entities.Unit
 import cdev.wargame.levels.LevelData
@@ -54,6 +55,7 @@ class GameEngine(
     val units = mutableListOf<Unit>()
     val obstacles = mutableListOf<Obstacle>()
     val blockedRegions = mutableListOf<BlockedRegion>()
+    val destructibleBlocks = mutableListOf<DestructibleBlock>()
     val aiAgents = mutableListOf<AiAgent>()
 
     val dragState = DragState()
@@ -98,6 +100,7 @@ class GameEngine(
             units.clear()
             obstacles.clear()
             blockedRegions.clear()
+            destructibleBlocks.clear()
             aiAgents.clear()
             particleSystem.clear()
             dragState.reset()
@@ -148,6 +151,19 @@ class GameEngine(
             for (br in levelData.blockedRegions) {
                 if (br.points.size >= 3) {
                     blockedRegions.add(BlockedRegion(id = br.id, points = br.points))
+                }
+            }
+
+            // Spawn destructible square blocks inside destructible regions (regions themselves are not rendered)
+            for (dr in levelData.destructibleRegions) {
+                if (dr.points.size >= 3) {
+                    destructibleBlocks.addAll(
+                        DestructibleBlock.spawnInPolygon(
+                            points = dr.points,
+                            blockSize = GameConfig.DESTRUCTIBLE_BLOCK_SIZE,
+                            gap = GameConfig.DESTRUCTIBLE_BLOCK_GAP
+                        )
+                    )
                 }
             }
 
@@ -218,7 +234,7 @@ class GameEngine(
             }
 
             // 4. Handle collisions & arrivals
-            collisionSystem.handleCollisions(units, bases)
+            collisionSystem.handleCollisions(units, bases, destructibleBlocks)
 
             // 5. Update particle effects & ripples
             particleSystem.update(dtMs)

@@ -137,7 +137,24 @@ object LevelLoader {
             }
         }
 
-        return LevelData(cleanName, weight, basesList, obsList, blockedList)
+        val destructibleList = mutableListOf<DestructibleRegionDef>()
+        val destructibleArray = root.optJSONArray("destructibleRegions")
+        if (destructibleArray != null) {
+            for (i in 0 until destructibleArray.length()) {
+                val dr = destructibleArray.getJSONObject(i)
+                val pts = parseRegion(dr.optJSONArray("points"))
+                if (pts.size >= 3) {
+                    destructibleList.add(
+                        DestructibleRegionDef(
+                            id = dr.optString("id", "dst$i"),
+                            points = pts
+                        )
+                    )
+                }
+            }
+        }
+
+        return LevelData(cleanName, weight, basesList, obsList, blockedList, destructibleList)
     }
 
     private fun parseRegion(regionArray: JSONArray?): List<Vector2> {

@@ -143,6 +143,16 @@ object GameConfig {
     val COLOR_TETHER_VALID = Color.parseColor("#38BDF8")
     val COLOR_TETHER_BLOCKED = Color.parseColor("#FF3366")
 
+    // Destructible Block Regions (grid of breakable squares spawned inside polygon; polygon itself is hidden)
+    const val DESTRUCTIBLE_BLOCK_SIZE = 6.0f
+    const val DESTRUCTIBLE_BLOCK_GAP = 2.0f
+    const val DESTRUCTIBLE_BLOCK_CORNER_RADIUS = 1.0f
+    const val DESTRUCTIBLE_BLOCK_STROKE_WIDTH = 0.0f
+    const val DESTRUCTIBLE_BLOCK_FILL_ALPHA = 215
+    const val DESTRUCTIBLE_BLOCK_STROKE_ALPHA = 255
+    val COLOR_DESTRUCTIBLE_BLOCK_FILL = Color.parseColor("#49505a")
+    val COLOR_DESTRUCTIBLE_BLOCK_STROKE = Color.parseColor("#94A3B8")
+
     // Living background particle parameters
     const val BG_PARTICLE_COUNT = 35
     const val BG_PARTICLE_MIN_SIZE = 1.4f
