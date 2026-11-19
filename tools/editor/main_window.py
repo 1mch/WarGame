@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Main Window of the WarGame Level Editor (Files, Outliner, BattlefieldCanvas, Inspector).
+Compact Main Window of the WarGame Level Editor (Files, Outliner, BattlefieldCanvas, Inspector).
 """
 
 import copy
@@ -15,8 +15,8 @@ from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
-    QFormLayout,
     QFrame,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
@@ -45,8 +45,6 @@ from .config import (
     BASE_AVOIDANCE_RADIUS,
     DEFAULT_LEVEL_WEIGHT,
     FACTIONS,
-    LOGICAL_HALF_HEIGHT,
-    LOGICAL_HALF_WIDTH,
     OBSTACLE_AVOIDANCE_RADIUS,
     REGION_ENEMY_SPEED_MULTIPLIER,
     find_levels_dir,
@@ -63,8 +61,8 @@ class LevelEditorWindow(QMainWindow):
         self.redo_stack: List[dict] = []
         self._updating_ui: bool = False
 
-        self.setWindowTitle("WarGame.io — Tactical Level Editor (350 × 600 | Center 0,0)")
-        self.resize(1260, 860)
+        self.setWindowTitle("WarGame.io — Level Editor (350 × 600)")
+        self.resize(1120, 740)
         self.setStyleSheet(DARK_EDITOR_STYLESHEET)
 
         self.canvas = BattlefieldCanvas(self)
@@ -84,51 +82,54 @@ class LevelEditorWindow(QMainWindow):
         tb.setMovable(False)
         self.addToolBar(tb)
 
-        act_save = QAction("💾 Uložiť JSON (Ctrl+S)", self)
+        act_save = QAction("💾 Uložiť (Ctrl+S)", self)
         act_save.setShortcut(QKeySequence.StandardKey.Save)
         act_save.triggered.connect(self.save_current_level)
         tb.addAction(act_save)
 
         tb.addSeparator()
 
-        act_add_base = QAction("➕ Pridať Base (B)", self)
+        act_add_base = QAction("➕ Base (B)", self)
         act_add_base.triggered.connect(lambda: self.canvas.add_base_at(0.0, 0.0))
         tb.addAction(act_add_base)
 
-        act_add_obs = QAction("🪨 Pridať Prekážku (O)", self)
+        act_add_obs = QAction("🪨 Obs (O)", self)
         act_add_obs.triggered.connect(lambda: self.canvas.add_obstacle_at(0.0, 0.0))
         tb.addAction(act_add_obs)
 
-        act_add_blk = QAction("🚫 Pridať Zakázaný región (R)", self)
+        act_add_blk = QAction("🚫 Blocked (R)", self)
         act_add_blk.triggered.connect(lambda: self.canvas.add_blocked_region_at(0.0, 0.0))
         tb.addAction(act_add_blk)
 
-        act_del = QAction("🗑 Zmazať vybrané (Del)", self)
+        act_del = QAction("🗑 Del", self)
         act_del.triggered.connect(self.canvas.delete_selected)
         tb.addAction(act_del)
 
         tb.addSeparator()
 
-        act_mirror_x = QAction("↔ Zrkadliť X (-x, y)", self)
+        act_mirror_x = QAction("↔ X", self)
+        act_mirror_x.setToolTip("Zrkadliť podľa osi X (-x, y)")
         act_mirror_x.triggered.connect(lambda: self.canvas.mirror_selected(True, False))
         tb.addAction(act_mirror_x)
 
-        act_mirror_y = QAction("↕ Zrkadliť Y (x, -y)", self)
+        act_mirror_y = QAction("↕ Y", self)
+        act_mirror_y.setToolTip("Zrkadliť podľa osi Y (x, -y)")
         act_mirror_y.triggered.connect(lambda: self.canvas.mirror_selected(False, True))
         tb.addAction(act_mirror_y)
 
-        act_mirror_xy = QAction("✴ Zrkadliť Stred (-x, -y)", self)
+        act_mirror_xy = QAction("✴ (0,0)", self)
+        act_mirror_xy.setToolTip("Zrkadliť podľa stredu (-x, -y)")
         act_mirror_xy.triggered.connect(lambda: self.canvas.mirror_selected(True, True))
         tb.addAction(act_mirror_xy)
 
         tb.addSeparator()
 
-        act_undo = QAction("↩ Späť (Ctrl+Z)", self)
+        act_undo = QAction("↩ Späť", self)
         act_undo.setShortcut(QKeySequence.StandardKey.Undo)
         act_undo.triggered.connect(self.undo)
         tb.addAction(act_undo)
 
-        act_redo = QAction("↪ Vpred (Ctrl+Y)", self)
+        act_redo = QAction("↪ Vpred", self)
         act_redo.setShortcut(QKeySequence.StandardKey.Redo)
         act_redo.triggered.connect(self.redo)
         tb.addAction(act_redo)
@@ -137,17 +138,19 @@ class LevelEditorWindow(QMainWindow):
         splitter = QSplitter(Qt.Orientation.Horizontal, self)
         self.setCentralWidget(splitter)
 
-        # --- LEFT PANEL: Vertical Splitter (Top: Level files, Bottom: Scene Outliner) ---
+        # --- LEFT PANEL: Compact Vertical Splitter (Top: Level files, Bottom: Outliner) ---
         left_splitter = QSplitter(Qt.Orientation.Vertical)
         left_splitter.setMinimumHeight(200)
+        left_splitter.setMinimumWidth(215)
         left_splitter.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Ignored)
 
         # 1) Level Files Box
         files_widget = QWidget()
         left_layout = QVBoxLayout(files_widget)
-        left_layout.setContentsMargins(10, 10, 6, 6)
+        left_layout.setContentsMargins(6, 6, 4, 4)
+        left_layout.setSpacing(4)
 
-        lbl_dir = QLabel(f"📂 Levely ({self.levels_dir.name}/)")
+        lbl_dir = QLabel(f"📂 {self.levels_dir.name}/")
         lbl_dir.setStyleSheet("color: #00D2FF; font-weight: bold;")
         left_layout.addWidget(lbl_dir)
 
@@ -156,33 +159,34 @@ class LevelEditorWindow(QMainWindow):
         left_layout.addWidget(self.level_list, 1)
 
         btn_row1 = QHBoxLayout()
-        btn_new = QPushButton("➕ Nový level")
+        btn_row1.setSpacing(4)
+        btn_new = QPushButton("➕ Nový")
         btn_new.clicked.connect(self.create_new_level)
-        btn_dup = QPushButton("📋 Duplikovať")
+        btn_dup = QPushButton("📋 Kópia")
         btn_dup.clicked.connect(self.duplicate_current_level)
-        btn_row1.addWidget(btn_new)
-        btn_row1.addWidget(btn_dup)
-        left_layout.addLayout(btn_row1)
-
-        btn_save = QPushButton("💾 ULOŽIŤ LEVEL (Ctrl+S)")
+        btn_save = QPushButton("💾 Uložiť")
         btn_save.setObjectName("primaryBtn")
         btn_save.clicked.connect(self.save_current_level)
-        left_layout.addWidget(btn_save)
+        btn_row1.addWidget(btn_new)
+        btn_row1.addWidget(btn_dup)
+        btn_row1.addWidget(btn_save)
+        left_layout.addLayout(btn_row1)
 
         left_splitter.addWidget(files_widget)
 
-        # 2) Scene Outliner Box (Bases, Regions & Vertices, Obstacles)
+        # 2) Scene Outliner Box
         outliner_widget = QWidget()
         outliner_layout = QVBoxLayout(outliner_widget)
-        outliner_layout.setContentsMargins(10, 6, 6, 10)
+        outliner_layout.setContentsMargins(6, 4, 4, 6)
+        outliner_layout.setSpacing(4)
 
-        lbl_outliner = QLabel("🗂 Outliner (Objekty v leveli)")
+        lbl_outliner = QLabel("🗂 Outliner")
         lbl_outliner.setStyleSheet("color: #FFC629; font-weight: bold;")
         outliner_layout.addWidget(lbl_outliner)
 
         self.outliner_tree = QTreeWidget()
         self.outliner_tree.setColumnCount(3)
-        self.outliner_tree.setHeaderLabels(["Objekt", "Vlastnosti", "Pozícia (X, Y)"])
+        self.outliner_tree.setHeaderLabels(["ID", "Info", "X, Y"])
         header = self.outliner_tree.header()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
@@ -191,11 +195,12 @@ class LevelEditorWindow(QMainWindow):
         outliner_layout.addWidget(self.outliner_tree, 1)
 
         outliner_btns = QHBoxLayout()
-        btn_out_base = QPushButton("➕ Base")
+        outliner_btns.setSpacing(3)
+        btn_out_base = QPushButton("+Base")
         btn_out_base.clicked.connect(lambda: self.canvas.add_base_at(0.0, 0.0))
-        btn_out_obs = QPushButton("➕ Obs")
+        btn_out_obs = QPushButton("+Obs")
         btn_out_obs.clicked.connect(lambda: self.canvas.add_obstacle_at(0.0, 0.0))
-        btn_out_blk = QPushButton("🚫 Blocked")
+        btn_out_blk = QPushButton("+Blk")
         btn_out_blk.clicked.connect(lambda: self.canvas.add_blocked_region_at(0.0, 0.0))
         btn_out_del = QPushButton("🗑")
         btn_out_del.setObjectName("dangerBtn")
@@ -208,219 +213,263 @@ class LevelEditorWindow(QMainWindow):
         outliner_layout.addLayout(outliner_btns)
 
         left_splitter.addWidget(outliner_widget)
-        left_splitter.setSizes([320, 480])
+        left_splitter.setSizes([260, 420])
 
         splitter.addWidget(left_splitter)
 
         # --- CENTER PANEL: Interactive Battlefield Canvas ---
         splitter.addWidget(self.canvas)
 
-        # --- RIGHT PANEL: Scrollable Properties Inspector ---
+        # --- RIGHT PANEL: Compact Scrollable Inspector ---
         right_widget = QWidget()
         right_layout = QVBoxLayout(right_widget)
-        right_layout.setContentsMargins(6, 10, 10, 10)
+        right_layout.setContentsMargins(4, 6, 6, 6)
+        right_layout.setSpacing(5)
 
-        # 1. Level Metadata Group
-        grp_meta = QGroupBox("Nastavenia Levelu")
-        meta_form = QFormLayout(grp_meta)
+        # 1. Level Metadata Group (compact 1-row grid)
+        grp_meta = QGroupBox("Level")
+        meta_grid = QGridLayout(grp_meta)
+        meta_grid.setContentsMargins(6, 6, 6, 6)
+        meta_grid.setSpacing(4)
+
         self.ed_level_name = QLineEdit()
         self.ed_level_name.textEdited.connect(self._on_level_name_edited)
-        meta_form.addRow("Názov:", self.ed_level_name)
-
         self.spn_level_weight = QSpinBox()
         self.spn_level_weight.setRange(0, 10000)
         self.spn_level_weight.setSingleStep(10)
         self.spn_level_weight.setValue(DEFAULT_LEVEL_WEIGHT)
+        self.spn_level_weight.setFixedWidth(64)
         self.spn_level_weight.valueChanged.connect(self._on_level_weight_edited)
-        meta_form.addRow("Váha výberu (weight):", self.spn_level_weight)
 
-        self.lbl_counts = QLabel("0 základní | 0 prekážok")
-        self.lbl_counts.setStyleSheet("color: #94A3B8;")
-        meta_form.addRow("Objekty:", self.lbl_counts)
+        meta_grid.addWidget(QLabel("Názov:"), 0, 0)
+        meta_grid.addWidget(self.ed_level_name, 0, 1)
+        meta_grid.addWidget(QLabel("Váha:"), 0, 2)
+        meta_grid.addWidget(self.spn_level_weight, 0, 3)
         right_layout.addWidget(grp_meta)
 
-        # 2. Grid & View Options Group
-        grp_view = QGroupBox("Mriežka a Pomôcky")
-        view_layout = QVBoxLayout(grp_view)
+        # 2. Grid & View Options Group (compact 2x2 grid)
+        grp_view = QGroupBox("Zobrazenie & Snap")
+        view_grid = QGridLayout(grp_view)
+        view_grid.setContentsMargins(6, 6, 6, 6)
+        view_grid.setSpacing(4)
 
-        snap_row = QHBoxLayout()
-        self.chk_snap = QCheckBox("Prichytávať (Snap):")
+        snap_box = QHBoxLayout()
+        snap_box.setSpacing(3)
+        self.chk_snap = QCheckBox("Snap:")
         self.chk_snap.setChecked(True)
         self.chk_snap.toggled.connect(self._on_view_options_changed)
         self.spn_snap = QDoubleSpinBox()
         self.spn_snap.setRange(1.0, 50.0)
         self.spn_snap.setSingleStep(5.0)
+        self.spn_snap.setDecimals(0)
         self.spn_snap.setValue(5.0)
+        self.spn_snap.setFixedWidth(48)
         self.spn_snap.valueChanged.connect(self._on_view_options_changed)
-        snap_row.addWidget(self.chk_snap)
-        snap_row.addWidget(self.spn_snap)
-        view_layout.addLayout(snap_row)
+        snap_box.addWidget(self.chk_snap)
+        snap_box.addWidget(self.spn_snap)
+        snap_box.addStretch(1)
 
-        self.chk_avoidance = QCheckBox(
-            f"Zobraziť polomer obchádzania (Base +{BASE_AVOIDANCE_RADIUS:g} / Obs +{OBSTACLE_AVOIDANCE_RADIUS:g})"
-        )
+        self.chk_avoidance = QCheckBox(f"Avoid ({BASE_AVOIDANCE_RADIUS:g}/{OBSTACLE_AVOIDANCE_RADIUS:g})")
         self.chk_avoidance.toggled.connect(self._on_view_options_changed)
-        view_layout.addWidget(self.chk_avoidance)
-
-        self.chk_hud = QCheckBox("Zobraziť hornú HUD zónu (-300..-255)")
+        self.chk_hud = QCheckBox("HUD zóna")
         self.chk_hud.setChecked(True)
         self.chk_hud.toggled.connect(self._on_view_options_changed)
-        view_layout.addWidget(self.chk_hud)
-
-        self.chk_coords = QCheckBox("Zobraziť ID a (X, Y) pod objektmi")
+        self.chk_coords = QCheckBox("ID & (X,Y)")
         self.chk_coords.setChecked(True)
         self.chk_coords.toggled.connect(self._on_view_options_changed)
-        view_layout.addWidget(self.chk_coords)
 
+        view_grid.addLayout(snap_box, 0, 0)
+        view_grid.addWidget(self.chk_avoidance, 0, 1)
+        view_grid.addWidget(self.chk_hud, 1, 0)
+        view_grid.addWidget(self.chk_coords, 1, 1)
         right_layout.addWidget(grp_view)
 
-        # 3. Base Inspector Group
-        self.grp_base = QGroupBox("Vybraná Základňa (Base)")
+        # 3. Base Inspector Group (compact paired grid)
+        self.grp_base = QGroupBox("Základňa (Base)")
         base_vbox = QVBoxLayout(self.grp_base)
-        base_form = QFormLayout()
+        base_vbox.setContentsMargins(6, 6, 6, 6)
+        base_vbox.setSpacing(5)
+
+        base_grid = QGridLayout()
+        base_grid.setSpacing(4)
 
         self.ed_base_id = QLineEdit()
         self.ed_base_id.textEdited.connect(self._apply_inspector_to_selected)
-        base_form.addRow("ID:", self.ed_base_id)
+        self.cmb_base_type = QComboBox()
+        self.cmb_base_type.addItems(["small", "medium", "large"])
+        self.cmb_base_type.currentTextChanged.connect(self._apply_inspector_to_selected)
 
         self.spn_base_x = QDoubleSpinBox()
         self.spn_base_x.setRange(-1000.0, 1000.0)
         self.spn_base_x.setDecimals(1)
         self.spn_base_x.setSingleStep(5.0)
         self.spn_base_x.valueChanged.connect(self._apply_inspector_to_selected)
-        base_form.addRow("Pozícia X:", self.spn_base_x)
 
         self.spn_base_y = QDoubleSpinBox()
         self.spn_base_y.setRange(-1000.0, 1000.0)
         self.spn_base_y.setDecimals(1)
         self.spn_base_y.setSingleStep(5.0)
         self.spn_base_y.valueChanged.connect(self._apply_inspector_to_selected)
-        base_form.addRow("Pozícia Y:", self.spn_base_y)
 
         self.cmb_base_owner = QComboBox()
         for owner_id, (label, _, _, _) in sorted(FACTIONS.items()):
             self.cmb_base_owner.addItem(label, owner_id)
         self.cmb_base_owner.currentIndexChanged.connect(self._apply_inspector_to_selected)
-        base_form.addRow("Frakcia (ownerId):", self.cmb_base_owner)
 
         self.spn_base_units = QSpinBox()
         self.spn_base_units.setRange(0, 500)
         self.spn_base_units.setSingleStep(1)
+        self.spn_base_units.setFixedWidth(60)
         self.spn_base_units.valueChanged.connect(self._apply_inspector_to_selected)
-        base_form.addRow("Počiatočné jednotky:", self.spn_base_units)
 
-        self.cmb_base_type = QComboBox()
-        self.cmb_base_type.addItems(["small", "medium", "large"])
-        self.cmb_base_type.currentTextChanged.connect(self._apply_inspector_to_selected)
-        base_form.addRow("Veľkosť (type):", self.cmb_base_type)
+        base_grid.addWidget(QLabel("ID:"), 0, 0)
+        base_grid.addWidget(self.ed_base_id, 0, 1)
+        base_grid.addWidget(QLabel("Typ:"), 0, 2)
+        base_grid.addWidget(self.cmb_base_type, 0, 3)
 
-        base_vbox.addLayout(base_form)
+        base_grid.addWidget(QLabel("X:"), 1, 0)
+        base_grid.addWidget(self.spn_base_x, 1, 1)
+        base_grid.addWidget(QLabel("Y:"), 1, 2)
+        base_grid.addWidget(self.spn_base_y, 1, 3)
+
+        base_grid.addWidget(QLabel("Frakcia:"), 2, 0)
+        base_grid.addWidget(self.cmb_base_owner, 2, 1, 1, 2)
+        units_row = QHBoxLayout()
+        units_row.setSpacing(3)
+        units_row.addWidget(QLabel("U:"))
+        units_row.addWidget(self.spn_base_units)
+        base_grid.addLayout(units_row, 2, 3)
+
+        base_vbox.addLayout(base_grid)
 
         # --- Sub-box: Region (N-gon) for Selected Base ---
-        grp_reg = QGroupBox(f"Región Základne (Spomalenie nepriateľov: {REGION_ENEMY_SPEED_MULTIPLIER:g}x)")
+        grp_reg = QGroupBox(f"Región ({REGION_ENEMY_SPEED_MULTIPLIER:g}x spomalenie)")
         reg_layout = QVBoxLayout(grp_reg)
-
-        self.lbl_reg_info = QLabel("Vrcholy: 0 (žiadny región)")
-        self.lbl_reg_info.setStyleSheet("color: #38BDF8;")
-        reg_layout.addWidget(self.lbl_reg_info)
+        reg_layout.setContentsMargins(6, 6, 6, 6)
+        reg_layout.setSpacing(4)
 
         ngon_row = QHBoxLayout()
+        ngon_row.setSpacing(3)
         ngon_row.addWidget(QLabel("N:"))
         self.spn_ngon_sides = QSpinBox()
         self.spn_ngon_sides.setRange(3, 24)
         self.spn_ngon_sides.setValue(6)
+        self.spn_ngon_sides.setFixedWidth(44)
         ngon_row.addWidget(self.spn_ngon_sides)
 
         ngon_row.addWidget(QLabel("R:"))
         self.spn_ngon_radius = QDoubleSpinBox()
         self.spn_ngon_radius.setRange(20.0, 220.0)
+        self.spn_ngon_radius.setDecimals(0)
         self.spn_ngon_radius.setSingleStep(5.0)
         self.spn_ngon_radius.setValue(60.0)
+        self.spn_ngon_radius.setFixedWidth(50)
         ngon_row.addWidget(self.spn_ngon_radius)
 
-        btn_gen_ngon = QPushButton("🔷 Vytvoriť N-uholník")
+        btn_gen_ngon = QPushButton("🔷 N-uholník")
         btn_gen_ngon.clicked.connect(
             lambda: self.canvas.generate_ngon_region(
                 self.spn_ngon_sides.value(), self.spn_ngon_radius.value()
             )
         )
-        ngon_row.addWidget(btn_gen_ngon)
+        ngon_row.addWidget(btn_gen_ngon, 1)
+
+        btn_clear_reg = QPushButton("🗑")
+        btn_clear_reg.setToolTip("Vymazať región základne")
+        btn_clear_reg.setFixedWidth(28)
+        btn_clear_reg.clicked.connect(self.canvas.clear_selected_base_region)
+        ngon_row.addWidget(btn_clear_reg)
         reg_layout.addLayout(ngon_row)
 
-        self.btn_edit_region_pts = QPushButton("✏️ Pridávať vrcholy klikom do mapy")
+        reg_opts = QHBoxLayout()
+        reg_opts.setSpacing(4)
+        self.btn_edit_region_pts = QPushButton("✏️ Klik = vrchol")
         self.btn_edit_region_pts.setCheckable(True)
         self.btn_edit_region_pts.toggled.connect(self._on_region_edit_toggled)
-        reg_layout.addWidget(self.btn_edit_region_pts)
-
-        self.chk_move_reg = QCheckBox("Posúvať región spolu so základňou")
+        self.chk_move_reg = QCheckBox("Posúvať s base")
         self.chk_move_reg.setChecked(True)
         self.chk_move_reg.toggled.connect(self._on_view_options_changed)
-        reg_layout.addWidget(self.chk_move_reg)
-
-        btn_clear_reg = QPushButton("🗑 Vymazať región základne")
-        btn_clear_reg.clicked.connect(self.canvas.clear_selected_base_region)
-        reg_layout.addWidget(btn_clear_reg)
+        self.lbl_reg_info = QLabel("0b")
+        self.lbl_reg_info.setStyleSheet("color: #38BDF8; font-weight: bold;")
+        reg_opts.addWidget(self.btn_edit_region_pts)
+        reg_opts.addWidget(self.chk_move_reg)
+        reg_opts.addStretch(1)
+        reg_opts.addWidget(self.lbl_reg_info)
+        reg_layout.addLayout(reg_opts)
 
         base_vbox.addWidget(grp_reg)
         right_layout.addWidget(self.grp_base)
 
-        # 4. Obstacle Inspector Group
-        self.grp_obs = QGroupBox("Vybraná Prekážka (Obstacle)")
-        obs_form = QFormLayout(self.grp_obs)
+        # 4. Obstacle Inspector Group (compact 2-row grid)
+        self.grp_obs = QGroupBox("Prekážka (Obstacle)")
+        obs_grid = QGridLayout(self.grp_obs)
+        obs_grid.setContentsMargins(6, 6, 6, 6)
+        obs_grid.setSpacing(4)
 
         self.ed_obs_id = QLineEdit()
         self.ed_obs_id.textEdited.connect(self._apply_inspector_to_selected)
-        obs_form.addRow("ID:", self.ed_obs_id)
+        self.spn_obs_radius = QDoubleSpinBox()
+        self.spn_obs_radius.setRange(6.0, 120.0)
+        self.spn_obs_radius.setDecimals(1)
+        self.spn_obs_radius.setSingleStep(1.0)
+        self.spn_obs_radius.valueChanged.connect(self._apply_inspector_to_selected)
 
         self.spn_obs_x = QDoubleSpinBox()
         self.spn_obs_x.setRange(-1000.0, 1000.0)
         self.spn_obs_x.setDecimals(1)
         self.spn_obs_x.setSingleStep(5.0)
         self.spn_obs_x.valueChanged.connect(self._apply_inspector_to_selected)
-        obs_form.addRow("Pozícia X:", self.spn_obs_x)
 
         self.spn_obs_y = QDoubleSpinBox()
         self.spn_obs_y.setRange(-1000.0, 1000.0)
         self.spn_obs_y.setDecimals(1)
         self.spn_obs_y.setSingleStep(5.0)
         self.spn_obs_y.valueChanged.connect(self._apply_inspector_to_selected)
-        obs_form.addRow("Pozícia Y:", self.spn_obs_y)
 
-        self.spn_obs_radius = QDoubleSpinBox()
-        self.spn_obs_radius.setRange(6.0, 120.0)
-        self.spn_obs_radius.setDecimals(1)
-        self.spn_obs_radius.setSingleStep(1.0)
-        self.spn_obs_radius.valueChanged.connect(self._apply_inspector_to_selected)
-        obs_form.addRow("Polomer (radius):", self.spn_obs_radius)
+        obs_grid.addWidget(QLabel("ID:"), 0, 0)
+        obs_grid.addWidget(self.ed_obs_id, 0, 1)
+        obs_grid.addWidget(QLabel("R:"), 0, 2)
+        obs_grid.addWidget(self.spn_obs_radius, 0, 3)
 
+        obs_grid.addWidget(QLabel("X:"), 1, 0)
+        obs_grid.addWidget(self.spn_obs_x, 1, 1)
+        obs_grid.addWidget(QLabel("Y:"), 1, 2)
+        obs_grid.addWidget(self.spn_obs_y, 1, 3)
         right_layout.addWidget(self.grp_obs)
 
-        # 4.5 Blocked Region Inspector Group
-        self.grp_blocked = QGroupBox("Vybraný Zakázaný Región (Nepriechodný)")
+        # 4.5 Blocked Region Inspector Group (compact 2-row layout)
+        self.grp_blocked = QGroupBox("Zakázaný Región (Nepriechodný)")
         blk_vbox = QVBoxLayout(self.grp_blocked)
-        blk_form = QFormLayout()
+        blk_vbox.setContentsMargins(6, 6, 6, 6)
+        blk_vbox.setSpacing(4)
 
+        blk_top = QHBoxLayout()
+        blk_top.setSpacing(4)
+        blk_top.addWidget(QLabel("ID:"))
         self.ed_blk_id = QLineEdit()
         self.ed_blk_id.textEdited.connect(self._apply_inspector_to_selected)
-        blk_form.addRow("ID:", self.ed_blk_id)
-
-        self.lbl_blk_info = QLabel("Vrcholy: 0")
-        self.lbl_blk_info.setStyleSheet("color: #FDA4AF;")
-        blk_form.addRow("Tvar:", self.lbl_blk_info)
-        blk_vbox.addLayout(blk_form)
+        blk_top.addWidget(self.ed_blk_id, 1)
+        self.lbl_blk_info = QLabel("0b")
+        self.lbl_blk_info.setStyleSheet("color: #FDA4AF; font-weight: bold;")
+        blk_top.addWidget(self.lbl_blk_info)
+        blk_vbox.addLayout(blk_top)
 
         blk_ngon_row = QHBoxLayout()
+        blk_ngon_row.setSpacing(3)
         blk_ngon_row.addWidget(QLabel("N:"))
         self.spn_blk_sides = QSpinBox()
         self.spn_blk_sides.setRange(3, 24)
         self.spn_blk_sides.setValue(4)
+        self.spn_blk_sides.setFixedWidth(44)
         blk_ngon_row.addWidget(self.spn_blk_sides)
 
         blk_ngon_row.addWidget(QLabel("R:"))
         self.spn_blk_radius = QDoubleSpinBox()
         self.spn_blk_radius.setRange(15.0, 300.0)
+        self.spn_blk_radius.setDecimals(0)
         self.spn_blk_radius.setSingleStep(5.0)
         self.spn_blk_radius.setValue(50.0)
+        self.spn_blk_radius.setFixedWidth(50)
         blk_ngon_row.addWidget(self.spn_blk_radius)
 
         btn_blk_ngon = QPushButton("🔷 N-uholník")
@@ -429,7 +478,7 @@ class LevelEditorWindow(QMainWindow):
                 self.spn_blk_sides.value(), self.spn_blk_radius.value()
             )
         )
-        blk_ngon_row.addWidget(btn_blk_ngon)
+        blk_ngon_row.addWidget(btn_blk_ngon, 1)
         blk_vbox.addLayout(blk_ngon_row)
 
         self.btn_edit_blk_pts = QPushButton("✏️ Pridávať vrcholy klikom do mapy")
@@ -439,35 +488,35 @@ class LevelEditorWindow(QMainWindow):
 
         right_layout.addWidget(self.grp_blocked)
 
-        # 5. Symmetry & Delete Buttons
-        grp_actions = QGroupBox("Rýchle Akcie pre Vybraný Objekt")
-        act_layout = QVBoxLayout(grp_actions)
+        # 5. Symmetry & Delete Row (single compact row)
+        grp_actions = QGroupBox("Akcie")
+        act_row = QHBoxLayout(grp_actions)
+        act_row.setContentsMargins(6, 6, 6, 6)
+        act_row.setSpacing(4)
 
-        sym_row = QHBoxLayout()
-        btn_mx = QPushButton("↔ Zrkadliť X")
+        btn_mx = QPushButton("↔ X")
+        btn_mx.setToolTip("Zrkadliť X (-x, y)")
         btn_mx.clicked.connect(lambda: self.canvas.mirror_selected(True, False))
-        btn_my = QPushButton("↕ Zrkadliť Y")
+        btn_my = QPushButton("↕ Y")
+        btn_my.setToolTip("Zrkadliť Y (x, -y)")
         btn_my.clicked.connect(lambda: self.canvas.mirror_selected(False, True))
-        btn_mxy = QPushButton("✴ Stred (0,0)")
+        btn_mxy = QPushButton("✴ 0,0")
+        btn_mxy.setToolTip("Zrkadliť stred (-x, -y)")
         btn_mxy.clicked.connect(lambda: self.canvas.mirror_selected(True, True))
-        sym_row.addWidget(btn_mx)
-        sym_row.addWidget(btn_my)
-        sym_row.addWidget(btn_mxy)
-        act_layout.addLayout(sym_row)
-
-        btn_delete_sel = QPushButton("🗑 Odstrániť vybraný objekt (Del)")
+        btn_delete_sel = QPushButton("🗑 Del")
         btn_delete_sel.setObjectName("dangerBtn")
         btn_delete_sel.clicked.connect(self.canvas.delete_selected)
-        act_layout.addWidget(btn_delete_sel)
 
+        act_row.addWidget(btn_mx)
+        act_row.addWidget(btn_my)
+        act_row.addWidget(btn_mxy)
+        act_row.addWidget(btn_delete_sel)
         right_layout.addWidget(grp_actions)
+
         right_layout.addStretch(1)
 
-        help_lbl = QLabel(
-            "💡 Tip: Vrcholy regiónu (v0, v1...) môžeš kedykoľvek ťahať myšou.\n"
-            "Pravý klik na vrchol regiónu = vymaže daný vrchol."
-        )
-        help_lbl.setStyleSheet("color: #64748B; font-size: 11px;")
+        help_lbl = QLabel("Tip: B=Base, O=Obs, R=Blocked, Pravý klik na vrchol=Zmaž vrchol.")
+        help_lbl.setStyleSheet("color: #64748B; font-size: 10px;")
         help_lbl.setWordWrap(True)
         right_layout.addWidget(help_lbl)
 
@@ -475,7 +524,7 @@ class LevelEditorWindow(QMainWindow):
         right_scroll.setWidgetResizable(True)
         right_scroll.setFrameShape(QFrame.Shape.NoFrame)
         right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        right_scroll.setMinimumWidth(340)
+        right_scroll.setMinimumWidth(280)
         right_scroll.setMinimumHeight(200)
         right_scroll.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Ignored)
         right_scroll.setWidget(right_widget)
@@ -484,7 +533,7 @@ class LevelEditorWindow(QMainWindow):
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
         splitter.setStretchFactor(2, 0)
-        splitter.setSizes([270, 620, 370])
+        splitter.setSizes([235, 585, 300])
 
         self.status_bar = QStatusBar(self)
         self.setStatusBar(self.status_bar)
@@ -530,7 +579,7 @@ class LevelEditorWindow(QMainWindow):
             except Exception:
                 title = f.stem
                 w = DEFAULT_LEVEL_WEIGHT
-            item = QListWidgetItem(f"{f.name}  —  {title}  [w:{w}]")
+            item = QListWidgetItem(f"{f.stem}: {title} [w:{w}]")
             item.setData(Qt.ItemDataRole.UserRole, str(f))
             self.level_list.addItem(item)
         self.level_list.blockSignals(False)
@@ -551,7 +600,7 @@ class LevelEditorWindow(QMainWindow):
             self.canvas.level_data = data
             self.canvas.clear_selection()
             self._update_header_fields()
-            self.status_bar.showMessage(f"Načítaný súbor: {path}", 4000)
+            self.status_bar.showMessage(f"Načítaný: {path.name}", 3000)
         except Exception as e:
             QMessageBox.critical(self, "Chyba načítania", f"Nepodarilo sa načítať {path}:\n{e}")
 
@@ -561,11 +610,11 @@ class LevelEditorWindow(QMainWindow):
         try:
             formatted = json.dumps(self.canvas.level_data, indent=2, ensure_ascii=False) + "\n"
             self.current_file.write_text(formatted, encoding="utf-8")
-            self.status_bar.showMessage(f"✅ Uložené do {self.current_file.name}", 4000)
+            self.status_bar.showMessage(f"✅ Uložené: {self.current_file.name}", 3000)
             cur_item = self.level_list.currentItem()
             if cur_item is not None:
                 w = int(self.canvas.level_data.get("weight", DEFAULT_LEVEL_WEIGHT))
-                cur_item.setText(f"{self.current_file.name}  —  {self.canvas.level_data.get('name', '')}  [w:{w}]")
+                cur_item.setText(f"{self.current_file.stem}: {self.canvas.level_data.get('name', '')} [w:{w}]")
         except Exception as e:
             QMessageBox.critical(self, "Chyba uloženia", f"Nepodarilo sa uložiť {self.current_file}:\n{e}")
 
@@ -576,7 +625,7 @@ class LevelEditorWindow(QMainWindow):
         return self.levels_dir / f"level{idx}.json"
 
     def create_new_level(self) -> None:
-        name, ok = QInputDialog.getText(self, "Nový Level", "Zadaj názov levelu (bez Mission X):")
+        name, ok = QInputDialog.getText(self, "Nový Level", "Zadaj názov levelu:")
         if not ok or not name.strip():
             return
         new_path = self._next_available_level_path()
@@ -613,6 +662,7 @@ class LevelEditorWindow(QMainWindow):
 
         bases = self.canvas.level_data.get("bases", [])
         obstacles = self.canvas.level_data.get("obstacles", [])
+        blocked_regions = self.canvas.level_data.get("blockedRegions", [])
 
         # 1. Bases Root
         bases_root = QTreeWidgetItem(self.outliner_tree, [f"🏰 Bases ({len(bases)})", "", ""])
@@ -632,7 +682,7 @@ class LevelEditorWindow(QMainWindow):
 
             b_item = QTreeWidgetItem(
                 bases_root,
-                [bid, f"F{owner} • {btype} • {units}u", f"({bx:.0f}, {by:.0f})"],
+                [bid, f"F{owner}•{btype[0].upper()}•{units}u", f"{bx:.0f},{by:.0f}"],
             )
             b_item.setForeground(0, QBrush(QColor(primary_hex)))
             b_item.setForeground(1, QBrush(QColor("#CBD5E1")))
@@ -644,10 +694,7 @@ class LevelEditorWindow(QMainWindow):
 
             reg = b.get("region", [])
             if reg:
-                reg_node = QTreeWidgetItem(
-                    b_item,
-                    ["🔷 Region", f"{len(reg)} vrcholov", ""],
-                )
+                reg_node = QTreeWidgetItem(b_item, ["🔷 Reg", f"{len(reg)}b", ""])
                 reg_node.setForeground(0, QBrush(QColor("#38BDF8")))
                 reg_node.setData(0, Qt.ItemDataRole.UserRole, ("base", i, -1))
                 reg_node.setExpanded(self.canvas.selected_kind == "base" and self.canvas.selected_index == i)
@@ -655,10 +702,7 @@ class LevelEditorWindow(QMainWindow):
                 for v_idx, pt in enumerate(reg):
                     vx = float(pt.get("x", 0.0))
                     vy = float(pt.get("y", 0.0))
-                    v_item = QTreeWidgetItem(
-                        reg_node,
-                        [f"v{v_idx}", "vrchol", f"({vx:.0f}, {vy:.0f})"],
-                    )
+                    v_item = QTreeWidgetItem(reg_node, [f"v{v_idx}", "", f"{vx:.0f},{vy:.0f}"])
                     v_item.setForeground(0, QBrush(QColor("#38BDF8")))
                     v_item.setForeground(2, QBrush(QColor("#94A3B8")))
                     v_item.setData(0, Qt.ItemDataRole.UserRole, ("region_vertex", i, v_idx))
@@ -672,7 +716,7 @@ class LevelEditorWindow(QMainWindow):
                         reg_node.setExpanded(True)
 
         # 2. Obstacles Root
-        obs_root = QTreeWidgetItem(self.outliner_tree, [f"🪨 Obstacles ({len(obstacles)})", "", ""])
+        obs_root = QTreeWidgetItem(self.outliner_tree, [f"🪨 Obs ({len(obstacles)})", "", ""])
         obs_root.setForeground(0, QBrush(QColor("#94A3B8")))
         obs_root.setExpanded(True)
 
@@ -681,12 +725,8 @@ class LevelEditorWindow(QMainWindow):
             ox = float(o.get("x", 0.0))
             oy = float(o.get("y", 0.0))
             orad = float(o.get("radius", 13.0))
-            otype = str(o.get("type", "rock"))
 
-            o_item = QTreeWidgetItem(
-                obs_root,
-                [oid, f"{otype} • r={orad:g}", f"({ox:.0f}, {oy:.0f})"],
-            )
+            o_item = QTreeWidgetItem(obs_root, [oid, f"r={orad:g}", f"{ox:.0f},{oy:.0f}"])
             o_item.setForeground(0, QBrush(QColor("#E2E8F0")))
             o_item.setForeground(1, QBrush(QColor("#94A3B8")))
             o_item.setForeground(2, QBrush(QColor("#64748B")))
@@ -696,7 +736,6 @@ class LevelEditorWindow(QMainWindow):
                 item_to_select = o_item
 
         # 3. Blocked Regions Root
-        blocked_regions = self.canvas.level_data.get("blockedRegions", [])
         blk_root = QTreeWidgetItem(self.outliner_tree, [f"🚫 Blocked ({len(blocked_regions)})", "", ""])
         blk_root.setForeground(0, QBrush(QColor("#FF3366")))
         blk_root.setExpanded(True)
@@ -708,12 +747,9 @@ class LevelEditorWindow(QMainWindow):
             if pts:
                 avg_x = sum(float(p.get("x", 0.0)) for p in pts) / len(pts)
                 avg_y = sum(float(p.get("y", 0.0)) for p in pts) / len(pts)
-                cx_str = f"({avg_x:.0f}, {avg_y:.0f})"
+                cx_str = f"{avg_x:.0f},{avg_y:.0f}"
 
-            br_item = QTreeWidgetItem(
-                blk_root,
-                [brid, f"{len(pts)} vrcholov", cx_str],
-            )
+            br_item = QTreeWidgetItem(blk_root, [brid, f"{len(pts)}b", cx_str])
             br_item.setForeground(0, QBrush(QColor("#FB7185")))
             br_item.setForeground(1, QBrush(QColor("#CBD5E1")))
             br_item.setForeground(2, QBrush(QColor("#94A3B8")))
@@ -725,10 +761,7 @@ class LevelEditorWindow(QMainWindow):
             for v_idx, pt in enumerate(pts):
                 vx = float(pt.get("x", 0.0))
                 vy = float(pt.get("y", 0.0))
-                v_item = QTreeWidgetItem(
-                    br_item,
-                    [f"v{v_idx}", "vrchol", f"({vx:.0f}, {vy:.0f})"],
-                )
+                v_item = QTreeWidgetItem(br_item, [f"v{v_idx}", "", f"{vx:.0f},{vy:.0f}"])
                 v_item.setForeground(0, QBrush(QColor("#FDA4AF")))
                 v_item.setForeground(2, QBrush(QColor("#94A3B8")))
                 v_item.setData(0, Qt.ItemDataRole.UserRole, ("blocked_vertex", i, v_idx))
@@ -782,10 +815,6 @@ class LevelEditorWindow(QMainWindow):
         self._updating_ui = True
         self.ed_level_name.setText(str(self.canvas.level_data.get("name", "")))
         self.spn_level_weight.setValue(int(self.canvas.level_data.get("weight", DEFAULT_LEVEL_WEIGHT)))
-        nb = len(self.canvas.level_data.get("bases", []))
-        no = len(self.canvas.level_data.get("obstacles", []))
-        nk = len(self.canvas.level_data.get("blockedRegions", []))
-        self.lbl_counts.setText(f"{nb} základní | {no} prekážok | {nk} zakázaných")
         self._updating_ui = False
         self._refresh_outliner()
         self.canvas.update()
@@ -823,10 +852,8 @@ class LevelEditorWindow(QMainWindow):
 
     def _on_cursor_moved(self, lx: float, ly: float) -> None:
         fname = self.current_file.name if self.current_file else "-"
-        mode_str = " [REŽIM PRIDÁVANIA VRCHOLOV REGIÓNU]" if self.canvas.region_edit_mode else ""
-        self.status_bar.showMessage(
-            f"Súbor: {fname}   |   Kurzor: X = {lx:+.1f}, Y = {ly:+.1f}   |   Mriežka: 50b (1/7 šírky){mode_str}"
-        )
+        mode_str = " [KLIK = PRIDAJ VRCHOL]" if self.canvas.region_edit_mode else ""
+        self.status_bar.showMessage(f"{fname}  |  X: {lx:+.1f}  Y: {ly:+.1f}  |  Grid: 50b{mode_str}")
 
     def _on_canvas_data_modified(self) -> None:
         self._update_header_fields()
@@ -851,9 +878,7 @@ class LevelEditorWindow(QMainWindow):
             self.cmb_base_type.setCurrentText(btype)
 
             reg = item.get("region", [])
-            self.lbl_reg_info.setText(
-                f"Vrcholy regiónu: {len(reg)}" if reg else "Vrcholy: 0 (žiadny región)"
-            )
+            self.lbl_reg_info.setText(f"{len(reg)}b")
         elif self.canvas.selected_kind == "obstacle" and item is not None:
             self.grp_base.setVisible(False)
             self.grp_obs.setVisible(True)
@@ -868,7 +893,7 @@ class LevelEditorWindow(QMainWindow):
             self.grp_blocked.setVisible(True)
             self.ed_blk_id.setText(str(item.get("id", "")))
             pts = item.get("points", [])
-            self.lbl_blk_info.setText(f"{len(pts)} vrcholov (nepriechodná zóna)")
+            self.lbl_blk_info.setText(f"{len(pts)}b")
         else:
             self.grp_base.setVisible(False)
             self.grp_obs.setVisible(False)
@@ -911,4 +936,3 @@ class LevelEditorWindow(QMainWindow):
             item["id"] = self.ed_blk_id.text().strip() or "blk"
         self._refresh_outliner()
         self.canvas.update()
-

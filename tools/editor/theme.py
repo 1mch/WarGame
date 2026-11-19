@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Dark Cyber Qt Stylesheet for the WarGame Level Editor.
+Compact Dark Cyber Qt Stylesheet for the WarGame Level Editor.
 """
 
 DARK_EDITOR_STYLESHEET = """
@@ -8,34 +8,35 @@ QMainWindow, QWidget {
     background-color: #0F141C;
     color: #E2E8F0;
     font-family: 'Segoe UI', sans-serif;
-    font-size: 12px;
+    font-size: 11px;
 }
 QGroupBox {
     border: 1px solid #1E293B;
-    border-radius: 8px;
-    margin-top: 10px;
-    padding-top: 10px;
+    border-radius: 6px;
+    margin-top: 7px;
+    padding-top: 6px;
     font-weight: bold;
+    font-size: 11px;
     color: #FFC629;
 }
 QGroupBox::title {
     subcontrol-origin: margin;
-    left: 10px;
-    padding: 0 4px;
+    left: 8px;
+    padding: 0 3px;
 }
 QListWidget, QTreeWidget {
     background-color: #090D16;
     border: 1px solid #1E293B;
-    border-radius: 6px;
-    padding: 4px;
+    border-radius: 5px;
+    padding: 2px;
 }
 QListWidget::item {
-    padding: 7px 8px;
-    border-radius: 4px;
+    padding: 3px 6px;
+    border-radius: 3px;
 }
 QTreeWidget::item {
-    padding: 4px 6px;
-    border-radius: 4px;
+    padding: 2px 4px;
+    border-radius: 3px;
 }
 QListWidget::item:selected, QTreeWidget::item:selected {
     background-color: #1E293B;
@@ -47,23 +48,28 @@ QHeaderView::section {
     color: #94A3B8;
     border: none;
     border-bottom: 1px solid #1E293B;
-    padding: 4px 6px;
+    padding: 2px 4px;
     font-weight: bold;
-    font-size: 11px;
+    font-size: 10px;
 }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {
     background-color: #090D16;
     border: 1px solid #334155;
-    border-radius: 5px;
-    padding: 5px 8px;
+    border-radius: 4px;
+    padding: 2px 5px;
+    min-height: 20px;
     color: #F8FAFC;
+}
+QCheckBox {
+    spacing: 5px;
 }
 QPushButton {
     background-color: #1E293B;
     border: 1px solid #334155;
-    border-radius: 6px;
-    padding: 7px 12px;
+    border-radius: 5px;
+    padding: 4px 8px;
     font-weight: bold;
+    font-size: 11px;
     color: #F8FAFC;
 }
 QPushButton:hover {
@@ -79,6 +85,7 @@ QPushButton#primaryBtn {
     background-color: #FFC629;
     color: #181200;
     border: none;
+    padding: 5px 10px;
 }
 QPushButton#primaryBtn:hover {
     background-color: #FFD45E;
@@ -91,8 +98,11 @@ QPushButton#dangerBtn {
 QToolBar {
     background-color: #090D16;
     border-bottom: 1px solid #1E293B;
-    spacing: 6px;
-    padding: 4px;
+    spacing: 3px;
+    padding: 2px 4px;
+}
+QStatusBar {
+    font-size: 10px;
+    color: #94A3B8;
 }
 """
-
