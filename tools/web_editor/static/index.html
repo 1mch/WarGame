@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WarGame.io — Level Editor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP TOOLBAR -->
+    <header class="topbar">
+      <div class="topbar-group brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">WARGAME</span>
+        <span class="brand-sub">LEVEL EDITOR</span>
+        <span id="dirtyBadge" class="dirty-badge hidden">● Neuložené</span>
+      </div>
+
+      <div class="topbar-divider"></div>
+
+      <div class="topbar-group">
+        <button id="btnSave" class="btn btn-primary" title="Uložiť level (Ctrl+S)">
+          <span>💾</span> Uložiť
+        </button>
+        <button id="btnUndo" class="btn btn-ghost" title="Späť (Ctrl+Z)">↩</button>
+        <button id="btnRedo" class="btn btn-ghost" title="Vpred (Ctrl+Y)">↪</button>
+      </div>
+
+      <div class="topbar-divider"></div>
+
+      <div class="topbar-group">
+        <button id="btnAddBase" class="btn btn-tool" title="Pridať základňu (B)">
+          <span class="dot dot-cyan"></span> Base <kbd>B</kbd>
+        </button>
+        <button id="btnAddObs" class="btn btn-tool" title="Pridať prekážku (O)">
+          <span class="dot dot-slate"></span> Obs <kbd>O</kbd>
+        </button>
+        <button id="btnAddBlk" class="btn btn-tool" title="Pridať zakázaný región (R)">
+          <span class="dot dot-red"></span> Blocked <kbd>R</kbd>
+        </button>
+        <button id="btnAddDst" class="btn btn-tool" title="Pridať zničiteľné štvorčeky (D)">
+          <span class="dot dot-amber"></span> Blocks <kbd>D</kbd>
+        </button>
+      </div>
+
+      <div class="topbar-divider"></div>
+
+      <div class="topbar-group">
+        <button id="btnMirrorX" class="btn btn-ghost" title="Zrkadliť X (-x, y)">↔ X</button>
+        <button id="btnMirrorY" class="btn btn-ghost" title="Zrkadliť Y (x, -y)">↕ Y</button>
+        <button id="btnMirrorXY" class="btn btn-ghost" title="Zrkadliť stred (-x, -y)">✴ 0,0</button>
+        <button id="btnDelete" class="btn btn-danger" title="Zmazať vybraný objekt (Del)">🗑</button>
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="topbar-group">
+        <button id="btnReloadCfg" class="btn btn-ghost" title="Znovu načítať konštanty z GameConfig.kt">
+          ⟳ Sync Config
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT SIDEBAR: LEVELS & OUTLINER -->
+      <aside class="sidebar sidebar-left">
+        <section class="panel-section levels-section">
+          <div class="section-header">
+            <span class="section-title">📂 LEVELY</span>
+            <div class="header-actions">
+              <button id="btnNewLevel" class="icon-btn" title="Nový level">＋</button>
+              <button id="btnDupLevel" class="icon-btn" title="Duplikovať aktuálny level">📋</button>
+            </div>
+          </div>
+          <div id="levelList" class="scroll-list level-list"></div>
+        </section>
+
+        <section class="panel-section outliner-section">
+          <div class="section-header">
+            <span class="section-title">🗂 OUTLINER</span>
+            <div class="header-actions">
+              <button class="chip-btn" data-add="base" title="Pridať Base">+B</button>
+              <button class="chip-btn" data-add="obstacle" title="Pridať Obstacle">+O</button>
+              <button class="chip-btn" data-add="blocked" title="Pridať Blocked">+R</button>
+              <button class="chip-btn" data-add="destructible" title="Pridať Blocks">+D</button>
+            </div>
+          </div>
+          <div id="outlinerList" class="scroll-list outliner-list"></div>
+        </section>
+      </aside>
+
+      <!-- CENTER CANVAS VIEWPORT -->
+      <main class="viewport">
+        <canvas id="editorCanvas"></canvas>
+
+        <!-- Floating Bottom Status & Zoom Pill -->
+        <div class="viewport-hud">
+          <span id="hudFile" class="hud-chip hud-accent">—</span>
+          <span id="hudCoords" class="hud-chip mono">X: +0.0 &nbsp; Y: +0.0</span>
+          <span id="hudMode" class="hud-chip hud-mode hidden">✏️ KLIK = PRIDAJ VRCHOL</span>
+          <div class="hud-zoom">
+            <button id="btnZoomOut" class="hud-btn" title="Oddialiť">−</button>
+            <span id="hudZoomVal" class="mono">100%</span>
+            <button id="btnZoomIn" class="hud-btn" title="Priblížiť">＋</button>
+            <button id="btnZoomReset" class="hud-btn" title="Reset pohľadu (0)">⌖</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT SIDEBAR: INSPECTOR -->
+      <aside class="sidebar sidebar-right">
+        <!-- 1. LEVEL META -->
+        <section class="card">
+          <div class="card-title">LEVEL</div>
+          <div class="row-2">
+            <label class="field flex-2">
+              <span class="field-lbl">Názov</span>
+              <input id="inpLevelName" type="text" class="text-input" />
+            </label>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numLevelWeight">Váha</span>
+              <div id="numLevelWeight" class="num-stepper"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. VIEW & SNAP -->
+        <section class="card">
+          <div class="card-title">ZOBRAZENIE &amp; SNAP</div>
+          <div class="view-grid">
+            <label class="toggle-item">
+              <input id="chkSnap" type="checkbox" checked />
+              <span>Snap</span>
+            </label>
+            <div id="numSnapStep" class="num-stepper compact"></div>
+            <label class="toggle-item">
+              <input id="chkAvoid" type="checkbox" />
+              <span id="lblAvoid">Avoid</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chkHud" type="checkbox" checked />
+              <span>HUD zóna</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chkCoords" type="checkbox" checked />
+              <span>ID &amp; (X,Y)</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 3. EMPTY SELECTION HINT -->
+        <section id="cardEmpty" class="card card-empty">
+          <div class="empty-icon">🎯</div>
+          <div class="empty-text">Vyber objekt na mape alebo v Outlineri.<br/>Kolieskom priblíž, stredným tlačidlom alebo Space posúvaj mapu.</div>
+        </section>
+
+        <!-- 4. BASE INSPECTOR -->
+        <section id="cardBase" class="card hidden">
+          <div class="card-header-row">
+            <span class="card-title">ZÁKLADŇA (BASE)</span>
+            <span class="badge badge-cyan" id="badgeBaseInfo">medium</span>
+          </div>
+
+          <div class="row-2">
+            <label class="field flex-1">
+              <span class="field-lbl">ID</span>
+              <input id="inpBaseId" type="text" class="text-input mono" />
+            </label>
+            <label class="field flex-1">
+              <span class="field-lbl">Typ</span>
+              <select id="selBaseType" class="select-input">
+                <option value="small">small</option>
+                <option value="medium">medium</option>
+                <option value="large">large</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row-2">
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numBaseX">X</span>
+              <div id="numBaseX" class="num-stepper"></div>
+            </div>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numBaseY">Y</span>
+              <div id="numBaseY" class="num-stepper"></div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <label class="field flex-2">
+              <span class="field-lbl">Frakcia</span>
+              <select id="selBaseOwner" class="select-input"></select>
+            </label>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numBaseUnits">Jednotky</span>
+              <div id="numBaseUnits" class="num-stepper"></div>
+            </div>
+          </div>
+
+          <!-- Base Region Subcard -->
+          <div class="subcard">
+            <div class="card-header-row">
+              <span class="subcard-title" id="lblBaseRegTitle">REGIÓN ZÁKLADNE</span>
+              <span class="badge badge-cyan" id="badgeBaseRegPts">0b</span>
+            </div>
+            <div class="row-ngon">
+              <div class="field-inline">
+                <span class="field-lbl scrub-lbl" data-for="numBaseNgonSides">N</span>
+                <div id="numBaseNgonSides" class="num-stepper compact"></div>
+              </div>
+              <div class="field-inline">
+                <span class="field-lbl scrub-lbl" data-for="numBaseNgonRad">R</span>
+                <div id="numBaseNgonRad" class="num-stepper compact"></div>
+              </div>
+              <button id="btnGenBaseNgon" class="btn btn-sm">🔷 N-uhol.</button>
+              <button id="btnClearBaseReg" class="btn btn-sm btn-danger" title="Zmazať región základne">🗑</button>
+            </div>
+            <div class="row-2 align-center">
+              <button id="btnEditBaseRegPts" class="btn btn-sm btn-toggle flex-1">✏️ Klik = vrchol</button>
+              <label class="toggle-item">
+                <input id="chkMoveRegWithBase" type="checkbox" checked />
+                <span>S base</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. OBSTACLE INSPECTOR -->
+        <section id="cardObstacle" class="card hidden">
+          <div class="card-title">PREKÁŽKA (OBSTACLE)</div>
+          <div class="row-2">
+            <label class="field flex-1">
+              <span class="field-lbl">ID</span>
+              <input id="inpObsId" type="text" class="text-input mono" />
+            </label>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numObsRadius">Polomer (R)</span>
+              <div id="numObsRadius" class="num-stepper"></div>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numObsX">X</span>
+              <div id="numObsX" class="num-stepper"></div>
+            </div>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numObsY">Y</span>
+              <div id="numObsY" class="num-stepper"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. BLOCKED REGION INSPECTOR -->
+        <section id="cardBlocked" class="card hidden">
+          <div class="card-header-row">
+            <span class="card-title">ZAKÁZANÝ REGIÓN</span>
+            <span class="badge badge-red" id="badgeBlkPts">0b</span>
+          </div>
+          <label class="field">
+            <span class="field-lbl">ID</span>
+            <input id="inpBlkId" type="text" class="text-input mono" />
+          </label>
+          <div class="row-ngon">
+            <div class="field-inline">
+              <span class="field-lbl scrub-lbl" data-for="numBlkNgonSides">N</span>
+              <div id="numBlkNgonSides" class="num-stepper compact"></div>
+            </div>
+            <div class="field-inline">
+              <span class="field-lbl scrub-lbl" data-for="numBlkNgonRad">R</span>
+              <div id="numBlkNgonRad" class="num-stepper compact"></div>
+            </div>
+            <button id="btnGenBlkNgon" class="btn btn-sm">🔷 N-uhol.</button>
+          </div>
+          <button id="btnEditBlkPts" class="btn btn-sm btn-toggle full-w">✏️ Pridávať vrcholy klikom do mapy</button>
+        </section>
+
+        <!-- 7. DESTRUCTIBLE REGION INSPECTOR -->
+        <section id="cardDestructible" class="card hidden">
+          <div class="card-header-row">
+            <span class="card-title">ZNIČITEĽNÝ REGIÓN</span>
+            <span class="badge badge-amber" id="badgeDstInfo">0b • 0☐</span>
+          </div>
+
+          <label class="field">
+            <span class="field-lbl">ID</span>
+            <input id="inpDstId" type="text" class="text-input mono" />
+          </label>
+
+          <div class="row-2">
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numDstHp">HP</span>
+              <div id="numDstHp" class="num-stepper"></div>
+            </div>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numDstAngle">Uhol (°)</span>
+              <div id="numDstAngle" class="num-stepper"></div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field flex-1">
+              <div class="field-lbl-row">
+                <span class="field-lbl scrub-lbl" data-for="numDstSize">Veľkosť</span>
+                <button id="btnResetDstSize" class="mini-reset" title="Použiť predvolenú z GameConfig.kt">cfg</button>
+              </div>
+              <div id="numDstSize" class="num-stepper"></div>
+            </div>
+            <div class="field flex-1">
+              <div class="field-lbl-row">
+                <span class="field-lbl scrub-lbl" data-for="numDstGap">Medzera</span>
+                <button id="btnResetDstGap" class="mini-reset" title="Použiť predvolenú z GameConfig.kt">cfg</button>
+              </div>
+              <div id="numDstGap" class="num-stepper"></div>
+            </div>
+          </div>
+
+          <div class="row-ngon">
+            <div class="field-inline">
+              <span class="field-lbl scrub-lbl" data-for="numDstNgonSides">N</span>
+              <div id="numDstNgonSides" class="num-stepper compact"></div>
+            </div>
+            <div class="field-inline">
+              <span class="field-lbl scrub-lbl" data-for="numDstNgonRad">R</span>
+              <div id="numDstNgonRad" class="num-stepper compact"></div>
+            </div>
+            <button id="btnGenDstNgon" class="btn btn-sm">🔷 N-uhol.</button>
+          </div>
+          <button id="btnEditDstPts" class="btn btn-sm btn-toggle full-w">✏️ Pridávať vrcholy klikom do mapy</button>
+        </section>
+
+        <!-- TIP FOOTER -->
+        <div class="inspector-tip">
+          <strong>Tip:</strong> Ťahaj myšou po popise poľa (napr. <em>X, Y, Uhol</em>) alebo použi koliesko na plynulú zmenu hodnôt. Pravý klik na vrchol = zmaž vrchol.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="canvas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0.."
-python tools\level_editor.py
+python tools\web_editor\server.py
 

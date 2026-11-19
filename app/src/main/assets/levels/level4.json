@@ -4,72 +4,72 @@
   "bases": [
     {
       "id": "b1",
-      "x": -120.0,
-      "y": 240.0,
+      "x": -120,
+      "y": 240,
       "ownerId": 1,
       "initialUnits": 30,
       "type": "large"
     },
     {
       "id": "b2",
-      "x": 120.0,
-      "y": 240.0,
+      "x": 120,
+      "y": 240,
       "ownerId": 2,
       "initialUnits": 24,
       "type": "large"
     },
     {
       "id": "b3",
-      "x": -120.0,
-      "y": -230.0,
+      "x": -120,
+      "y": -230,
       "ownerId": 3,
       "initialUnits": 24,
       "type": "large"
     },
     {
       "id": "b4",
-      "x": 120.0,
-      "y": -230.0,
+      "x": 120,
+      "y": -230,
       "ownerId": 4,
       "initialUnits": 24,
       "type": "large"
     },
     {
       "id": "b5",
-      "x": 0.0,
-      "y": 0.0,
+      "x": 0,
+      "y": 0,
       "ownerId": 0,
       "initialUnits": 28,
       "type": "large"
     },
     {
       "id": "b6",
-      "x": 0.0,
-      "y": 150.0,
+      "x": 0,
+      "y": 150,
       "ownerId": 0,
       "initialUnits": 10,
       "type": "medium"
     },
     {
       "id": "b7",
-      "x": 0.0,
-      "y": -150.0,
+      "x": 0,
+      "y": -150,
       "ownerId": 0,
       "initialUnits": 10,
       "type": "medium"
     },
     {
       "id": "b8",
-      "x": -115.0,
-      "y": 0.0,
+      "x": -115,
+      "y": 0,
       "ownerId": 0,
       "initialUnits": 9,
       "type": "small"
     },
     {
       "id": "b9",
-      "x": 115.0,
-      "y": 0.0,
+      "x": 115,
+      "y": 0,
       "ownerId": 0,
       "initialUnits": 9,
       "type": "small"
@@ -78,31 +78,75 @@
   "obstacles": [
     {
       "id": "obs1",
-      "x": -58.0,
-      "y": 85.0,
+      "x": -58,
+      "y": 85,
       "radius": 13.5,
       "type": "rock"
     },
     {
       "id": "obs2",
-      "x": 58.0,
-      "y": 85.0,
+      "x": 58,
+      "y": 85,
       "radius": 13.5,
       "type": "rock"
     },
     {
       "id": "obs3",
-      "x": -58.0,
-      "y": -85.0,
+      "x": -58,
+      "y": -85,
       "radius": 13.5,
       "type": "rock"
     },
     {
       "id": "obs4",
-      "x": 58.0,
-      "y": -85.0,
+      "x": 58,
+      "y": -85,
       "radius": 13.5,
       "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -15,
+          "y": -300
+        },
+        {
+          "x": 15,
+          "y": -300
+        },
+        {
+          "x": 50,
+          "y": -200
+        },
+        {
+          "x": -50,
+          "y": -200
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": -15,
+          "y": 300
+        },
+        {
+          "x": 15,
+          "y": 300
+        },
+        {
+          "x": 50,
+          "y": 200
+        },
+        {
+          "x": -50,
+          "y": 200
+        }
+      ]
     }
   ]
 }
