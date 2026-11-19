@@ -128,6 +128,17 @@ object GameConfig {
     const val REGION_NEUTRAL_STROKE_ALPHA = 60
     const val REGION_OWNED_STROKE_ALPHA = 120
 
+    // Impassable (Blocked) Regions gameplay & visual parameters
+    const val BLOCKED_REGION_AVOIDANCE_MARGIN = 18f
+    const val BLOCKED_REGION_REPEL_WEIGHT = 14.0f
+    const val BLOCKED_REGION_TANGENT_WEIGHT = 2.5f
+    const val BLOCKED_REGION_FILL_ALPHA = 42
+    const val BLOCKED_REGION_STROKE_ALPHA = 185
+    const val BLOCKED_REGION_STROKE_WIDTH = 2.0f
+    val COLOR_BLOCKED_REGION = Color.parseColor("#FF3366")
+    val COLOR_TETHER_VALID = Color.parseColor("#38BDF8")
+    val COLOR_TETHER_BLOCKED = Color.parseColor("#FF3366")
+
     // Living background particle parameters
     const val BG_PARTICLE_COUNT = 35
     const val BG_PARTICLE_MIN_SIZE = 1.4f

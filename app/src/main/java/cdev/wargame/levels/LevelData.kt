@@ -27,9 +27,15 @@ data class ObstacleDef(
     val type: String = "rock"
 )
 
+data class BlockedRegionDef(
+    val id: String,
+    val points: List<Vector2> = emptyList()
+)
+
 data class LevelData(
     val name: String = "Operation",
     val weight: Int = GameConfig.DEFAULT_LEVEL_WEIGHT,
     val bases: List<BaseDef>,
-    val obstacles: List<ObstacleDef> = emptyList()
+    val obstacles: List<ObstacleDef> = emptyList(),
+    val blockedRegions: List<BlockedRegionDef> = emptyList()
 )

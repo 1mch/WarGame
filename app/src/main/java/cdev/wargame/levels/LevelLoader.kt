@@ -120,7 +120,24 @@ object LevelLoader {
             }
         }
 
-        return LevelData(cleanName, weight, basesList, obsList)
+        val blockedList = mutableListOf<BlockedRegionDef>()
+        val blockedArray = root.optJSONArray("blockedRegions")
+        if (blockedArray != null) {
+            for (i in 0 until blockedArray.length()) {
+                val br = blockedArray.getJSONObject(i)
+                val pts = parseRegion(br.optJSONArray("points"))
+                if (pts.size >= 3) {
+                    blockedList.add(
+                        BlockedRegionDef(
+                            id = br.optString("id", "blk$i"),
+                            points = pts
+                        )
+                    )
+                }
+            }
+        }
+
+        return LevelData(cleanName, weight, basesList, obsList, blockedList)
     }
 
     private fun parseRegion(regionArray: JSONArray?): List<Vector2> {

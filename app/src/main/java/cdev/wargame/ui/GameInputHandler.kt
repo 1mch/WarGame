@@ -64,15 +64,23 @@ class GameInputHandler(
                         val target = engine.dragState.hoverBase
                         if (target != null) {
                             var dispatchedAny = false
+                            var blockedAny = false
                             for (startBase in engine.dragState.startBases) {
                                 if (startBase !== target && startBase.unitCount > 0) {
-                                    startBase.sendUnitsTo(target, ratio = 1.0f)
-                                    dispatchedAny = true
+                                    if (engine.isPathBlocked(startBase.position, target.position)) {
+                                        blockedAny = true
+                                    } else {
+                                        startBase.sendUnitsTo(target, ratio = 1.0f)
+                                        dispatchedAny = true
+                                    }
                                 }
                             }
                             if (dispatchedAny) {
                                 engine.soundManager.playUnitsDispatched()
                                 v.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                            } else if (blockedAny) {
+                                engine.soundManager.playBaseHit()
+                                v.performHapticFeedback(HapticFeedbackConstants.REJECT)
                             }
                         }
                         engine.dragState.reset()

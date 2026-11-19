@@ -2,6 +2,7 @@ package cdev.wargame.ai
 
 import cdev.wargame.core.GameConfig
 import cdev.wargame.entities.Base
+import cdev.wargame.entities.BlockedRegion
 import kotlin.random.Random
 
 class AiAgent(val ownerId: Int) {
@@ -15,7 +16,7 @@ class AiAgent(val ownerId: Int) {
         decisionTimer = Random.nextFloat() * 1500f
     }
 
-    fun update(dtMs: Float, allBases: List<Base>) {
+    fun update(dtMs: Float, allBases: List<Base>, blockedRegions: List<BlockedRegion> = emptyList()) {
         decisionTimer += dtMs
         if (decisionTimer < nextDecisionInterval) return
 
@@ -37,8 +38,18 @@ class AiAgent(val ownerId: Int) {
         // 4. Only attack if strongest base has enough units
         if (strongestBase.unitCount < GameConfig.AI_MIN_UNITS_TO_ATTACK) return
 
-        // 5. Tactical target selection (Vulnerability Scoring)
-        val targetBase = foreignBases.minByOrNull { base ->
+        // 5. Filter out targets blocked by impassable regions
+        val reachableTargets = if (blockedRegions.isEmpty()) {
+            foreignBases
+        } else {
+            foreignBases.filter { target ->
+                blockedRegions.none { it.intersectsSegment(strongestBase.position, target.position) }
+            }
+        }
+        if (reachableTargets.isEmpty()) return
+
+        // 6. Tactical target selection (Vulnerability Scoring)
+        val targetBase = reachableTargets.minByOrNull { base ->
             val dist = strongestBase.position.distanceTo(base.position)
             base.unitCount * 1.5f + (dist / GameConfig.LOGICAL_HALF_WIDTH) * 20f
         } ?: return

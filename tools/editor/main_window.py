@@ -99,6 +99,10 @@ class LevelEditorWindow(QMainWindow):
         act_add_obs.triggered.connect(lambda: self.canvas.add_obstacle_at(0.0, 0.0))
         tb.addAction(act_add_obs)
 
+        act_add_blk = QAction("🚫 Pridať Zakázaný región (R)", self)
+        act_add_blk.triggered.connect(lambda: self.canvas.add_blocked_region_at(0.0, 0.0))
+        tb.addAction(act_add_blk)
+
         act_del = QAction("🗑 Zmazať vybrané (Del)", self)
         act_del.triggered.connect(self.canvas.delete_selected)
         tb.addAction(act_del)
@@ -189,13 +193,17 @@ class LevelEditorWindow(QMainWindow):
         outliner_btns = QHBoxLayout()
         btn_out_base = QPushButton("➕ Base")
         btn_out_base.clicked.connect(lambda: self.canvas.add_base_at(0.0, 0.0))
-        btn_out_obs = QPushButton("➕ Obstacle")
+        btn_out_obs = QPushButton("➕ Obs")
         btn_out_obs.clicked.connect(lambda: self.canvas.add_obstacle_at(0.0, 0.0))
-        btn_out_del = QPushButton("🗑 Zmazať")
+        btn_out_blk = QPushButton("🚫 Blocked")
+        btn_out_blk.clicked.connect(lambda: self.canvas.add_blocked_region_at(0.0, 0.0))
+        btn_out_del = QPushButton("🗑")
         btn_out_del.setObjectName("dangerBtn")
+        btn_out_del.setToolTip("Zmazať vybraný objekt")
         btn_out_del.clicked.connect(self.canvas.delete_selected)
         outliner_btns.addWidget(btn_out_base)
         outliner_btns.addWidget(btn_out_obs)
+        outliner_btns.addWidget(btn_out_blk)
         outliner_btns.addWidget(btn_out_del)
         outliner_layout.addLayout(outliner_btns)
 
@@ -276,18 +284,18 @@ class LevelEditorWindow(QMainWindow):
         base_form.addRow("ID:", self.ed_base_id)
 
         self.spn_base_x = QDoubleSpinBox()
-        self.spn_base_x.setRange(-LOGICAL_HALF_WIDTH, LOGICAL_HALF_WIDTH)
+        self.spn_base_x.setRange(-1000.0, 1000.0)
         self.spn_base_x.setDecimals(1)
         self.spn_base_x.setSingleStep(5.0)
         self.spn_base_x.valueChanged.connect(self._apply_inspector_to_selected)
-        base_form.addRow("Pozícia X (-175..175):", self.spn_base_x)
+        base_form.addRow("Pozícia X:", self.spn_base_x)
 
         self.spn_base_y = QDoubleSpinBox()
-        self.spn_base_y.setRange(-LOGICAL_HALF_HEIGHT, LOGICAL_HALF_HEIGHT)
+        self.spn_base_y.setRange(-1000.0, 1000.0)
         self.spn_base_y.setDecimals(1)
         self.spn_base_y.setSingleStep(5.0)
         self.spn_base_y.valueChanged.connect(self._apply_inspector_to_selected)
-        base_form.addRow("Pozícia Y (-300..300):", self.spn_base_y)
+        base_form.addRow("Pozícia Y:", self.spn_base_y)
 
         self.cmb_base_owner = QComboBox()
         for owner_id, (label, _, _, _) in sorted(FACTIONS.items()):
@@ -365,27 +373,71 @@ class LevelEditorWindow(QMainWindow):
         obs_form.addRow("ID:", self.ed_obs_id)
 
         self.spn_obs_x = QDoubleSpinBox()
-        self.spn_obs_x.setRange(-LOGICAL_HALF_WIDTH, LOGICAL_HALF_WIDTH)
+        self.spn_obs_x.setRange(-1000.0, 1000.0)
         self.spn_obs_x.setDecimals(1)
         self.spn_obs_x.setSingleStep(5.0)
         self.spn_obs_x.valueChanged.connect(self._apply_inspector_to_selected)
-        obs_form.addRow("Pozícia X (-175..175):", self.spn_obs_x)
+        obs_form.addRow("Pozícia X:", self.spn_obs_x)
 
         self.spn_obs_y = QDoubleSpinBox()
-        self.spn_obs_y.setRange(-LOGICAL_HALF_HEIGHT, LOGICAL_HALF_HEIGHT)
+        self.spn_obs_y.setRange(-1000.0, 1000.0)
         self.spn_obs_y.setDecimals(1)
         self.spn_obs_y.setSingleStep(5.0)
         self.spn_obs_y.valueChanged.connect(self._apply_inspector_to_selected)
-        obs_form.addRow("Pozícia Y (-300..300):", self.spn_obs_y)
+        obs_form.addRow("Pozícia Y:", self.spn_obs_y)
 
         self.spn_obs_radius = QDoubleSpinBox()
-        self.spn_obs_radius.setRange(6.0, 45.0)
+        self.spn_obs_radius.setRange(6.0, 120.0)
         self.spn_obs_radius.setDecimals(1)
         self.spn_obs_radius.setSingleStep(1.0)
         self.spn_obs_radius.valueChanged.connect(self._apply_inspector_to_selected)
         obs_form.addRow("Polomer (radius):", self.spn_obs_radius)
 
         right_layout.addWidget(self.grp_obs)
+
+        # 4.5 Blocked Region Inspector Group
+        self.grp_blocked = QGroupBox("Vybraný Zakázaný Región (Nepriechodný)")
+        blk_vbox = QVBoxLayout(self.grp_blocked)
+        blk_form = QFormLayout()
+
+        self.ed_blk_id = QLineEdit()
+        self.ed_blk_id.textEdited.connect(self._apply_inspector_to_selected)
+        blk_form.addRow("ID:", self.ed_blk_id)
+
+        self.lbl_blk_info = QLabel("Vrcholy: 0")
+        self.lbl_blk_info.setStyleSheet("color: #FDA4AF;")
+        blk_form.addRow("Tvar:", self.lbl_blk_info)
+        blk_vbox.addLayout(blk_form)
+
+        blk_ngon_row = QHBoxLayout()
+        blk_ngon_row.addWidget(QLabel("N:"))
+        self.spn_blk_sides = QSpinBox()
+        self.spn_blk_sides.setRange(3, 24)
+        self.spn_blk_sides.setValue(4)
+        blk_ngon_row.addWidget(self.spn_blk_sides)
+
+        blk_ngon_row.addWidget(QLabel("R:"))
+        self.spn_blk_radius = QDoubleSpinBox()
+        self.spn_blk_radius.setRange(15.0, 300.0)
+        self.spn_blk_radius.setSingleStep(5.0)
+        self.spn_blk_radius.setValue(50.0)
+        blk_ngon_row.addWidget(self.spn_blk_radius)
+
+        btn_blk_ngon = QPushButton("🔷 N-uholník")
+        btn_blk_ngon.clicked.connect(
+            lambda: self.canvas.generate_ngon_region(
+                self.spn_blk_sides.value(), self.spn_blk_radius.value()
+            )
+        )
+        blk_ngon_row.addWidget(btn_blk_ngon)
+        blk_vbox.addLayout(blk_ngon_row)
+
+        self.btn_edit_blk_pts = QPushButton("✏️ Pridávať vrcholy klikom do mapy")
+        self.btn_edit_blk_pts.setCheckable(True)
+        self.btn_edit_blk_pts.toggled.connect(self._on_region_edit_toggled)
+        blk_vbox.addWidget(self.btn_edit_blk_pts)
+
+        right_layout.addWidget(self.grp_blocked)
 
         # 5. Symmetry & Delete Buttons
         grp_actions = QGroupBox("Rýchle Akcie pre Vybraný Objekt")
@@ -643,6 +695,51 @@ class LevelEditorWindow(QMainWindow):
             if self.canvas.selected_kind == "obstacle" and self.canvas.selected_index == i:
                 item_to_select = o_item
 
+        # 3. Blocked Regions Root
+        blocked_regions = self.canvas.level_data.get("blockedRegions", [])
+        blk_root = QTreeWidgetItem(self.outliner_tree, [f"🚫 Blocked ({len(blocked_regions)})", "", ""])
+        blk_root.setForeground(0, QBrush(QColor("#FF3366")))
+        blk_root.setExpanded(True)
+
+        for i, br in enumerate(blocked_regions):
+            brid = str(br.get("id", f"blk{i+1}"))
+            pts = br.get("points", [])
+            cx_str = ""
+            if pts:
+                avg_x = sum(float(p.get("x", 0.0)) for p in pts) / len(pts)
+                avg_y = sum(float(p.get("y", 0.0)) for p in pts) / len(pts)
+                cx_str = f"({avg_x:.0f}, {avg_y:.0f})"
+
+            br_item = QTreeWidgetItem(
+                blk_root,
+                [brid, f"{len(pts)} vrcholov", cx_str],
+            )
+            br_item.setForeground(0, QBrush(QColor("#FB7185")))
+            br_item.setForeground(1, QBrush(QColor("#CBD5E1")))
+            br_item.setForeground(2, QBrush(QColor("#94A3B8")))
+            br_item.setData(0, Qt.ItemDataRole.UserRole, ("blocked", i, -1))
+
+            if self.canvas.selected_kind == "blocked" and self.canvas.selected_index == i and self.canvas.selected_region_vertex < 0:
+                item_to_select = br_item
+
+            for v_idx, pt in enumerate(pts):
+                vx = float(pt.get("x", 0.0))
+                vy = float(pt.get("y", 0.0))
+                v_item = QTreeWidgetItem(
+                    br_item,
+                    [f"v{v_idx}", "vrchol", f"({vx:.0f}, {vy:.0f})"],
+                )
+                v_item.setForeground(0, QBrush(QColor("#FDA4AF")))
+                v_item.setForeground(2, QBrush(QColor("#94A3B8")))
+                v_item.setData(0, Qt.ItemDataRole.UserRole, ("blocked_vertex", i, v_idx))
+                if (
+                    self.canvas.selected_kind == "blocked"
+                    and self.canvas.selected_index == i
+                    and self.canvas.selected_region_vertex == v_idx
+                ):
+                    item_to_select = v_item
+                    br_item.setExpanded(True)
+
         if item_to_select is not None:
             self.outliner_tree.setCurrentItem(item_to_select)
 
@@ -669,6 +766,14 @@ class LevelEditorWindow(QMainWindow):
             self.canvas.selected_kind = "obstacle"
             self.canvas.selected_index = int(idx)
             self.canvas.selected_region_vertex = -1
+        elif kind == "blocked":
+            self.canvas.selected_kind = "blocked"
+            self.canvas.selected_index = int(idx)
+            self.canvas.selected_region_vertex = -1
+        elif kind == "blocked_vertex":
+            self.canvas.selected_kind = "blocked"
+            self.canvas.selected_index = int(idx)
+            self.canvas.selected_region_vertex = int(v_idx)
         self._sync_inspector_from_selection(refresh_outliner=False)
         self.canvas.update()
 
@@ -679,7 +784,8 @@ class LevelEditorWindow(QMainWindow):
         self.spn_level_weight.setValue(int(self.canvas.level_data.get("weight", DEFAULT_LEVEL_WEIGHT)))
         nb = len(self.canvas.level_data.get("bases", []))
         no = len(self.canvas.level_data.get("obstacles", []))
-        self.lbl_counts.setText(f"{nb} základní | {no} prekážok")
+        nk = len(self.canvas.level_data.get("blockedRegions", []))
+        self.lbl_counts.setText(f"{nb} základní | {no} prekážok | {nk} zakázaných")
         self._updating_ui = False
         self._refresh_outliner()
         self.canvas.update()
@@ -696,6 +802,14 @@ class LevelEditorWindow(QMainWindow):
 
     def _on_region_edit_toggled(self, checked: bool) -> None:
         self.canvas.region_edit_mode = checked
+        if self.btn_edit_region_pts.isChecked() != checked:
+            self.btn_edit_region_pts.blockSignals(True)
+            self.btn_edit_region_pts.setChecked(checked)
+            self.btn_edit_region_pts.blockSignals(False)
+        if self.btn_edit_blk_pts.isChecked() != checked:
+            self.btn_edit_blk_pts.blockSignals(True)
+            self.btn_edit_blk_pts.setChecked(checked)
+            self.btn_edit_blk_pts.blockSignals(False)
         self.canvas.update()
 
     def _on_view_options_changed(self) -> None:
@@ -724,6 +838,7 @@ class LevelEditorWindow(QMainWindow):
         if self.canvas.selected_kind == "base" and item is not None:
             self.grp_base.setVisible(True)
             self.grp_obs.setVisible(False)
+            self.grp_blocked.setVisible(False)
             self.ed_base_id.setText(str(item.get("id", "")))
             self.spn_base_x.setValue(float(item.get("x", 0.0)))
             self.spn_base_y.setValue(float(item.get("y", 0.0)))
@@ -742,13 +857,22 @@ class LevelEditorWindow(QMainWindow):
         elif self.canvas.selected_kind == "obstacle" and item is not None:
             self.grp_base.setVisible(False)
             self.grp_obs.setVisible(True)
+            self.grp_blocked.setVisible(False)
             self.ed_obs_id.setText(str(item.get("id", "")))
             self.spn_obs_x.setValue(float(item.get("x", 0.0)))
             self.spn_obs_y.setValue(float(item.get("y", 0.0)))
             self.spn_obs_radius.setValue(float(item.get("radius", 13.0)))
+        elif self.canvas.selected_kind == "blocked" and item is not None:
+            self.grp_base.setVisible(False)
+            self.grp_obs.setVisible(False)
+            self.grp_blocked.setVisible(True)
+            self.ed_blk_id.setText(str(item.get("id", "")))
+            pts = item.get("points", [])
+            self.lbl_blk_info.setText(f"{len(pts)} vrcholov (nepriechodná zóna)")
         else:
             self.grp_base.setVisible(False)
             self.grp_obs.setVisible(False)
+            self.grp_blocked.setVisible(False)
         self._updating_ui = False
         if refresh_outliner:
             self._refresh_outliner()
@@ -783,6 +907,8 @@ class LevelEditorWindow(QMainWindow):
             item["x"] = round(self.spn_obs_x.value(), 1)
             item["y"] = round(self.spn_obs_y.value(), 1)
             item["radius"] = round(self.spn_obs_radius.value(), 1)
+        elif self.canvas.selected_kind == "blocked":
+            item["id"] = self.ed_blk_id.text().strip() or "blk"
         self._refresh_outliner()
         self.canvas.update()
 

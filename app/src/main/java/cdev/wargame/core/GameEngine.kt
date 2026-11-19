@@ -5,6 +5,7 @@ import cdev.wargame.ai.AiAgent
 import cdev.wargame.audio.SoundManager
 import cdev.wargame.effects.ParticleSystem
 import cdev.wargame.entities.Base
+import cdev.wargame.entities.BlockedRegion
 import cdev.wargame.entities.Obstacle
 import cdev.wargame.entities.Unit
 import cdev.wargame.levels.LevelData
@@ -52,6 +53,7 @@ class GameEngine(
     val bases = mutableListOf<Base>()
     val units = mutableListOf<Unit>()
     val obstacles = mutableListOf<Obstacle>()
+    val blockedRegions = mutableListOf<BlockedRegion>()
     val aiAgents = mutableListOf<AiAgent>()
 
     val dragState = DragState()
@@ -95,6 +97,7 @@ class GameEngine(
             bases.clear()
             units.clear()
             obstacles.clear()
+            blockedRegions.clear()
             aiAgents.clear()
             particleSystem.clear()
             dragState.reset()
@@ -139,6 +142,13 @@ class GameEngine(
                         type = o.type
                     )
                 )
+            }
+
+            // Instantiate impassable blocked regions
+            for (br in levelData.blockedRegions) {
+                if (br.points.size >= 3) {
+                    blockedRegions.add(BlockedRegion(id = br.id, points = br.points))
+                }
             }
 
             // Instantiate AI agents for all enemy factions present
@@ -195,14 +205,14 @@ class GameEngine(
             // 2. Update AI agents
             if (status == GameStatus.RUNNING) {
                 for (ai in aiAgents) {
-                    ai.update(dtMs, bases)
+                    ai.update(dtMs, bases, blockedRegions)
                 }
             }
 
             // 3. Update units steering and positions
             for (unit in units) {
                 if (!unit.isDead) {
-                    SteeringBehavior.applySteering(unit, units, bases, obstacles, dtSec)
+                    SteeringBehavior.applySteering(unit, units, bases, obstacles, blockedRegions, dtSec)
                     unit.updatePosition(dtSec)
                 }
             }
@@ -263,6 +273,18 @@ class GameEngine(
         completedLvl?.let { lvl ->
             onLevelCompleted?.invoke(lvl)
         }
+    }
+
+    /**
+     * Returns true if the straight path between [start] and [end] crosses any impassable blocked region.
+     */
+    fun isPathBlocked(start: Vector2, end: Vector2): Boolean {
+        for (region in blockedRegions) {
+            if (region.intersectsSegment(start, end)) {
+                return true
+            }
+        }
+        return false
     }
 
     // Get distribution of power (units in bases + units in air) by faction

@@ -11,6 +11,7 @@ import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
 import cdev.wargame.core.ScreenState
 import cdev.wargame.core.UnitShape
+import cdev.wargame.core.Vector2
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.min
@@ -178,24 +179,48 @@ class CanvasRenderer {
             }
         }
 
-        // 3. Laser Drag Tethers
+        // 2.6 Impassable Blocked Regions (units cannot cross; tethers crossing them turn red)
+        regionStrokePaint.strokeWidth = GameConfig.BLOCKED_REGION_STROKE_WIDTH * s
+        for (blocked in engine.blockedRegions) {
+            val pts = blocked.points
+            if (pts.size >= 3) {
+                path.reset()
+                path.moveTo(toScreenX(pts[0].x), toScreenY(pts[0].y))
+                for (i in 1 until pts.size) {
+                    path.lineTo(toScreenX(pts[i].x), toScreenY(pts[i].y))
+                }
+                path.close()
+
+                regionFillPaint.color = GameConfig.COLOR_BLOCKED_REGION
+                regionFillPaint.alpha = GameConfig.BLOCKED_REGION_FILL_ALPHA
+                canvas.drawPath(path, regionFillPaint)
+
+                regionStrokePaint.color = GameConfig.COLOR_BLOCKED_REGION
+                regionStrokePaint.alpha = GameConfig.BLOCKED_REGION_STROKE_ALPHA
+                canvas.drawPath(path, regionStrokePaint)
+            }
+        }
+
+        // 3. Laser Drag Tethers (Red when crossing a blocked region, Cyan when valid)
         if (engine.screenState == ScreenState.PLAYING && engine.dragState.active && engine.dragState.startBases.isNotEmpty()) {
-            val targetScreenX = if (engine.dragState.hoverBase != null) {
-                toScreenX(engine.dragState.hoverBase!!.position.x)
+            val targetLogical = if (engine.dragState.hoverBase != null) {
+                engine.dragState.hoverBase!!.position
             } else {
-                toScreenX(engine.dragState.pointerX)
+                Vector2(engine.dragState.pointerX, engine.dragState.pointerY)
             }
-            val targetScreenY = if (engine.dragState.hoverBase != null) {
-                toScreenY(engine.dragState.hoverBase!!.position.y)
-            } else {
-                toScreenY(engine.dragState.pointerY)
-            }
+            val targetScreenX = toScreenX(targetLogical.x)
+            val targetScreenY = toScreenY(targetLogical.y)
 
             val phase = -(now / 20f) % (20f * s)
             tetherPaint.strokeWidth = 2.5f * s
             tetherPaint.pathEffect = DashPathEffect(floatArrayOf(12f * s, 8f * s), phase)
 
             for (startBase in engine.dragState.startBases) {
+                val isBlocked = engine.isPathBlocked(startBase.position, targetLogical)
+                val tetherColor = if (isBlocked) GameConfig.COLOR_TETHER_BLOCKED else GameConfig.COLOR_TETHER_VALID
+                tetherPaint.color = tetherColor
+                tetherArrowPaint.color = tetherColor
+
                 val startX = toScreenX(startBase.position.x)
                 val startY = toScreenY(startBase.position.y)
                 canvas.drawLine(startX, startY, targetScreenX, targetScreenY, tetherPaint)
