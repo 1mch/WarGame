@@ -132,9 +132,13 @@ object GameConfig {
     const val BLOCKED_REGION_AVOIDANCE_MARGIN = 18f
     const val BLOCKED_REGION_REPEL_WEIGHT = 14.0f
     const val BLOCKED_REGION_TANGENT_WEIGHT = 2.5f
-    const val BLOCKED_REGION_FILL_ALPHA = 42
+    const val BLOCKED_REGION_FILL_ALPHA = 0
+    const val BLOCKED_REGION_SHOW_BORDER = false
     const val BLOCKED_REGION_STROKE_ALPHA = 185
     const val BLOCKED_REGION_STROKE_WIDTH = 2.0f
+    const val BLOCKED_REGION_HATCH_SPACING = 7.0f
+    const val BLOCKED_REGION_HATCH_STROKE_WIDTH = 1.0f
+    const val BLOCKED_REGION_HATCH_ALPHA = 80
     val COLOR_BLOCKED_REGION = Color.parseColor("#FF3366")
     val COLOR_TETHER_VALID = Color.parseColor("#38BDF8")
     val COLOR_TETHER_BLOCKED = Color.parseColor("#FF3366")

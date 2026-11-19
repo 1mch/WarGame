@@ -14,6 +14,7 @@ import cdev.wargame.core.UnitShape
 import cdev.wargame.core.Vector2
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -87,6 +88,10 @@ class CanvasRenderer {
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
+    }
+    private val blockedHatchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.BUTT
     }
 
     private val arcRect = RectF()
@@ -179,25 +184,64 @@ class CanvasRenderer {
             }
         }
 
-        // 2.6 Impassable Blocked Regions (units cannot cross; tethers crossing them turn red)
-        regionStrokePaint.strokeWidth = GameConfig.BLOCKED_REGION_STROKE_WIDTH * s
+        // 2.6 Impassable Blocked Regions (thin diagonal hatch lines, no border by default)
+        blockedHatchPaint.color = GameConfig.COLOR_BLOCKED_REGION
+        blockedHatchPaint.alpha = GameConfig.BLOCKED_REGION_HATCH_ALPHA
+        blockedHatchPaint.strokeWidth = GameConfig.BLOCKED_REGION_HATCH_STROKE_WIDTH * s
+        val hatchStep = (GameConfig.BLOCKED_REGION_HATCH_SPACING * 1.41421356f).coerceAtLeast(2f)
+
         for (blocked in engine.blockedRegions) {
             val pts = blocked.points
             if (pts.size >= 3) {
+                var minX = pts[0].x
+                var maxX = pts[0].x
+                var minY = pts[0].y
+                var maxY = pts[0].y
+
                 path.reset()
                 path.moveTo(toScreenX(pts[0].x), toScreenY(pts[0].y))
                 for (i in 1 until pts.size) {
-                    path.lineTo(toScreenX(pts[i].x), toScreenY(pts[i].y))
+                    val p = pts[i]
+                    if (p.x < minX) minX = p.x
+                    if (p.x > maxX) maxX = p.x
+                    if (p.y < minY) minY = p.y
+                    if (p.y > maxY) maxY = p.y
+                    path.lineTo(toScreenX(p.x), toScreenY(p.y))
                 }
                 path.close()
 
-                regionFillPaint.color = GameConfig.COLOR_BLOCKED_REGION
-                regionFillPaint.alpha = GameConfig.BLOCKED_REGION_FILL_ALPHA
-                canvas.drawPath(path, regionFillPaint)
+                if (GameConfig.BLOCKED_REGION_FILL_ALPHA > 0) {
+                    regionFillPaint.color = GameConfig.COLOR_BLOCKED_REGION
+                    regionFillPaint.alpha = GameConfig.BLOCKED_REGION_FILL_ALPHA
+                    canvas.drawPath(path, regionFillPaint)
+                }
 
-                regionStrokePaint.color = GameConfig.COLOR_BLOCKED_REGION
-                regionStrokePaint.alpha = GameConfig.BLOCKED_REGION_STROKE_ALPHA
-                canvas.drawPath(path, regionStrokePaint)
+                // Draw world-aligned 45° diagonal hatch lines clipped inside the polygon
+                canvas.save()
+                canvas.clipPath(path)
+                val cMin = minX + minY
+                val cMax = maxX + maxY
+                var c = floor(cMin / hatchStep) * hatchStep
+                val yTopScreen = toScreenY(minY)
+                val yBotScreen = toScreenY(maxY)
+                while (c <= cMax) {
+                    canvas.drawLine(
+                        toScreenX(c - minY),
+                        yTopScreen,
+                        toScreenX(c - maxY),
+                        yBotScreen,
+                        blockedHatchPaint
+                    )
+                    c += hatchStep
+                }
+                canvas.restore()
+
+                if (GameConfig.BLOCKED_REGION_SHOW_BORDER) {
+                    regionStrokePaint.strokeWidth = GameConfig.BLOCKED_REGION_STROKE_WIDTH * s
+                    regionStrokePaint.color = GameConfig.COLOR_BLOCKED_REGION
+                    regionStrokePaint.alpha = GameConfig.BLOCKED_REGION_STROKE_ALPHA
+                    canvas.drawPath(path, regionStrokePaint)
+                }
             }
         }
 
