@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import cdev.wargame.core.CampaignManager
 import cdev.wargame.core.GameEngine
+import cdev.wargame.core.GameStatus
 import cdev.wargame.core.ScreenState
 import cdev.wargame.ui.screens.GameHudScreen
 import cdev.wargame.ui.screens.MainMenuScreen
@@ -59,6 +61,36 @@ fun WarGameRootScreen(
 
     val res = remember(campaignManager.language, refreshCounter, uiTickTrigger) {
         localizedResources(context, campaignManager.language)
+    }
+
+    // Intercept system Back button: pause/resume in-game, or close modals/level select cleanly
+    BackHandler(
+        enabled = screenState == ScreenState.PLAYING ||
+            screenState == ScreenState.LEVEL_SELECT ||
+            isSettingsOpen
+    ) {
+        hostView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        engine.soundManager.playDragSelect()
+        when {
+            screenState == ScreenState.PLAYING -> {
+                if (gameStatus == GameStatus.RUNNING) {
+                    engine.isPaused = !engine.isPaused
+                    isPaused = engine.isPaused
+                } else {
+                    engine.isPaused = false
+                    isPaused = false
+                    engine.screenState = ScreenState.MAIN_MENU
+                    screenState = ScreenState.MAIN_MENU
+                }
+            }
+            isSettingsOpen -> {
+                isSettingsOpen = false
+            }
+            screenState == ScreenState.LEVEL_SELECT -> {
+                engine.screenState = ScreenState.MAIN_MENU
+                screenState = ScreenState.MAIN_MENU
+            }
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {

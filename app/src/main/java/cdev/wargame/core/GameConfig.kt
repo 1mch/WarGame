@@ -137,7 +137,7 @@ object GameConfig {
     const val BLOCKED_REGION_STROKE_ALPHA = 185
     const val BLOCKED_REGION_STROKE_WIDTH = 2.0f
     const val BLOCKED_REGION_HATCH_SPACING = 7.0f
-    const val BLOCKED_REGION_HATCH_STROKE_WIDTH = 1.0f
+    const val BLOCKED_REGION_HATCH_STROKE_WIDTH = 4.0f
     const val BLOCKED_REGION_HATCH_ALPHA = 80
     val COLOR_BLOCKED_REGION = Color.parseColor("#FF3366")
     val COLOR_TETHER_VALID = Color.parseColor("#38BDF8")
@@ -161,18 +161,18 @@ object GameConfig {
     const val BG_PARTICLE_MAX_ROT_SPEED_DEG = 95f
 
     // Visual colors
-    val COLOR_BACKGROUND = Color.parseColor("#090D16")
+    val COLOR_BACKGROUND = Color.parseColor("#1a1a1a")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)
     val COLOR_GOLD = Color.parseColor("#FFC629")
 
     val FACTIONS = mapOf(
-        0 to Faction(0, "Neutral", Color.parseColor("#64748B"), Color.parseColor("#94A3B8"), Color.parseColor("#334155"), UnitShape.CIRCLE),
-        1 to Faction(1, "Player", Color.parseColor("#00D2FF"), Color.parseColor("#38BDF8"), Color.parseColor("#0284C7"), UnitShape.SQUARE),
-        2 to Faction(2, "Red", Color.parseColor("#ed1f3e"), Color.parseColor("#FB7185"), Color.parseColor("#E11D48"), UnitShape.TRIANGLE),
-        3 to Faction(3, "Green", Color.parseColor("#10B981"), Color.parseColor("#34D399"), Color.parseColor("#059669"), UnitShape.ARROW),
-        4 to Faction(4, "Orange", Color.parseColor("#f5780b"), Color.parseColor("#fb9e24"), Color.parseColor("#D97706"), UnitShape.RHOMBUS),
-        5 to Faction(5, "Purple", Color.parseColor("#A855F7"), Color.parseColor("#C084FC"), Color.parseColor("#7E22CE"), UnitShape.CROSS),
-        6 to Faction(6, "Yellow", Color.parseColor("#eac108"), Color.parseColor("#FDE047"), Color.parseColor("#caa604"), UnitShape.RECTANGLE)
+        0 to Faction(0, "Neutral", Color.parseColor("#64748B"), Color.parseColor("#94A3B8"), Color.parseColor("#334155"), UnitShape.TRIANGLE),
+        1 to Faction(1, "Player", Color.parseColor("#497bbc"), Color.parseColor("#497bbc"), Color.parseColor("#497bbc"), UnitShape.TRIANGLE),
+        2 to Faction(2, "Pink", Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), UnitShape.TRIANGLE),
+        3 to Faction(3, "Purple", Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), UnitShape.TRIANGLE),
+        4 to Faction(4, "Azure", Color.parseColor("#49bcbc"), Color.parseColor("#49bcbc"), Color.parseColor("#49bcbc"), UnitShape.TRIANGLE),
+        5 to Faction(5, "Green", Color.parseColor("#84bc49"), Color.parseColor("#84bc49"), Color.parseColor("#84bc49"), UnitShape.TRIANGLE),
+        6 to Faction(6, "Orange", Color.parseColor("#bc8649"), Color.parseColor("#bc8649"), Color.parseColor("#bc8649"), UnitShape.TRIANGLE)
     )
 
     fun getFaction(ownerId: Int): Faction {
