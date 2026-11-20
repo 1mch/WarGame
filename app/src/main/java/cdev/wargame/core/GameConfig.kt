@@ -66,6 +66,11 @@ object GameConfig {
     const val SOUND_REPEAT_COOLDOWN_MS = 55L
     const val SOUND_MASTER_VOLUME = 0.38f
 
+    // Rendering & Refresh Rate parameters
+    const val USE_HARDWARE_CANVAS = true
+    const val TARGET_MAX_FPS = 120f
+    const val MAX_DELTA_TIME_MS = 50f
+
     // Debug overlay parameters
     const val SHOW_DEBUG_FPS = true
     const val DEBUG_FPS_UPDATE_INTERVAL_MS = 250f

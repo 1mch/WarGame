@@ -12,6 +12,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import cdev.wargame.core.CampaignManager
+import cdev.wargame.core.GameConfig
 import cdev.wargame.ui.theme.WarGameTheme
 
 class GameActivity : AppCompatActivity() {
@@ -58,11 +59,13 @@ class GameActivity : AppCompatActivity() {
         }
 
         hideSystemBars()
+        requestHighRefreshRate()
     }
 
     override fun onResume() {
         super.onResume()
         hideSystemBars()
+        requestHighRefreshRate()
         gameSurfaceView.startLoop()
         uiTickTrigger++
     }
@@ -98,6 +101,27 @@ class GameActivity : AppCompatActivity() {
             controller.hide(WindowInsetsCompat.Type.systemBars())
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun requestHighRefreshRate() {
+        try {
+            val currentDisplay = display ?: return
+            val currentMode = currentDisplay.mode
+            val bestMode = currentDisplay.supportedModes
+                .filter {
+                    it.physicalWidth == currentMode.physicalWidth &&
+                        it.physicalHeight == currentMode.physicalHeight &&
+                        it.refreshRate <= GameConfig.TARGET_MAX_FPS + 1f
+                }
+                .maxByOrNull { it.refreshRate }
+                ?: currentMode
+
+            window.attributes = window.attributes.apply {
+                preferredDisplayModeId = bestMode.modeId
+                preferredRefreshRate = bestMode.refreshRate
+            }
         } catch (_: Exception) {
         }
     }
