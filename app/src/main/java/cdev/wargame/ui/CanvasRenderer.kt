@@ -99,6 +99,14 @@ class CanvasRenderer {
     private val destructibleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
+    private val debugBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.argb(170, 9, 13, 22)
+    }
+    private val debugTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.MONOSPACE
+        textAlign = Paint.Align.LEFT
+    }
 
     private val arcRect = RectF()
     private val path = Path()
@@ -156,6 +164,39 @@ class CanvasRenderer {
         synchronized(engine.stateLock) {
             renderGameElements(canvas, engine, now)
         }
+
+        // 9. Optional Debug FPS Badge (bottom-left so it never overlaps top HUD or notch)
+        if (GameConfig.SHOW_DEBUG_FPS) {
+            renderDebugFps(canvas, engine)
+        }
+    }
+
+    private fun renderDebugFps(canvas: Canvas, engine: GameEngine) {
+        val fps = engine.debugFps
+        val frameMs = engine.debugFrameTimeMs
+        val label = String.format(java.util.Locale.US, "%d FPS  %.1fms", fps, frameMs)
+
+        debugTextPaint.textSize = 10.5f * baseScale
+        debugTextPaint.color = when {
+            fps >= 55 -> Color.parseColor("#34D399") // Green
+            fps >= 35 -> GameConfig.COLOR_GOLD       // Gold
+            else -> Color.parseColor("#FB7185")      // Red
+        }
+
+        val padX = 7f * baseScale
+        val padY = 4.5f * baseScale
+        val textW = debugTextPaint.measureText(label)
+        val fm = debugTextPaint.fontMetrics
+        val textH = fm.descent - fm.ascent
+
+        val left = 10f * baseScale
+        val bottom = height - 14f * baseScale
+        val top = bottom - textH - padY * 2f
+        val right = left + textW + padX * 2f
+
+        arcRect.set(left, top, right, bottom)
+        canvas.drawRoundRect(arcRect, 6f * baseScale, 6f * baseScale, debugBgPaint)
+        canvas.drawText(label, left + padX, top + padY - fm.ascent, debugTextPaint)
     }
 
     private fun renderGameElements(canvas: Canvas, engine: GameEngine, now: Long) {

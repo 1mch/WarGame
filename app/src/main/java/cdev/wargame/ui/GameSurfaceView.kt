@@ -5,8 +5,10 @@ import android.graphics.PixelFormat
 import android.util.AttributeSet
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class GameSurfaceView @JvmOverloads constructor(
     context: Context,
@@ -57,6 +59,9 @@ class GameSurfaceView @JvmOverloads constructor(
 
     override fun run() {
         var lastTime = System.nanoTime()
+        var fpsFrames = 0
+        var fpsElapsedMs = 0f
+
         while (isRunning) {
             val now = System.nanoTime()
             val rawDtMs = (now - lastTime) / 1_000_000f
@@ -78,7 +83,18 @@ class GameSurfaceView @JvmOverloads constructor(
                 }
             }
 
-            // Cap at ~120 FPS to save battery
+            // Track rendered FPS and average frame time over DEBUG_FPS_UPDATE_INTERVAL_MS
+            fpsFrames++
+            fpsElapsedMs += rawDtMs
+            if (fpsElapsedMs >= GameConfig.DEBUG_FPS_UPDATE_INTERVAL_MS) {
+                val avgFrameMs = fpsElapsedMs / fpsFrames
+                engine.debugFps = if (avgFrameMs > 0f) (1000f / avgFrameMs).roundToInt() else 0
+                engine.debugFrameTimeMs = avgFrameMs
+                fpsFrames = 0
+                fpsElapsedMs = 0f
+            }
+
+            // Small yield to prevent busy-spin on unlocked surfaces
             try {
                 Thread.sleep(2)
             } catch (_: InterruptedException) {

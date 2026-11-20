@@ -66,6 +66,10 @@ object GameConfig {
     const val SOUND_REPEAT_COOLDOWN_MS = 55L
     const val SOUND_MASTER_VOLUME = 0.38f
 
+    // Debug overlay parameters
+    const val SHOW_DEBUG_FPS = true
+    const val DEBUG_FPS_UPDATE_INTERVAL_MS = 250f
+
     // Steering behavior weights & radii (in logical points)
     const val SEEK_WEIGHT = 5.0f
     const val SEPARATION_WEIGHT = 7.5f
