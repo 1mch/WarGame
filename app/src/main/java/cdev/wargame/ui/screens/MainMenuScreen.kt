@@ -78,25 +78,29 @@ fun MainMenuScreen(
     onStateMutated: () -> Unit
 ) {
     val notchInsets = rememberSafeNotchInsets(minTop = 24.dp)
+    val scrollContentPadding = PaddingValues(
+        top = notchInsets.top + 62.dp,
+        bottom = 104.dp + notchInsets.bottom,
+        start = 20.dp,
+        end = 20.dp
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Middle Content Zone
+        // Middle Content Zone (full-height so scrollable content glides smoothly behind Top HUD & BottomNavBar)
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    top = notchInsets.top + 54.dp,
-                    bottom = 84.dp + notchInsets.bottom,
                     start = notchInsets.start,
                     end = notchInsets.end
-                ),
-            contentAlignment = Alignment.Center
+                )
         ) {
             if (screenState == ScreenState.LEVEL_SELECT) {
                 LevelSelectSection(
                     res = res,
                     engine = engine,
                     campaignManager = campaignManager,
+                    contentPadding = scrollContentPadding,
                     onSelectLevel = onSelectLevel,
                     onBackToMenu = onBackToMenu
                 )
@@ -106,28 +110,33 @@ fun MainMenuScreen(
                         res = res,
                         engine = engine,
                         campaignManager = campaignManager,
+                        contentPadding = scrollContentPadding,
                         onUpgraded = onStateMutated
                     )
                     1 -> ShopTabSection(
                         res = res,
                         engine = engine,
                         campaignManager = campaignManager,
+                        contentPadding = scrollContentPadding,
                         onPurchased = onStateMutated
                     )
                     2 -> MissionTabSection(
                         res = res,
                         campaignManager = campaignManager,
+                        contentPadding = scrollContentPadding,
                         onLaunchMission = onLaunchMission,
                         onOpenLevelSelect = onOpenLevelSelect
                     )
                     3 -> ProfileTabSection(
                         res = res,
-                        campaignManager = campaignManager
+                        campaignManager = campaignManager,
+                        contentPadding = scrollContentPadding
                     )
                     else -> ArmoryTabSection(
                         res = res,
                         engine = engine,
                         campaignManager = campaignManager,
+                        contentPadding = scrollContentPadding,
                         onSkinSelected = onStateMutated
                     )
                 }
@@ -194,6 +203,7 @@ fun MainMenuScreen(
 private fun MissionTabSection(
     res: Resources,
     campaignManager: CampaignManager,
+    contentPadding: PaddingValues,
     onLaunchMission: () -> Unit,
     onOpenLevelSelect: () -> Unit
 ) {
@@ -205,10 +215,11 @@ private fun MissionTabSection(
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(contentPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         // 1. Pulsing Rank Badge
         PulsingRankBadge(text = res.getString(R.string.rank_badge_format, rank, lvl))
@@ -402,6 +413,7 @@ private fun TechTabSection(
     res: Resources,
     engine: GameEngine,
     campaignManager: CampaignManager,
+    contentPadding: PaddingValues,
     onUpgraded: () -> Unit
 ) {
     val hostView = LocalView.current
@@ -426,9 +438,11 @@ private fun TechTabSection(
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(contentPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = res.getString(R.string.tech_title),
@@ -531,6 +545,7 @@ private fun ArmoryTabSection(
     res: Resources,
     engine: GameEngine,
     campaignManager: CampaignManager,
+    contentPadding: PaddingValues,
     onSkinSelected: () -> Unit
 ) {
     val hostView = LocalView.current
@@ -550,9 +565,11 @@ private fun ArmoryTabSection(
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(contentPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = res.getString(R.string.armory_title),
@@ -617,6 +634,7 @@ private fun LevelSelectSection(
     res: Resources,
     engine: GameEngine,
     campaignManager: CampaignManager,
+    contentPadding: PaddingValues,
     onSelectLevel: (Int) -> Unit,
     onBackToMenu: () -> Unit
 ) {
@@ -629,9 +647,9 @@ private fun LevelSelectSection(
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(contentPadding),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -701,6 +719,7 @@ private fun ShopTabSection(
     res: Resources,
     engine: GameEngine,
     campaignManager: CampaignManager,
+    contentPadding: PaddingValues,
     onPurchased: () -> Unit
 ) {
     val hostView = LocalView.current
@@ -712,10 +731,11 @@ private fun ShopTabSection(
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(contentPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = res.getString(R.string.shop_title),
@@ -805,17 +825,19 @@ private fun ShopTabSection(
 @Composable
 private fun ProfileTabSection(
     res: Resources,
-    campaignManager: CampaignManager
+    campaignManager: CampaignManager,
+    contentPadding: PaddingValues
 ) {
     val rank = res.getString(campaignManager.getRankResId())
     val winRate = String.format(Locale.US, "%.1f%%", campaignManager.getWinRatePercent())
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(contentPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = res.getString(R.string.profile_title),
