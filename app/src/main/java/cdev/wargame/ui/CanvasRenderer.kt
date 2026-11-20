@@ -173,8 +173,9 @@ class CanvasRenderer {
 
     private fun renderDebugFps(canvas: Canvas, engine: GameEngine) {
         val fps = engine.debugFps
+        val avgFps1s = engine.debugAvgFps1s
         val frameMs = engine.debugFrameTimeMs
-        val label = String.format(java.util.Locale.US, "%d FPS  %.1fms", fps, frameMs)
+        val label = String.format(java.util.Locale.US, "%d FPS | 1s: %d | %.1fms", fps, avgFps1s, frameMs)
 
         debugTextPaint.textSize = 10.5f * baseScale
         debugTextPaint.color = when {

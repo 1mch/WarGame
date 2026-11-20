@@ -74,6 +74,7 @@ object GameConfig {
     // Debug overlay parameters
     const val SHOW_DEBUG_FPS = true
     const val DEBUG_FPS_UPDATE_INTERVAL_MS = 250f
+    const val DEBUG_FPS_AVG_WINDOW_MS = 1000L
 
     // Steering behavior weights & radii (in logical points)
     const val SEEK_WEIGHT = 5.0f

@@ -75,6 +75,8 @@ class GameSurfaceView @JvmOverloads constructor(
         var lastTime = System.nanoTime()
         var fpsFrames = 0
         var fpsElapsedMs = 0f
+        val frameTimestampsNs = ArrayDeque<Long>(160)
+        val avgWindowNs = GameConfig.DEBUG_FPS_AVG_WINDOW_MS * 1_000_000L
 
         while (isRunning) {
             val now = System.nanoTime()
@@ -118,6 +120,15 @@ class GameSurfaceView @JvmOverloads constructor(
                     fpsFrames = 0
                     fpsElapsedMs = 0f
                 }
+
+                // Track rolling average FPS over the last 1 second (DEBUG_FPS_AVG_WINDOW_MS)
+                val frameEndNs = System.nanoTime()
+                frameTimestampsNs.addLast(frameEndNs)
+                val cutoffNs = frameEndNs - avgWindowNs
+                while (frameTimestampsNs.isNotEmpty() && frameTimestampsNs.first() < cutoffNs) {
+                    frameTimestampsNs.removeFirst()
+                }
+                engine.debugAvgFps1s = frameTimestampsNs.size
             } else {
                 // Surface not ready yet — brief sleep to avoid busy-spin
                 try {

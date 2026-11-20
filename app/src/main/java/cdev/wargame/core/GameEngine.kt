@@ -65,6 +65,7 @@ class GameEngine(
     @Volatile var currentLevelIndex: Int = 1
     @Volatile var levelName: String = "Operation"
     @Volatile var debugFps: Int = 0
+    @Volatile var debugAvgFps1s: Int = 0
     @Volatile var debugFrameTimeMs: Float = 0f
 
     // 2D Camera state (zoom & logical center offset)
