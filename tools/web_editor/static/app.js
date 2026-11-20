@@ -127,6 +127,8 @@
     redoStack: [],
     dirty: false,
     updatingUI: false,
+    expandedNodes: new Set(),
+    collapsedGroups: new Set(),
   };
 
   const steppers = {};
@@ -493,120 +495,183 @@
     const blks = state.levelData.blockedRegions || [];
     const dsts = state.levelData.destructibleRegions || [];
 
-    const makeGroup = (title, color) => {
+    const makeGroup = (groupKey, title, color) => {
+      const collapsed = state.collapsedGroups.has(groupKey);
       const grp = document.createElement("div");
       grp.className = "outliner-group";
       const hdr = document.createElement("div");
       hdr.className = "outliner-group-hdr";
       hdr.style.color = color;
-      hdr.textContent = title;
+      hdr.innerHTML = `<span class="mono">${collapsed ? "▸" : "▾"}</span><span>${title}</span>`;
+      hdr.addEventListener("click", () => {
+        if (state.collapsedGroups.has(groupKey)) state.collapsedGroups.delete(groupKey);
+        else state.collapsedGroups.add(groupKey);
+        renderOutliner();
+      });
       grp.appendChild(hdr);
       container.appendChild(grp);
-      return grp;
+      return collapsed ? null : grp;
+    };
+
+    const appendExpandableRow = (parentEl, nodeKey, hasChildren, isSelected, colorHex, idText, infoText, coordsText, onSelect, pts, kind, idx) => {
+      const isExpanded = hasChildren && (state.expandedNodes.has(nodeKey) || (canvas.selectedKind === kind && canvas.selectedIndex === idx && canvas.selectedVertex >= 0));
+      const row = document.createElement("div");
+      row.className = "outliner-row" + (isSelected ? " active" : "");
+
+      const left = document.createElement("div");
+      left.className = "outliner-left";
+
+      if (hasChildren) {
+        const chev = document.createElement("button");
+        chev.type = "button";
+        chev.className = "outliner-chevron";
+        chev.textContent = isExpanded ? "▾" : "▸";
+        chev.title = isExpanded ? "Zbaliť vrcholy" : "Rozbaliť vrcholy";
+        chev.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.expandedNodes.has(nodeKey)) state.expandedNodes.delete(nodeKey);
+          else state.expandedNodes.add(nodeKey);
+          renderOutliner();
+        });
+        left.appendChild(chev);
+      } else {
+        const sp = document.createElement("span");
+        sp.className = "outliner-chevron-spacer";
+        left.appendChild(sp);
+      }
+
+      const idSpan = document.createElement("span");
+      idSpan.className = "outliner-id";
+      if (colorHex) idSpan.style.color = colorHex;
+      idSpan.textContent = idText;
+      left.appendChild(idSpan);
+
+      const infoSpan = document.createElement("span");
+      infoSpan.className = "outliner-info";
+      infoSpan.textContent = infoText;
+
+      const coordsSpan = document.createElement("span");
+      coordsSpan.className = "outliner-coords mono";
+      coordsSpan.textContent = coordsText;
+
+      row.append(left, infoSpan, coordsSpan);
+      row.addEventListener("click", onSelect);
+      parentEl.appendChild(row);
+
+      if (hasChildren && isExpanded) {
+        const vWrap = document.createElement("div");
+        vWrap.className = "outliner-vertices";
+        pts.forEach((pt, vi) => {
+          const vr = document.createElement("div");
+          const vSel = canvas.selectedKind === kind && canvas.selectedIndex === idx && canvas.selectedVertex === vi;
+          vr.className = "outliner-vrow" + (vSel ? " active" : "");
+          vr.innerHTML = `<span>v${vi}</span><span class="mono">${Math.round(pt.x)},${Math.round(pt.y)}</span>`;
+          vr.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.expandedNodes.add(nodeKey);
+            canvas.select(kind, idx, vi);
+          });
+          vWrap.appendChild(vr);
+        });
+        parentEl.appendChild(vWrap);
+      }
     };
 
     // 1. Bases
-    const gBases = makeGroup(`🏰 BASES (${bases.length})`, "#FFC629");
-    bases.forEach((b, i) => {
-      const fac = canvas.getFaction(b.ownerId);
-      const isSel = canvas.selectedKind === "base" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
-      const row = document.createElement("div");
-      row.className = "outliner-row" + (isSel ? " active" : "");
-      const t = String(b.type || "medium")[0].toUpperCase();
-      row.innerHTML = `
-        <span class="outliner-id" style="color:${fac.primary}">${b.id || `b${i + 1}`}</span>
-        <span class="outliner-info">F${b.ownerId}•${t}•${b.initialUnits}u</span>
-        <span class="outliner-coords mono">${Math.round(b.x)},${Math.round(b.y)}</span>
-      `;
-      row.addEventListener("click", () => canvas.select("base", i, -1));
-      gBases.appendChild(row);
-
-      if (canvas.selectedKind === "base" && canvas.selectedIndex === i && Array.isArray(b.region) && b.region.length) {
-        const vWrap = document.createElement("div");
-        vWrap.className = "outliner-vertices";
-        b.region.forEach((pt, vi) => {
-          const vr = document.createElement("div");
-          vr.className = "outliner-vrow" + (canvas.selectedVertex === vi ? " active" : "");
-          vr.innerHTML = `<span>v${vi}</span><span class="mono">${Math.round(pt.x)},${Math.round(pt.y)}</span>`;
-          vr.addEventListener("click", (e) => { e.stopPropagation(); canvas.select("base", i, vi); });
-          vWrap.appendChild(vr);
-        });
-        gBases.appendChild(vWrap);
-      }
-    });
+    const gBases = makeGroup("bases", `🏰 BASES (${bases.length})`, "#FFC629");
+    if (gBases) {
+      bases.forEach((b, i) => {
+        const fac = canvas.getFaction(b.ownerId);
+        const isSel = canvas.selectedKind === "base" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
+        const t = String(b.type || "medium")[0].toUpperCase();
+        const reg = Array.isArray(b.region) ? b.region : [];
+        const regBadge = reg.length ? `•${reg.length}b` : "";
+        appendExpandableRow(
+          gBases,
+          `base:${i}`,
+          reg.length > 0,
+          isSel,
+          fac.primary,
+          b.id || `b${i + 1}`,
+          `F${b.ownerId}•${t}•${b.initialUnits}u${regBadge}`,
+          `${Math.round(b.x)},${Math.round(b.y)}`,
+          () => canvas.select("base", i, -1),
+          reg,
+          "base",
+          i
+        );
+      });
+    }
 
     // 2. Obstacles
-    const gObs = makeGroup(`🪨 OBSTACLES (${obs.length})`, "#94A3B8");
-    obs.forEach((o, i) => {
-      const isSel = canvas.selectedKind === "obstacle" && canvas.selectedIndex === i;
-      const row = document.createElement("div");
-      row.className = "outliner-row" + (isSel ? " active" : "");
-      row.innerHTML = `
-        <span class="outliner-id">${o.id || `obs${i + 1}`}</span>
-        <span class="outliner-info">r=${o.radius ?? 13}</span>
-        <span class="outliner-coords mono">${Math.round(o.x)},${Math.round(o.y)}</span>
-      `;
-      row.addEventListener("click", () => canvas.select("obstacle", i, -1));
-      gObs.appendChild(row);
-    });
+    const gObs = makeGroup("obstacles", `🪨 OBSTACLES (${obs.length})`, "#94A3B8");
+    if (gObs) {
+      obs.forEach((o, i) => {
+        const isSel = canvas.selectedKind === "obstacle" && canvas.selectedIndex === i;
+        appendExpandableRow(
+          gObs,
+          `obs:${i}`,
+          false,
+          isSel,
+          "#E2E8F0",
+          o.id || `obs${i + 1}`,
+          `r=${o.radius ?? 13}`,
+          `${Math.round(o.x)},${Math.round(o.y)}`,
+          () => canvas.select("obstacle", i, -1),
+          [],
+          "obstacle",
+          i
+        );
+      });
+    }
 
     // 3. Blocked Regions
-    const gBlk = makeGroup(`🚫 BLOCKED (${blks.length})`, "#FF3366");
-    blks.forEach((br, i) => {
-      const pts = br.points || [];
-      const isSel = canvas.selectedKind === "blocked" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
-      const row = document.createElement("div");
-      row.className = "outliner-row" + (isSel ? " active" : "");
-      row.innerHTML = `
-        <span class="outliner-id" style="color:#FB7185">${br.id || `blk${i + 1}`}</span>
-        <span class="outliner-info">${pts.length}b</span>
-      `;
-      row.addEventListener("click", () => canvas.select("blocked", i, -1));
-      gBlk.appendChild(row);
-
-      if (canvas.selectedKind === "blocked" && canvas.selectedIndex === i && pts.length) {
-        const vWrap = document.createElement("div");
-        vWrap.className = "outliner-vertices";
-        pts.forEach((pt, vi) => {
-          const vr = document.createElement("div");
-          vr.className = "outliner-vrow" + (canvas.selectedVertex === vi ? " active" : "");
-          vr.innerHTML = `<span>v${vi}</span><span class="mono">${Math.round(pt.x)},${Math.round(pt.y)}</span>`;
-          vr.addEventListener("click", (e) => { e.stopPropagation(); canvas.select("blocked", i, vi); });
-          vWrap.appendChild(vr);
-        });
-        gBlk.appendChild(vWrap);
-      }
-    });
+    const gBlk = makeGroup("blocked", `🚫 BLOCKED (${blks.length})`, "#FF3366");
+    if (gBlk) {
+      blks.forEach((br, i) => {
+        const pts = br.points || [];
+        const isSel = canvas.selectedKind === "blocked" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
+        appendExpandableRow(
+          gBlk,
+          `blocked:${i}`,
+          pts.length > 0,
+          isSel,
+          "#FB7185",
+          br.id || `blk${i + 1}`,
+          `${pts.length}b`,
+          "",
+          () => canvas.select("blocked", i, -1),
+          pts,
+          "blocked",
+          i
+        );
+      });
+    }
 
     // 4. Destructible Regions
-    const gDst = makeGroup(`🧱 BLOCKS (${dsts.length})`, "#F59E0B");
-    dsts.forEach((dr, i) => {
-      const pts = dr.points || [];
-      const hp = Math.max(1, Number(dr.hp || state.config?.destructibleBlockDefaultHp || 1));
-      const tiles = computeDestructibleBlocks(pts, dr.angle, dr.blockSize, dr.gap, state.config || {}).length;
-      const isSel = canvas.selectedKind === "destructible" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
-      const row = document.createElement("div");
-      row.className = "outliner-row" + (isSel ? " active" : "");
-      row.innerHTML = `
-        <span class="outliner-id" style="color:#FCD34D">${dr.id || `dst${i + 1}`}</span>
-        <span class="outliner-info">${tiles}☐${hp > 1 ? `•${hp}hp` : ""}</span>
-      `;
-      row.addEventListener("click", () => canvas.select("destructible", i, -1));
-      gDst.appendChild(row);
-
-      if (canvas.selectedKind === "destructible" && canvas.selectedIndex === i && pts.length) {
-        const vWrap = document.createElement("div");
-        vWrap.className = "outliner-vertices";
-        pts.forEach((pt, vi) => {
-          const vr = document.createElement("div");
-          vr.className = "outliner-vrow" + (canvas.selectedVertex === vi ? " active" : "");
-          vr.innerHTML = `<span>v${vi}</span><span class="mono">${Math.round(pt.x)},${Math.round(pt.y)}</span>`;
-          vr.addEventListener("click", (e) => { e.stopPropagation(); canvas.select("destructible", i, vi); });
-          vWrap.appendChild(vr);
-        });
-        gDst.appendChild(vWrap);
-      }
-    });
+    const gDst = makeGroup("destructible", `🧱 BLOCKS (${dsts.length})`, "#F59E0B");
+    if (gDst) {
+      dsts.forEach((dr, i) => {
+        const pts = dr.points || [];
+        const hp = Math.max(1, Number(dr.hp || state.config?.destructibleBlockDefaultHp || 1));
+        const tiles = computeDestructibleBlocks(pts, dr.angle, dr.blockSize, dr.gap, state.config || {}).length;
+        const isSel = canvas.selectedKind === "destructible" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
+        appendExpandableRow(
+          gDst,
+          `destructible:${i}`,
+          pts.length > 0,
+          isSel,
+          "#FCD34D",
+          dr.id || `dst${i + 1}`,
+          `${tiles}☐${hp > 1 ? `•${hp}hp` : ""}`,
+          "",
+          () => canvas.select("destructible", i, -1),
+          pts,
+          "destructible",
+          i
+        );
+      });
+    }
   }
 
   function syncAllUI() {
@@ -910,8 +975,81 @@
     });
   }
 
+  // --- Resizable 4-Column Layout ---
+  function initColumnResizers() {
+    const STORAGE_KEY = "wargame_editor_col_widths_v1";
+    const limits = {
+      colLevels: { min: 140, max: 420 },
+      colOutliner: { min: 160, max: 460 },
+      colInspector: { min: 245, max: 520 },
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      for (const [colId, width] of Object.entries(saved)) {
+        const el = $(colId);
+        const lim = limits[colId];
+        if (el && lim && Number.isFinite(width)) {
+          el.style.width = `${Math.max(lim.min, Math.min(lim.max, width))}px`;
+        }
+      }
+    } catch (_) {}
+
+    const saveWidths = () => {
+      try {
+        const data = {};
+        for (const colId of Object.keys(limits)) {
+          const el = $(colId);
+          if (el) data[colId] = Math.round(el.getBoundingClientRect().width);
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_) {}
+    };
+
+    document.querySelectorAll(".col-resizer").forEach((handle) => {
+      const leftId = handle.dataset.left;
+      const rightId = handle.dataset.right;
+      const targetId = leftId || rightId;
+      const targetEl = $(targetId);
+      const lim = limits[targetId];
+      if (!targetEl || !lim) return;
+
+      handle.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        const startX = e.clientX;
+        const startW = targetEl.getBoundingClientRect().width;
+        handle.classList.add("dragging");
+        document.body.style.cursor = "col-resize";
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const nextW = leftId ? startW + dx : startW - dx;
+          const clamped = Math.max(lim.min, Math.min(lim.max, nextW));
+          targetEl.style.width = `${clamped}px`;
+          canvas.resize();
+        };
+
+        const onUp = () => {
+          handle.classList.remove("dragging");
+          document.body.style.cursor = "";
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          saveWidths();
+          canvas.resize();
+        };
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    });
+
+    canvas.resize();
+  }
+
   // --- Bootstrap ---
   async function boot() {
+    initColumnResizers();
     initSteppers();
     bindUIEvents();
     await loadConfig();

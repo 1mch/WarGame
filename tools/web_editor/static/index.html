@@ -62,36 +62,39 @@
       </div>
     </header>
 
-    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <!-- MAIN 4-COLUMN RESIZABLE WORKSPACE -->
     <div class="workspace">
-      <!-- LEFT SIDEBAR: LEVELS & OUTLINER -->
-      <aside class="sidebar sidebar-left">
-        <section class="panel-section levels-section">
-          <div class="section-header">
-            <span class="section-title">📂 LEVELY</span>
-            <div class="header-actions">
-              <button id="btnNewLevel" class="icon-btn" title="Nový level">＋</button>
-              <button id="btnDupLevel" class="icon-btn" title="Duplikovať aktuálny level">📋</button>
-            </div>
+      <!-- COL 1: LEVELS -->
+      <aside id="colLevels" class="sidebar col-panel" style="width: 205px;">
+        <div class="section-header">
+          <span class="section-title">📂 LEVELY</span>
+          <div class="header-actions">
+            <button id="btnNewLevel" class="icon-btn" title="Nový level">＋</button>
+            <button id="btnDupLevel" class="icon-btn" title="Duplikovať aktuálny level">📋</button>
           </div>
-          <div id="levelList" class="scroll-list level-list"></div>
-        </section>
-
-        <section class="panel-section outliner-section">
-          <div class="section-header">
-            <span class="section-title">🗂 OUTLINER</span>
-            <div class="header-actions">
-              <button class="chip-btn" data-add="base" title="Pridať Base">+B</button>
-              <button class="chip-btn" data-add="obstacle" title="Pridať Obstacle">+O</button>
-              <button class="chip-btn" data-add="blocked" title="Pridať Blocked">+R</button>
-              <button class="chip-btn" data-add="destructible" title="Pridať Blocks">+D</button>
-            </div>
-          </div>
-          <div id="outlinerList" class="scroll-list outliner-list"></div>
-        </section>
+        </div>
+        <div id="levelList" class="scroll-list level-list"></div>
       </aside>
 
-      <!-- CENTER CANVAS VIEWPORT -->
+      <div class="col-resizer" data-left="colLevels" title="Ťahaním zmeň šírku stĺpca"></div>
+
+      <!-- COL 2: OUTLINER -->
+      <aside id="colOutliner" class="sidebar col-panel" style="width: 235px;">
+        <div class="section-header">
+          <span class="section-title">🗂 OUTLINER</span>
+          <div class="header-actions">
+            <button class="chip-btn" data-add="base" title="Pridať Base">+B</button>
+            <button class="chip-btn" data-add="obstacle" title="Pridať Obstacle">+O</button>
+            <button class="chip-btn" data-add="blocked" title="Pridať Blocked">+R</button>
+            <button class="chip-btn" data-add="destructible" title="Pridať Blocks">+D</button>
+          </div>
+        </div>
+        <div id="outlinerList" class="scroll-list outliner-list"></div>
+      </aside>
+
+      <div class="col-resizer" data-left="colOutliner" title="Ťahaním zmeň šírku stĺpca"></div>
+
+      <!-- COL 3: CENTER CANVAS VIEWPORT -->
       <main class="viewport">
         <canvas id="editorCanvas"></canvas>
 
@@ -109,8 +112,10 @@
         </div>
       </main>
 
-      <!-- RIGHT SIDEBAR: INSPECTOR -->
-      <aside class="sidebar sidebar-right">
+      <div class="col-resizer" data-right="colInspector" title="Ťahaním zmeň šírku stĺpca"></div>
+
+      <!-- COL 4: INSPECTOR -->
+      <aside id="colInspector" class="sidebar sidebar-right col-panel" style="width: 300px;">
         <!-- 1. LEVEL META -->
         <section class="card">
           <div class="card-title">LEVEL</div>
@@ -206,16 +211,18 @@
               <span class="subcard-title" id="lblBaseRegTitle">REGIÓN ZÁKLADNE</span>
               <span class="badge badge-cyan" id="badgeBaseRegPts">0b</span>
             </div>
-            <div class="row-ngon">
-              <div class="field-inline">
-                <span class="field-lbl scrub-lbl" data-for="numBaseNgonSides">N</span>
-                <div id="numBaseNgonSides" class="num-stepper compact"></div>
+            <div class="row-2">
+              <div class="field flex-1">
+                <span class="field-lbl scrub-lbl" data-for="numBaseNgonSides">Strany (N)</span>
+                <div id="numBaseNgonSides" class="num-stepper"></div>
               </div>
-              <div class="field-inline">
-                <span class="field-lbl scrub-lbl" data-for="numBaseNgonRad">R</span>
-                <div id="numBaseNgonRad" class="num-stepper compact"></div>
+              <div class="field flex-1">
+                <span class="field-lbl scrub-lbl" data-for="numBaseNgonRad">Polomer (R)</span>
+                <div id="numBaseNgonRad" class="num-stepper"></div>
               </div>
-              <button id="btnGenBaseNgon" class="btn btn-sm">🔷 N-uhol.</button>
+            </div>
+            <div class="row-2">
+              <button id="btnGenBaseNgon" class="btn btn-sm flex-1">🔷 Generovať N-uhol.</button>
               <button id="btnClearBaseReg" class="btn btn-sm btn-danger" title="Zmazať región základne">🗑</button>
             </div>
             <div class="row-2 align-center">
@@ -263,17 +270,17 @@
             <span class="field-lbl">ID</span>
             <input id="inpBlkId" type="text" class="text-input mono" />
           </label>
-          <div class="row-ngon">
-            <div class="field-inline">
-              <span class="field-lbl scrub-lbl" data-for="numBlkNgonSides">N</span>
-              <div id="numBlkNgonSides" class="num-stepper compact"></div>
+          <div class="row-2">
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numBlkNgonSides">Strany (N)</span>
+              <div id="numBlkNgonSides" class="num-stepper"></div>
             </div>
-            <div class="field-inline">
-              <span class="field-lbl scrub-lbl" data-for="numBlkNgonRad">R</span>
-              <div id="numBlkNgonRad" class="num-stepper compact"></div>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numBlkNgonRad">Polomer (R)</span>
+              <div id="numBlkNgonRad" class="num-stepper"></div>
             </div>
-            <button id="btnGenBlkNgon" class="btn btn-sm">🔷 N-uhol.</button>
           </div>
+          <button id="btnGenBlkNgon" class="btn btn-sm full-w">🔷 Generovať N-uholník</button>
           <button id="btnEditBlkPts" class="btn btn-sm btn-toggle full-w">✏️ Pridávať vrcholy klikom do mapy</button>
         </section>
 
@@ -317,17 +324,17 @@
             </div>
           </div>
 
-          <div class="row-ngon">
-            <div class="field-inline">
-              <span class="field-lbl scrub-lbl" data-for="numDstNgonSides">N</span>
-              <div id="numDstNgonSides" class="num-stepper compact"></div>
+          <div class="row-2">
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numDstNgonSides">Strany (N)</span>
+              <div id="numDstNgonSides" class="num-stepper"></div>
             </div>
-            <div class="field-inline">
-              <span class="field-lbl scrub-lbl" data-for="numDstNgonRad">R</span>
-              <div id="numDstNgonRad" class="num-stepper compact"></div>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numDstNgonRad">Polomer (R)</span>
+              <div id="numDstNgonRad" class="num-stepper"></div>
             </div>
-            <button id="btnGenDstNgon" class="btn btn-sm">🔷 N-uhol.</button>
           </div>
+          <button id="btnGenDstNgon" class="btn btn-sm full-w">🔷 Generovať N-uholník</button>
           <button id="btnEditDstPts" class="btn btn-sm btn-toggle full-w">✏️ Pridávať vrcholy klikom do mapy</button>
         </section>
 
