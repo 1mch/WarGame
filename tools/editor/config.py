@@ -23,6 +23,8 @@ DEFAULT_LEVEL_WEIGHT = 100
 DESTRUCTIBLE_BLOCK_SIZE = 6.0
 DESTRUCTIBLE_BLOCK_GAP = 2.0
 DESTRUCTIBLE_BLOCK_DEFAULT_HP = 1
+DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X = "block"
+DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y = "block"
 
 BASE_RADII: Dict[str, float] = {
     "small": 14.0,
@@ -52,6 +54,7 @@ def sync_constants_from_game_config() -> None:
     """Reads base properties, avoidance radii, region speed multiplier, default level weight, and destructible block metrics from GameConfig.kt."""
     global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, REGION_ENEMY_SPEED_MULTIPLIER, DEFAULT_LEVEL_WEIGHT
     global DESTRUCTIBLE_BLOCK_SIZE, DESTRUCTIBLE_BLOCK_GAP, DESTRUCTIBLE_BLOCK_DEFAULT_HP
+    global DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X, DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y
     tools_dir = Path(__file__).resolve().parent.parent
     cfg_path = tools_dir.parent / "app" / "src" / "main" / "java" / "cdev" / "wargame" / "core" / "GameConfig.kt"
     if not cfg_path.exists():
@@ -79,6 +82,12 @@ def sync_constants_from_game_config() -> None:
         m_bhp = re.search(r"DESTRUCTIBLE_BLOCK_DEFAULT_HP\s*=\s*(\d+)", text)
         if m_bhp:
             DESTRUCTIBLE_BLOCK_DEFAULT_HP = int(m_bhp.group(1))
+        m_ax = re.search(r'DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X\s*=\s*"([^"]+)"', text)
+        if m_ax:
+            DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X = m_ax.group(1)
+        m_ay = re.search(r'DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y\s*=\s*"([^"]+)"', text)
+        if m_ay:
+            DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y = m_ay.group(1)
 
         for btype, key_prefix in [("small", "BASE_SMALL"), ("medium", "BASE_MEDIUM"), ("large", "BASE_LARGE")]:
             m_rad = re.search(rf"{key_prefix}_RADIUS\s*=\s*([0-9.]+)f?", text)

@@ -34,7 +34,9 @@ data class BlockedRegionDef(
 
 data class DestructibleRegionDef(
     val id: String,
-    val points: List<Vector2> = emptyList()
+    val points: List<Vector2> = emptyList(),
+    val alignX: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X,
+    val alignY: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y
 )
 
 data class LevelData(

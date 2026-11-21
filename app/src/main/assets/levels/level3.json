@@ -4,90 +4,90 @@
   "bases": [
     {
       "id": "b1",
-      "x": -115.0,
-      "y": 240.0,
+      "x": -115,
+      "y": 240,
       "ownerId": 1,
       "initialUnits": 28,
       "type": "large"
     },
     {
       "id": "b2",
-      "x": 115.0,
-      "y": 240.0,
+      "x": 115,
+      "y": 240,
       "ownerId": 1,
       "initialUnits": 16,
       "type": "small"
     },
     {
       "id": "b3",
-      "x": 115.0,
-      "y": -230.0,
+      "x": 115,
+      "y": -230,
       "ownerId": 2,
       "initialUnits": 28,
       "type": "large"
     },
     {
       "id": "b4",
-      "x": -115.0,
-      "y": -230.0,
+      "x": -115,
+      "y": -230,
       "ownerId": 2,
       "initialUnits": 18,
       "type": "medium"
     },
     {
       "id": "b5",
-      "x": 0.0,
-      "y": 0.0,
+      "x": 0,
+      "y": 0,
       "ownerId": 0,
       "initialUnits": 20,
       "type": "large"
     },
     {
       "id": "b6",
-      "x": 0.0,
-      "y": 135.0,
+      "x": 0,
+      "y": 135,
       "ownerId": 0,
       "initialUnits": 10,
       "type": "medium"
     },
     {
       "id": "b7",
-      "x": 0.0,
-      "y": -135.0,
+      "x": 0,
+      "y": -135,
       "ownerId": 0,
       "initialUnits": 10,
       "type": "medium"
     },
     {
       "id": "b8",
-      "x": -125.0,
-      "y": 0.0,
+      "x": -125,
+      "y": 0,
       "ownerId": 0,
-      "initialUnits": 8,
+      "initialUnits": 10,
       "type": "small"
     },
     {
       "id": "b9",
-      "x": 125.0,
-      "y": 0.0,
+      "x": 125,
+      "y": 0,
       "ownerId": 0,
-      "initialUnits": 8,
+      "initialUnits": 10,
       "type": "small"
     }
   ],
   "obstacles": [
     {
       "id": "obs1",
-      "x": -65.0,
-      "y": 70.0,
-      "radius": 15.0,
+      "x": -65,
+      "y": 70,
+      "radius": 15,
       "type": "rock"
     },
     {
       "id": "obs2",
-      "x": 65.0,
-      "y": 70.0,
-      "radius": 15.0,
+      "x": 65,
+      "y": 70,
+      "radius": 15,
       "type": "rock"
     }
   ],
@@ -96,22 +96,52 @@
       "id": "dst1",
       "points": [
         {
-          "x": -150.0,
-          "y": -95.0
+          "x": -165,
+          "y": -115
         },
         {
-          "x": 150.0,
-          "y": -95.0
+          "x": -120,
+          "y": -85
         },
         {
-          "x": 150.0,
-          "y": -35.0
+          "x": -30,
+          "y": -95
         },
         {
-          "x": -150.0,
-          "y": -35.0
+          "x": 50,
+          "y": -85
+        },
+        {
+          "x": 105,
+          "y": -105
+        },
+        {
+          "x": 170,
+          "y": -110
+        },
+        {
+          "x": 165,
+          "y": -30
+        },
+        {
+          "x": 90,
+          "y": -15
+        },
+        {
+          "x": 0,
+          "y": -35
+        },
+        {
+          "x": -85,
+          "y": -30
+        },
+        {
+          "x": -170,
+          "y": -20
         }
-      ]
+      ],
+      "gap": 0.5,
+      "blockSize": 4
     }
   ]
 }

@@ -1,7 +1,9 @@
 package cdev.wargame.entities
 
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.Vector2
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.floor
 
 /**
@@ -28,11 +30,16 @@ class DestructibleBlock(
         /**
          * Generates a regular grid (checkerboard/matrix) of square [DestructibleBlock]s
          * inside the given polygon [points], separated by [gap] logical points.
+         * [alignX] / [alignY] control center symmetry along each axis:
+         * - `"block"`: 1 block is centered on the region midpoint (odd symmetry)
+         * - `"gap"`: gap is centered on the region midpoint, with 1 block on each side (even symmetry)
          */
         fun spawnInPolygon(
             points: List<Vector2>,
             blockSize: Float,
-            gap: Float
+            gap: Float,
+            alignX: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X,
+            alignY: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y
         ): List<DestructibleBlock> {
             if (points.size < 3 || blockSize <= 0f) return emptyList()
 
@@ -49,20 +56,25 @@ class DestructibleBlock(
             }
 
             val step = (blockSize + gap).coerceAtLeast(1f)
-            val startX = floor(minX / step) * step
-            val startY = floor(minY / step) * step
+            val offsetX = if (alignX.equals("gap", ignoreCase = true)) step * 0.5f else 0f
+            val offsetY = if (alignY.equals("gap", ignoreCase = true)) step * 0.5f else 0f
+            val originX = (minX + maxX) * 0.5f + offsetX
+            val originY = (minY + maxY) * 0.5f + offsetY
+
+            val kMinX = floor((minX - originX) / step).toInt()
+            val kMaxX = ceil((maxX - originX) / step).toInt()
+            val kMinY = floor((minY - originY) / step).toInt()
+            val kMaxY = ceil((maxY - originY) / step).toInt()
 
             val result = mutableListOf<DestructibleBlock>()
-            var y = startY
-            while (y <= maxY) {
-                var x = startX
-                while (x <= maxX) {
+            for (ky in kMinY..kMaxY) {
+                val y = originY + ky * step
+                for (kx in kMinX..kMaxX) {
+                    val x = originX + kx * step
                     if (containsPoint(x, y, points)) {
                         result.add(DestructibleBlock(Vector2(x, y), blockSize))
                     }
-                    x += step
                 }
-                y += step
             }
             return result
         }

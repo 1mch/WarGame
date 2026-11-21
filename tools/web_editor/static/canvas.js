@@ -30,10 +30,13 @@
     return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
   }
 
-  function computeDestructibleBlocks(pts, angleDeg, blockSize, gap, cfg) {
+  function computeDestructibleBlocks(pts, angleDeg, blockSize, gap, cfg, alignX, alignY) {
     const effSize = blockSize != null && Number(blockSize) > 0 ? Number(blockSize) : Number(cfg.destructibleBlockSize || 6);
     const effGap = gap != null && Number(gap) >= 0 ? Number(gap) : Number(cfg.destructibleBlockGap || 2);
     if (!pts || pts.length < 3 || effSize <= 0) return [];
+
+    const effAlignX = String(alignX || cfg.destructibleBlockDefaultAlignX || "block").toLowerCase();
+    const effAlignY = String(alignY || cfg.destructibleBlockDefaultAlignY || "block").toLowerCase();
 
     const ang = Number(angleDeg || 0);
     const rad = (ang * Math.PI) / 180;
@@ -59,12 +62,21 @@
     }
 
     const step = Math.max(1, effSize + effGap);
-    const startX = Math.floor(minX / step) * step;
-    const startY = Math.floor(minY / step) * step;
+    const offsetX = effAlignX === "gap" ? step * 0.5 : 0;
+    const offsetY = effAlignY === "gap" ? step * 0.5 : 0;
+    const originX = (minX + maxX) * 0.5 + offsetX;
+    const originY = (minY + maxY) * 0.5 + offsetY;
+
+    const kMinX = Math.floor((minX - originX) / step);
+    const kMaxX = Math.ceil((maxX - originX) / step);
+    const kMinY = Math.floor((minY - originY) / step);
+    const kMaxY = Math.ceil((maxY - originY) / step);
 
     const blocks = [];
-    for (let y = startY; y <= maxY + 1e-6; y += step) {
-      for (let x = startX; x <= maxX + 1e-6; x += step) {
+    for (let ky = kMinY; ky <= kMaxY; ky++) {
+      const y = originY + ky * step;
+      for (let kx = kMinX; kx <= kMaxX; kx++) {
+        const x = originX + kx * step;
         if (pointInPolygon(x, y, localPts)) {
           if (Math.abs(ang) < 1e-6) {
             blocks.push({ x, y });
@@ -690,7 +702,7 @@
         const coreHs = hs * 0.46;
 
         if (pts.length >= 3) {
-          const blocks = computeDestructibleBlocks(pts, ang, dr.blockSize, dr.gap, this.config);
+          const blocks = computeDestructibleBlocks(pts, ang, dr.blockSize, dr.gap, this.config, dr.alignX, dr.alignY);
           const rad = (ang * Math.PI) / 180;
           for (const b of blocks) {
             const sp = this.toScreen(b.x, b.y);

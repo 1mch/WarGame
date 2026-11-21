@@ -147,7 +147,9 @@ object LevelLoader {
                     destructibleList.add(
                         DestructibleRegionDef(
                             id = dr.optString("id", "dst$i"),
-                            points = pts
+                            points = pts,
+                            alignX = dr.optString("alignX", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X),
+                            alignY = dr.optString("alignY", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y)
                         )
                     )
                 }

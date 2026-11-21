@@ -164,7 +164,9 @@ class GameEngine(
                         DestructibleBlock.spawnInPolygon(
                             points = dr.points,
                             blockSize = GameConfig.DESTRUCTIBLE_BLOCK_SIZE,
-                            gap = GameConfig.DESTRUCTIBLE_BLOCK_GAP
+                            gap = GameConfig.DESTRUCTIBLE_BLOCK_GAP,
+                            alignX = dr.alignX,
+                            alignY = dr.alignY
                         )
                     )
                 }

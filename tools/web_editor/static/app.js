@@ -654,7 +654,7 @@
       dsts.forEach((dr, i) => {
         const pts = dr.points || [];
         const hp = Math.max(1, Number(dr.hp || state.config?.destructibleBlockDefaultHp || 1));
-        const tiles = computeDestructibleBlocks(pts, dr.angle, dr.blockSize, dr.gap, state.config || {}).length;
+        const tiles = computeDestructibleBlocks(pts, dr.angle, dr.blockSize, dr.gap, state.config || {}, dr.alignX, dr.alignY).length;
         const isSel = canvas.selectedKind === "destructible" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
         appendExpandableRow(
           gDst,
@@ -712,6 +712,10 @@
       $("badgeBlkPts").textContent = `${(item.points || []).length}b`;
     } else if (kind === "destructible" && item) {
       $("inpDstId").value = item.id || "";
+      const defAlignX = state.config?.destructibleBlockDefaultAlignX || "block";
+      const defAlignY = state.config?.destructibleBlockDefaultAlignY || "block";
+      $("selDstAlignX").value = (item.alignX || defAlignX).toLowerCase();
+      $("selDstAlignY").value = (item.alignY || defAlignY).toLowerCase();
       const hp = Math.max(1, Number(item.hp ?? state.config?.destructibleBlockDefaultHp ?? 1));
       const ang = Number(item.angle ?? 0);
       steppers.dstHp.setValue(hp, true);
@@ -719,7 +723,7 @@
       steppers.dstSize.setValue(item.blockSize != null ? Number(item.blockSize) : null, true);
       steppers.dstGap.setValue(item.gap != null ? Number(item.gap) : null, true);
       const pts = item.points || [];
-      const tiles = computeDestructibleBlocks(pts, ang, item.blockSize, item.gap, state.config || {}).length;
+      const tiles = computeDestructibleBlocks(pts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY).length;
       $("badgeDstInfo").textContent = `${pts.length}b • ${tiles}☐`;
     }
 
@@ -760,6 +764,13 @@
       item.id = $("inpBlkId").value.trim() || "blk";
     } else if (kind === "destructible") {
       item.id = $("inpDstId").value.trim() || "dst";
+      const defAlignX = state.config?.destructibleBlockDefaultAlignX || "block";
+      const defAlignY = state.config?.destructibleBlockDefaultAlignY || "block";
+      const alignX = $("selDstAlignX").value;
+      const alignY = $("selDstAlignY").value;
+      if (alignX === defAlignX) delete item.alignX; else item.alignX = alignX;
+      if (alignY === defAlignY) delete item.alignY; else item.alignY = alignY;
+
       const defHp = state.config?.destructibleBlockDefaultHp ?? 1;
       const hp = steppers.dstHp.value;
       if (hp === defHp) delete item.hp; else item.hp = hp;
@@ -774,7 +785,7 @@
       if (gp == null || gp < 0) delete item.gap; else item.gap = gp;
 
       const pts = item.points || [];
-      const tiles = computeDestructibleBlocks(pts, ang, item.blockSize, item.gap, state.config || {}).length;
+      const tiles = computeDestructibleBlocks(pts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY).length;
       $("badgeDstInfo").textContent = `${pts.length}b • ${tiles}☐`;
     }
 
@@ -893,7 +904,7 @@
     $("inpLevelName").addEventListener("input", (e) => {
       if (!state.updatingUI) { state.levelData.name = e.target.value; setDirty(true); }
     });
-    ["inpBaseId", "selBaseType", "selBaseOwner", "inpObsId", "inpBlkId", "inpDstId"].forEach((id) => {
+    ["inpBaseId", "selBaseType", "selBaseOwner", "inpObsId", "inpBlkId", "inpDstId", "selDstAlignX", "selDstAlignY"].forEach((id) => {
       $(id).addEventListener("input", applyInspectorChanges);
       $(id).addEventListener("change", applyInspectorChanges);
     });

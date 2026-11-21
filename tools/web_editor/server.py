@@ -75,6 +75,8 @@ def _build_config_payload() -> Dict[str, Any]:
         "destructibleBlockSize": getattr(editor_config, "DESTRUCTIBLE_BLOCK_SIZE", 6.0),
         "destructibleBlockGap": getattr(editor_config, "DESTRUCTIBLE_BLOCK_GAP", 2.0),
         "destructibleBlockDefaultHp": getattr(editor_config, "DESTRUCTIBLE_BLOCK_DEFAULT_HP", 1),
+        "destructibleBlockDefaultAlignX": getattr(editor_config, "DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X", "block"),
+        "destructibleBlockDefaultAlignY": getattr(editor_config, "DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y", "block"),
         "factions": factions,
         "levelsDir": str(LEVELS_DIR),
     }
