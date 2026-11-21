@@ -156,8 +156,11 @@ object GameConfig {
     // Destructible Block Regions (grid of breakable squares spawned inside polygon; polygon itself is hidden)
     const val DESTRUCTIBLE_BLOCK_SIZE = 6.0f
     const val DESTRUCTIBLE_BLOCK_GAP = 2.0f
+    const val DESTRUCTIBLE_BLOCK_DEFAULT_HP = 1
+    const val DESTRUCTIBLE_BLOCK_MIN_HP_SCALE = 0.35f
     const val DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X = "block" // "block" = 1 block centered, "gap" = gap centered (left/right)
     const val DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y = "block" // "block" = 1 block centered, "gap" = gap centered (top/bottom)
+    const val DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE = "physical" // "physical" = polygon bbox center, "logical" = region (x, y) pivot
     const val DESTRUCTIBLE_BLOCK_CORNER_RADIUS = 1.0f
     const val DESTRUCTIBLE_BLOCK_STROKE_WIDTH = 0.0f
     const val DESTRUCTIBLE_BLOCK_FILL_ALPHA = 215
@@ -179,7 +182,7 @@ object GameConfig {
 
     val FACTIONS = mapOf(
         0 to Faction(0, "Neutral", Color.parseColor("#64748B"), Color.parseColor("#94A3B8"), Color.parseColor("#334155"), UnitShape.TRIANGLE),
-        1 to Faction(1, "Player", Color.parseColor("#497bbc"), Color.parseColor("#497bbc"), Color.parseColor("#497bbc"), UnitShape.TRIANGLE),
+        1 to Faction(1, "Player", Color.parseColor("#FFC629"), Color.parseColor("#FFC629"), Color.parseColor("#FFC629"), UnitShape.TRIANGLE),
         2 to Faction(2, "Pink", Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), UnitShape.TRIANGLE),
         3 to Faction(3, "Purple", Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), UnitShape.TRIANGLE),
         4 to Faction(4, "Azure", Color.parseColor("#49bcbc"), Color.parseColor("#49bcbc"), Color.parseColor("#49bcbc"), UnitShape.TRIANGLE),

@@ -144,12 +144,29 @@ object LevelLoader {
                 val dr = destructibleArray.getJSONObject(i)
                 val pts = parseRegion(dr.optJSONArray("points"))
                 if (pts.size >= 3) {
+                    val rx = dr.optDouble("x", 0.0).toFloat()
+                    val ry = dr.optDouble("y", 0.0).toFloat()
+                    val hp = dr.optInt("hp", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_HP).coerceAtLeast(1)
+                    val angle = dr.optDouble("angle", 0.0).toFloat()
+                    val blockSize = if (dr.has("blockSize") && !dr.isNull("blockSize")) {
+                        dr.optDouble("blockSize", -1.0).toFloat().takeIf { it > 0f }
+                    } else null
+                    val gap = if (dr.has("gap") && !dr.isNull("gap")) {
+                        dr.optDouble("gap", -1.0).toFloat().takeIf { it >= 0f }
+                    } else null
                     destructibleList.add(
                         DestructibleRegionDef(
                             id = dr.optString("id", "dst$i"),
+                            x = rx,
+                            y = ry,
                             points = pts,
+                            hp = hp,
+                            angle = angle,
+                            blockSize = blockSize,
+                            gap = gap,
                             alignX = dr.optString("alignX", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X),
-                            alignY = dr.optString("alignY", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y)
+                            alignY = dr.optString("alignY", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y),
+                            originMode = dr.optString("originMode", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE)
                         )
                     )
                 }

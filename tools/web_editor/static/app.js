@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const { EditorCanvas, computeDestructibleBlocks } = window.WarGameCanvas;
+  const { EditorCanvas, computeDestructibleBlocks, getDestructibleWorldPoints } = window.WarGameCanvas;
 
   // --- Modern Numeric Stepper Component (- / input / + + mousewheel + hold repeat + label drag scrub) ---
   class NumStepper {
@@ -245,14 +245,19 @@
     pushUndo();
     if (!Array.isArray(state.levelData.destructibleRegions)) state.levelData.destructibleRegions = [];
     const list = state.levelData.destructibleRegions;
-    const hw = w / 2, hh = h / 2;
+    const cx = canvas.snap(x);
+    const cy = canvas.snap(y);
+    const hw = Math.round((w / 2) * 10) / 10;
+    const hh = Math.round((h / 2) * 10) / 10;
     list.push({
       id: nextId("dst", list),
+      x: cx,
+      y: cy,
       points: [
-        { x: canvas.snap(x - hw), y: canvas.snap(y - hh) },
-        { x: canvas.snap(x + hw), y: canvas.snap(y - hh) },
-        { x: canvas.snap(x + hw), y: canvas.snap(y + hh) },
-        { x: canvas.snap(x - hw), y: canvas.snap(y + hh) },
+        { x: -hw, y: -hh },
+        { x: hw, y: -hh },
+        { x: hw, y: hh },
+        { x: -hw, y: hh },
       ],
     });
     canvas.select("destructible", list.length - 1, -1);
@@ -332,6 +337,8 @@
       const list = state.levelData.destructibleRegions;
       const c = deepClone(item);
       c.id = nextId("dst", list);
+      if (flipX) c.x = -Number(c.x || 0);
+      if (flipY) c.y = -Number(c.y || 0);
       for (const p of c.points || []) {
         if (flipX) p.x = -Number(p.x);
         if (flipY) p.y = -Number(p.y);
@@ -353,13 +360,14 @@
     if (kind === "base") {
       cx = Number(item.x || 0);
       cy = Number(item.y || 0);
-    } else {
+    } else if (kind === "blocked") {
       const pts = item.points || [];
       if (pts.length) {
         cx = pts.reduce((s, p) => s + Number(p.x || 0), 0) / pts.length;
         cy = pts.reduce((s, p) => s + Number(p.y || 0), 0) / pts.length;
       }
     }
+    // For destructible regions, vertices are relative to logical center (0, 0)
     const newPts = [];
     for (let i = 0; i < sides; i++) {
       const ang = (2 * Math.PI * i) / sides - Math.PI / 2;
@@ -653,8 +661,12 @@
     if (gDst) {
       dsts.forEach((dr, i) => {
         const pts = dr.points || [];
+        const wpts = getDestructibleWorldPoints(dr);
+        const lcx = Number(dr.x || 0), lcy = Number(dr.y || 0);
         const hp = Math.max(1, Number(dr.hp || state.config?.destructibleBlockDefaultHp || 1));
-        const tiles = computeDestructibleBlocks(pts, dr.angle, dr.blockSize, dr.gap, state.config || {}, dr.alignX, dr.alignY).length;
+        const tiles = computeDestructibleBlocks(
+          wpts, dr.angle, dr.blockSize, dr.gap, state.config || {}, dr.alignX, dr.alignY, dr.originMode, { x: lcx, y: lcy }
+        ).length;
         const isSel = canvas.selectedKind === "destructible" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
         appendExpandableRow(
           gDst,
@@ -664,7 +676,7 @@
           "#FCD34D",
           dr.id || `dst${i + 1}`,
           `${tiles}☐${hp > 1 ? `•${hp}hp` : ""}`,
-          "",
+          `${Math.round(lcx)},${Math.round(lcy)}`,
           () => canvas.select("destructible", i, -1),
           pts,
           "destructible",
@@ -712,6 +724,12 @@
       $("badgeBlkPts").textContent = `${(item.points || []).length}b`;
     } else if (kind === "destructible" && item) {
       $("inpDstId").value = item.id || "";
+      const lcx = Number(item.x ?? 0);
+      const lcy = Number(item.y ?? 0);
+      steppers.dstX.setValue(lcx, true);
+      steppers.dstY.setValue(lcy, true);
+      const defOriginMode = state.config?.destructibleBlockDefaultOriginMode || "physical";
+      $("selDstOriginMode").value = (item.originMode || defOriginMode).toLowerCase();
       const defAlignX = state.config?.destructibleBlockDefaultAlignX || "block";
       const defAlignY = state.config?.destructibleBlockDefaultAlignY || "block";
       $("selDstAlignX").value = (item.alignX || defAlignX).toLowerCase();
@@ -723,7 +741,10 @@
       steppers.dstSize.setValue(item.blockSize != null ? Number(item.blockSize) : null, true);
       steppers.dstGap.setValue(item.gap != null ? Number(item.gap) : null, true);
       const pts = item.points || [];
-      const tiles = computeDestructibleBlocks(pts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY).length;
+      const wpts = getDestructibleWorldPoints(item);
+      const tiles = computeDestructibleBlocks(
+        wpts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY, item.originMode, { x: lcx, y: lcy }
+      ).length;
       $("badgeDstInfo").textContent = `${pts.length}b • ${tiles}☐`;
     }
 
@@ -764,6 +785,13 @@
       item.id = $("inpBlkId").value.trim() || "blk";
     } else if (kind === "destructible") {
       item.id = $("inpDstId").value.trim() || "dst";
+      item.x = steppers.dstX.value;
+      item.y = steppers.dstY.value;
+
+      const defOriginMode = state.config?.destructibleBlockDefaultOriginMode || "physical";
+      const originMode = $("selDstOriginMode").value;
+      if (originMode === defOriginMode) delete item.originMode; else item.originMode = originMode;
+
       const defAlignX = state.config?.destructibleBlockDefaultAlignX || "block";
       const defAlignY = state.config?.destructibleBlockDefaultAlignY || "block";
       const alignX = $("selDstAlignX").value;
@@ -785,7 +813,10 @@
       if (gp == null || gp < 0) delete item.gap; else item.gap = gp;
 
       const pts = item.points || [];
-      const tiles = computeDestructibleBlocks(pts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY).length;
+      const wpts = getDestructibleWorldPoints(item);
+      const tiles = computeDestructibleBlocks(
+        wpts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY, item.originMode, { x: item.x, y: item.y }
+      ).length;
       $("badgeDstInfo").textContent = `${pts.length}b • ${tiles}☐`;
     }
 
@@ -816,6 +847,8 @@
     steppers.blkNgonSides = new NumStepper($("numBlkNgonSides"), { min: 3, max: 24, step: 1, decimals: 0, value: 4 });
     steppers.blkNgonRad = new NumStepper($("numBlkNgonRad"), { min: 15, max: 300, step: 5, decimals: 0, value: 50 });
 
+    steppers.dstX = new NumStepper($("numDstX"), { min: -1000, max: 1000, step: 5, decimals: 1, value: 0, onChange: applyInspectorChanges });
+    steppers.dstY = new NumStepper($("numDstY"), { min: -1000, max: 1000, step: 5, decimals: 1, value: 0, onChange: applyInspectorChanges });
     steppers.dstHp = new NumStepper($("numDstHp"), { min: 1, max: 20, step: 1, decimals: 0, value: 1, onChange: applyInspectorChanges });
     steppers.dstAngle = new NumStepper($("numDstAngle"), { min: -180, max: 180, step: 15, decimals: 0, value: 0, onChange: applyInspectorChanges });
     steppers.dstSize = new NumStepper($("numDstSize"), { min: 2, max: 40, step: 0.5, decimals: 1, nullable: true, placeholder: "cfg", onChange: applyInspectorChanges });
@@ -830,6 +863,7 @@
       numBaseNgonSides: steppers.baseNgonSides, numBaseNgonRad: steppers.baseNgonRad,
       numObsRadius: steppers.obsRadius, numObsX: steppers.obsX, numObsY: steppers.obsY,
       numBlkNgonSides: steppers.blkNgonSides, numBlkNgonRad: steppers.blkNgonRad,
+      numDstX: steppers.dstX, numDstY: steppers.dstY,
       numDstHp: steppers.dstHp, numDstAngle: steppers.dstAngle, numDstSize: steppers.dstSize,
       numDstGap: steppers.dstGap, numDstNgonSides: steppers.dstNgonSides, numDstNgonRad: steppers.dstNgonRad,
     };
@@ -904,7 +938,7 @@
     $("inpLevelName").addEventListener("input", (e) => {
       if (!state.updatingUI) { state.levelData.name = e.target.value; setDirty(true); }
     });
-    ["inpBaseId", "selBaseType", "selBaseOwner", "inpObsId", "inpBlkId", "inpDstId", "selDstAlignX", "selDstAlignY"].forEach((id) => {
+    ["inpBaseId", "selBaseType", "selBaseOwner", "inpObsId", "inpBlkId", "inpDstId", "selDstOriginMode", "selDstAlignX", "selDstAlignY"].forEach((id) => {
       $(id).addEventListener("input", applyInspectorChanges);
       $(id).addEventListener("change", applyInspectorChanges);
     });

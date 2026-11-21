@@ -30,13 +30,25 @@
     return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
   }
 
-  function computeDestructibleBlocks(pts, angleDeg, blockSize, gap, cfg, alignX, alignY) {
+  function getDestructibleWorldPoints(dr) {
+    const ox = Number(dr?.x || 0);
+    const oy = Number(dr?.y || 0);
+    return (dr?.points || []).map((p) => ({
+      x: ox + Number(p.x || 0),
+      y: oy + Number(p.y || 0),
+    }));
+  }
+
+  function computeDestructibleBlocks(pts, angleDeg, blockSize, gap, cfg, alignX, alignY, originMode, logicalCenter) {
     const effSize = blockSize != null && Number(blockSize) > 0 ? Number(blockSize) : Number(cfg.destructibleBlockSize || 6);
     const effGap = gap != null && Number(gap) >= 0 ? Number(gap) : Number(cfg.destructibleBlockGap || 2);
     if (!pts || pts.length < 3 || effSize <= 0) return [];
 
     const effAlignX = String(alignX || cfg.destructibleBlockDefaultAlignX || "block").toLowerCase();
     const effAlignY = String(alignY || cfg.destructibleBlockDefaultAlignY || "block").toLowerCase();
+    const effOriginMode = String(originMode || cfg.destructibleBlockDefaultOriginMode || "physical").toLowerCase();
+    const lcx = Number(logicalCenter?.x || 0);
+    const lcy = Number(logicalCenter?.y || 0);
 
     const ang = Number(angleDeg || 0);
     const rad = (ang * Math.PI) / 180;
@@ -61,11 +73,25 @@
       if (y > maxY) maxY = y;
     }
 
+    let baseCenterX, baseCenterY;
+    if (effOriginMode === "logical") {
+      if (Math.abs(ang) < 1e-6) {
+        baseCenterX = lcx;
+        baseCenterY = lcy;
+      } else {
+        baseCenterX = lcx * cosA + lcy * sinA;
+        baseCenterY = -lcx * sinA + lcy * cosA;
+      }
+    } else {
+      baseCenterX = (minX + maxX) * 0.5;
+      baseCenterY = (minY + maxY) * 0.5;
+    }
+
     const step = Math.max(1, effSize + effGap);
     const offsetX = effAlignX === "gap" ? step * 0.5 : 0;
     const offsetY = effAlignY === "gap" ? step * 0.5 : 0;
-    const originX = (minX + maxX) * 0.5 + offsetX;
-    const originY = (minY + maxY) * 0.5 + offsetY;
+    const originX = baseCenterX + offsetX;
+    const originY = baseCenterY + offsetY;
 
     const kMinX = Math.floor((minX - originX) / step);
     const kMaxX = Math.ceil((maxX - originX) / step);
@@ -152,6 +178,7 @@
       // Interaction state
       this.dragging = false;
       this.draggingVertex = false;
+      this.draggingPivot = false;
       this.panning = false;
       this.spaceDown = false;
       this.dragOffsetX = 0;
@@ -276,13 +303,25 @@
       this.select(null, -1, -1);
     }
 
+    _hitTestPivot(lx, ly) {
+      if (this.selectedKind !== "destructible") return false;
+      const item = this.getSelectedItem();
+      if (!item) return false;
+      const { scale } = this._getTransform();
+      const hitLogical = Math.max(6, 9 / scale);
+      return Math.hypot(lx - Number(item.x || 0), ly - Number(item.y || 0)) <= hitLogical;
+    }
+
     _hitTestVertex(lx, ly) {
+      const item = this.getSelectedItem();
       const pts = this.getSelectedPolygonPoints();
-      if (!pts || !pts.length) return -1;
+      if (!item || !pts || !pts.length) return -1;
+      const ox = this.selectedKind === "destructible" ? Number(item.x || 0) : 0;
+      const oy = this.selectedKind === "destructible" ? Number(item.y || 0) : 0;
       const { scale } = this._getTransform();
       const hitLogical = Math.max(7, 10 / scale);
       for (let i = 0; i < pts.length; i++) {
-        if (Math.hypot(lx - Number(pts[i].x || 0), ly - Number(pts[i].y || 0)) <= hitLogical) {
+        if (Math.hypot(lx - (ox + Number(pts[i].x || 0)), ly - (oy + Number(pts[i].y || 0))) <= hitLogical) {
           return i;
         }
       }
@@ -323,14 +362,14 @@
         }
       }
 
-      // 4. Destructible Regions
+      // 4. Destructible Regions (vertices are relative to logical center x, y)
       const dsts = this.levelData.destructibleRegions || [];
       for (let i = dsts.length - 1; i >= 0; i--) {
-        const pts = dsts[i].points || [];
-        if (pointInPolygon(lx, ly, pts)) return { kind: "destructible", index: i };
-        for (let k = 0; k < pts.length; k++) {
-          const p1 = pts[k], p2 = pts[(k + 1) % pts.length];
-          if (pointToSegmentDist(lx, ly, Number(p1.x), Number(p1.y), Number(p2.x), Number(p2.y)) <= 6) {
+        const wpts = getDestructibleWorldPoints(dsts[i]);
+        if (pointInPolygon(lx, ly, wpts)) return { kind: "destructible", index: i };
+        for (let k = 0; k < wpts.length; k++) {
+          const p1 = wpts[k], p2 = wpts[(k + 1) % wpts.length];
+          if (pointToSegmentDist(lx, ly, p1.x, p1.y, p2.x, p2.y) <= 6) {
             return { kind: "destructible", index: i };
           }
         }
@@ -343,8 +382,10 @@
       const item = this.getSelectedItem();
       if (!item || !["base", "blocked", "destructible"].includes(this.selectedKind)) return;
       this.cb.onPushUndo?.();
-      const sx = this.snap(lx);
-      const sy = this.snap(ly);
+      const ox = this.selectedKind === "destructible" ? Number(item.x || 0) : 0;
+      const oy = this.selectedKind === "destructible" ? Number(item.y || 0) : 0;
+      const sx = Math.round((this.snap(lx) - ox) * 10) / 10;
+      const sy = Math.round((this.snap(ly) - oy) * 10) / 10;
       const key = this.selectedKind === "base" ? "region" : "points";
       if (!Array.isArray(item[key])) item[key] = [];
       const reg = item[key];
@@ -408,6 +449,14 @@
             this.draggingVertex = true;
             this.dragSnapshotSaved = false;
             this.cb.onSelectionChanged?.();
+            this.render();
+            return;
+          }
+
+          // 1.5 Logical center crosshair handle hit (reposition pivot without moving world polygon)
+          if (this._hitTestPivot(lx, ly)) {
+            this.draggingPivot = true;
+            this.dragSnapshotSaved = false;
             this.render();
             return;
           }
@@ -484,15 +533,46 @@
           return;
         }
 
+        if (this.draggingPivot) {
+          const item = this.getSelectedItem();
+          if (item && this.selectedKind === "destructible") {
+            const oldX = Number(item.x || 0);
+            const oldY = Number(item.y || 0);
+            const nx = this.snap(lx);
+            const ny = this.snap(ly);
+            const dx = nx - oldX;
+            const dy = ny - oldY;
+            if (dx !== 0 || dy !== 0) {
+              if (!this.dragSnapshotSaved) {
+                this.cb.onPushUndo?.();
+                this.dragSnapshotSaved = true;
+              }
+              item.x = nx;
+              item.y = ny;
+              // Compensate relative vertices so polygon stays fixed in world space while crosshair moves
+              for (const pt of item.points || []) {
+                pt.x = Math.round((Number(pt.x) - dx) * 10) / 10;
+                pt.y = Math.round((Number(pt.y) - dy) * 10) / 10;
+              }
+              this.cb.onDataModified?.();
+              this.render();
+            }
+          }
+          return;
+        }
+
         if (this.draggingVertex) {
+          const item = this.getSelectedItem();
           const pts = this.getSelectedPolygonPoints();
-          if (pts && this.selectedVertex >= 0 && this.selectedVertex < pts.length) {
+          if (item && pts && this.selectedVertex >= 0 && this.selectedVertex < pts.length) {
             if (!this.dragSnapshotSaved) {
               this.cb.onPushUndo?.();
               this.dragSnapshotSaved = true;
             }
-            pts[this.selectedVertex].x = this.snap(lx);
-            pts[this.selectedVertex].y = this.snap(ly);
+            const ox = this.selectedKind === "destructible" ? Number(item.x || 0) : 0;
+            const oy = this.selectedKind === "destructible" ? Number(item.y || 0) : 0;
+            pts[this.selectedVertex].x = Math.round((this.snap(lx) - ox) * 10) / 10;
+            pts[this.selectedVertex].y = Math.round((this.snap(ly) - oy) * 10) / 10;
             this.cb.onDataModified?.();
             this.render();
           }
@@ -507,7 +587,7 @@
             this.dragSnapshotSaved = true;
           }
 
-          if (this.selectedKind === "blocked" || this.selectedKind === "destructible") {
+          if (this.selectedKind === "blocked") {
             const curX = this.snap(lx);
             const curY = this.snap(ly);
             const dx = curX - this.dragLastLX;
@@ -519,6 +599,19 @@
                 pt.x = Math.round((Number(pt.x) + dx) * 10) / 10;
                 pt.y = Math.round((Number(pt.y) + dy) * 10) / 10;
               }
+              this.cb.onDataModified?.();
+              this.render();
+            }
+          } else if (this.selectedKind === "destructible") {
+            const curX = this.snap(lx);
+            const curY = this.snap(ly);
+            const dx = curX - this.dragLastLX;
+            const dy = curY - this.dragLastLY;
+            if (dx !== 0 || dy !== 0) {
+              this.dragLastLX = curX;
+              this.dragLastLY = curY;
+              item.x = Math.round((Number(item.x || 0) + dx) * 10) / 10;
+              item.y = Math.round((Number(item.y || 0) + dy) * 10) / 10;
               this.cb.onDataModified?.();
               this.render();
             }
@@ -551,6 +644,7 @@
         }
         this.dragging = false;
         this.draggingVertex = false;
+        this.draggingPivot = false;
         this.dragSnapshotSaved = false;
       });
     }
@@ -689,20 +783,23 @@
         if (isSel) this._drawVertexHandles(pts, "#FF3366");
       });
 
-      // 4.7 Destructible Block Regions (dashed outline + 1:1 live preview of rotated squares)
+      // 4.7 Destructible Block Regions (dashed outline + 1:1 live preview of rotated squares + logical center crosshair)
       const dsts = this.levelData.destructibleRegions || [];
       dsts.forEach((dr, i) => {
-        const pts = dr.points || [];
-        if (pts.length < 2) return;
+        const wpts = getDestructibleWorldPoints(dr);
+        if (wpts.length < 2) return;
         const isSel = this.selectedKind === "destructible" && this.selectedIndex === i;
         const ang = Number(dr.angle || 0);
         const hp = Math.max(1, Number(dr.hp || this.config.destructibleBlockDefaultHp || 1));
         const effSize = dr.blockSize != null && Number(dr.blockSize) > 0 ? Number(dr.blockSize) : Number(this.config.destructibleBlockSize || 6);
         const hs = (effSize * 0.5) * scale;
-        const coreHs = hs * 0.46;
+        const lcx = Number(dr.x || 0);
+        const lcy = Number(dr.y || 0);
 
-        if (pts.length >= 3) {
-          const blocks = computeDestructibleBlocks(pts, ang, dr.blockSize, dr.gap, this.config, dr.alignX, dr.alignY);
+        if (wpts.length >= 3) {
+          const blocks = computeDestructibleBlocks(
+            wpts, ang, dr.blockSize, dr.gap, this.config, dr.alignX, dr.alignY, dr.originMode, { x: lcx, y: lcy }
+          );
           const rad = (ang * Math.PI) / 180;
           for (const b of blocks) {
             const sp = this.toScreen(b.x, b.y);
@@ -712,9 +809,6 @@
             roundRectPath(ctx, -hs, -hs, hs * 2, hs * 2, Math.max(1, 1.0 * scale));
             ctx.fillStyle = "rgba(73, 80, 90, 0.88)";
             ctx.fill();
-            roundRectPath(ctx, -coreHs, -coreHs, coreHs * 2, coreHs * 2, Math.max(0.5, 0.6 * scale));
-            ctx.fillStyle = hp > 1 ? "rgba(245, 158, 11, 0.88)" : "rgba(107, 114, 128, 0.52)";
-            ctx.fill();
             ctx.restore();
           }
         }
@@ -722,8 +816,8 @@
         let sumX = 0, sumY = 0;
         ctx.save();
         ctx.beginPath();
-        pts.forEach((pt, idx) => {
-          const sp = this.toScreen(Number(pt.x || 0), Number(pt.y || 0));
+        wpts.forEach((pt, idx) => {
+          const sp = this.toScreen(pt.x, pt.y);
           sumX += sp.x; sumY += sp.y;
           if (idx === 0) ctx.moveTo(sp.x, sp.y);
           else ctx.lineTo(sp.x, sp.y);
@@ -735,14 +829,33 @@
         ctx.stroke();
         ctx.restore();
 
+        // Draw small crosshair (+) at the region's logical center (x, y)
+        const cp = this.toScreen(lcx, lcy);
+        const crossArm = isSel ? 7 : 5;
+        ctx.save();
+        ctx.strokeStyle = isSel ? "#FFC629" : "rgba(255, 198, 41, 0.78)";
+        ctx.lineWidth = isSel ? 1.8 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cp.x - crossArm, cp.y);
+        ctx.lineTo(cp.x + crossArm, cp.y);
+        ctx.moveTo(cp.x, cp.y - crossArm);
+        ctx.lineTo(cp.x, cp.y + crossArm);
+        ctx.stroke();
+        if (isSel) {
+          ctx.beginPath();
+          ctx.arc(cp.x, cp.y, 3.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
         ctx.fillStyle = "#FCD34D";
         ctx.font = "bold 10px Consolas, monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         const hpTag = hp > 1 ? ` [${hp}HP]` : "";
-        ctx.fillText(`🧱 ${dr.id || ""}${hpTag}`, sumX / pts.length, sumY / pts.length);
+        ctx.fillText(`🧱 ${dr.id || ""}${hpTag}`, sumX / wpts.length, sumY / wpts.length - 10);
 
-        if (isSel) this._drawVertexHandles(pts, "#F59E0B");
+        if (isSel) this._drawVertexHandles(wpts, "#F59E0B");
       });
 
       // Battlefield Border
@@ -907,6 +1020,7 @@
   window.WarGameCanvas = {
     EditorCanvas,
     computeDestructibleBlocks,
+    getDestructibleWorldPoints,
   };
 })();
 

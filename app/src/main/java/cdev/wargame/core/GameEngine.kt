@@ -162,11 +162,15 @@ class GameEngine(
                 if (dr.points.size >= 3) {
                     destructibleBlocks.addAll(
                         DestructibleBlock.spawnInPolygon(
-                            points = dr.points,
-                            blockSize = GameConfig.DESTRUCTIBLE_BLOCK_SIZE,
-                            gap = GameConfig.DESTRUCTIBLE_BLOCK_GAP,
+                            relativePoints = dr.points,
+                            logicalCenter = Vector2(dr.x, dr.y),
+                            blockSize = dr.blockSize ?: GameConfig.DESTRUCTIBLE_BLOCK_SIZE,
+                            gap = dr.gap ?: GameConfig.DESTRUCTIBLE_BLOCK_GAP,
+                            hp = dr.hp,
+                            angleDeg = dr.angle,
                             alignX = dr.alignX,
-                            alignY = dr.alignY
+                            alignY = dr.alignY,
+                            originMode = dr.originMode
                         )
                     )
                 }

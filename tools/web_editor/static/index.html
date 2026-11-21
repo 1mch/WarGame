@@ -300,6 +300,25 @@
           </label>
 
           <div class="row-2">
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numDstX">Log. stred X</span>
+              <div id="numDstX" class="num-stepper"></div>
+            </div>
+            <div class="field flex-1">
+              <span class="field-lbl scrub-lbl" data-for="numDstY">Log. stred Y</span>
+              <div id="numDstY" class="num-stepper"></div>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field-lbl">Počítať stred blokov od</span>
+            <select id="selDstOriginMode" class="select-input">
+              <option value="physical">📐 Fyzický stred regiónu</option>
+              <option value="logical">✚ Logický stred (krížik)</option>
+            </select>
+          </label>
+
+          <div class="row-2">
             <label class="field flex-1">
               <span class="field-lbl">Stred X (Horiz.)</span>
               <select id="selDstAlignX" class="select-input">

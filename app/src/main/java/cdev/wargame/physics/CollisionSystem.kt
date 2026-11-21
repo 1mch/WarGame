@@ -66,13 +66,13 @@ class CollisionSystem(
                 for (block in destructibleBlocks) {
                     if (block.isDestroyed) continue
                     if (block.intersectsCircle(unit.position, unitRadius)) {
-                        block.isDestroyed = true
                         unit.isDead = true
+                        block.takeHit()
                         val unitFaction = GameConfig.getFaction(unit.ownerId)
                         particleSystem.spawnClashSparks(
                             block.position,
                             unitFaction.primaryColor,
-                            GameConfig.COLOR_DESTRUCTIBLE_BLOCK_STROKE
+                            GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL
                         )
                         soundManager.playUnitClash()
                         break
