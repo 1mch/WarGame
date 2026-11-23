@@ -98,6 +98,14 @@ object GameConfig {
 
     // Level selection & UI timing parameters
     const val DEFAULT_LEVEL_WEIGHT = 100
+    const val POWER_BAR_HEIGHT_DP = 12f
+    const val POWER_BAR_BORDER_WIDTH_LOGICAL = 2.0f
+    const val POWER_BAR_SEGMENT_GAP_LOGICAL = 2.0f
+    val COLOR_POWER_BAR_BORDER = Color.parseColor("#141414")
+    const val HUD_PAUSE_BUTTON_SIZE_DP = 44f
+    const val HUD_PAUSE_BUTTON_ICON_SIZE_DP = 20f
+    const val HUD_PAUSE_BUTTON_BG_ALPHA = 0.7f
+    const val HUD_PAUSE_BUTTON_TAP_SCALE = 0.80f
     const val END_LEVEL_MODAL_DELAY_MS = 1500L
     const val MODAL_ANIM_DURATION_MS = 250
     const val MODAL_INITIAL_SCALE = 1.05f

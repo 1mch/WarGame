@@ -22,8 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,9 +76,10 @@ fun GameHudScreen(
         ) {
             FactionPowerBar(
                 powerCounts = powerCounts,
+                logicalScale = (engine.screenWidth.toFloat() / GameConfig.LOGICAL_WIDTH).coerceAtLeast(1f),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
+                    .height(GameConfig.POWER_BAR_HEIGHT_DP.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
             HudIconButton(
@@ -185,38 +190,79 @@ fun GameHudScreen(
 @Composable
 private fun FactionPowerBar(
     powerCounts: Map<Int, Int>,
+    logicalScale: Float,
     modifier: Modifier = Modifier
 ) {
+    val innerClipPath = remember { Path() }
+
     Canvas(
         modifier = modifier.clip(CircleShape)
     ) {
+        val borderPx = (GameConfig.POWER_BAR_BORDER_WIDTH_LOGICAL * logicalScale)
+            .coerceAtMost(size.height * 0.4f)
+        val gapPx = GameConfig.POWER_BAR_SEGMENT_GAP_LOGICAL * logicalScale
+
+        // Outer pill (forms both the 2*s border and the 2*s gaps between segments)
         drawRoundRect(
-            color = Color.White.copy(alpha = 0.24f),
+            color = Color(GameConfig.COLOR_POWER_BAR_BORDER),
             cornerRadius = CornerRadius(size.height / 2f, size.height / 2f)
         )
 
-        val totalUnits = powerCounts.values.sum().coerceAtLeast(1)
-        val sortedFactions = powerCounts.keys.sortedWith { a, b ->
-            when {
-                a == 1 -> -1
-                b == 1 -> 1
-                a == 0 -> 1
-                b == 0 -> -1
-                else -> a.compareTo(b)
-            }
-        }
+        val innerLeft = borderPx
+        val innerTop = borderPx
+        val innerW = (size.width - borderPx * 2f).coerceAtLeast(0f)
+        val innerH = (size.height - borderPx * 2f).coerceAtLeast(0f)
+        if (innerW <= 0f || innerH <= 0f) return@Canvas
 
-        var currentX = 0f
-        for (factionId in sortedFactions) {
-            val count = powerCounts[factionId] ?: 0
-            if (count > 0) {
-                val segW = (count.toFloat() / totalUnits.toFloat()) * size.width
+        val innerRadius = innerH / 2f
+        innerClipPath.reset()
+        innerClipPath.addRoundRect(
+            RoundRect(
+                rect = Rect(innerLeft, innerTop, innerLeft + innerW, innerTop + innerH),
+                cornerRadius = CornerRadius(innerRadius, innerRadius)
+            )
+        )
+
+        val sortedActiveFactions = powerCounts.keys
+            .filter { (powerCounts[it] ?: 0) > 0 }
+            .sortedWith { a, b ->
+                when {
+                    a == 1 -> -1
+                    b == 1 -> 1
+                    a == 0 -> 1
+                    b == 0 -> -1
+                    else -> a.compareTo(b)
+                }
+            }
+
+        clipPath(innerClipPath) {
+            if (sortedActiveFactions.isEmpty()) {
+                drawRect(
+                    color = Color(0xFF1A1A1A),
+                    topLeft = Offset(innerLeft, innerTop),
+                    size = Size(innerW, innerH)
+                )
+                return@clipPath
+            }
+
+            val totalUnits = sortedActiveFactions.sumOf { powerCounts[it] ?: 0 }.coerceAtLeast(1)
+            val totalGapW = gapPx * (sortedActiveFactions.size - 1).coerceAtLeast(0)
+            val usableW = (innerW - totalGapW).coerceAtLeast(0f)
+
+            var currentX = innerLeft
+            sortedActiveFactions.forEachIndexed { idx, factionId ->
+                val count = powerCounts[factionId] ?: 0
+                val segW = if (idx == sortedActiveFactions.lastIndex) {
+                    (innerLeft + innerW - currentX).coerceAtLeast(0f)
+                } else {
+                    (count.toFloat() / totalUnits.toFloat()) * usableW
+                }
                 drawRect(
                     color = Color(GameConfig.getFaction(factionId).primaryColor),
-                    topLeft = Offset(currentX, 0f),
-                    size = Size(segW, size.height)
+                    topLeft = Offset(currentX, innerTop),
+                    size = Size(segW, innerH)
                 )
-                currentX += segW
+                currentX += segW + gapPx
             }
         }
     }
