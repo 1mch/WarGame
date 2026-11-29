@@ -3,6 +3,7 @@ package cdev.wargame.physics
 import cdev.wargame.audio.SoundManager
 import cdev.wargame.core.GameConfig
 import cdev.wargame.effects.ParticleSystem
+import cdev.wargame.effects.Residuals
 import cdev.wargame.entities.Base
 import cdev.wargame.entities.DestructibleBlock
 import cdev.wargame.entities.Unit
@@ -10,7 +11,8 @@ import kotlin.random.Random
 
 class CollisionSystem(
     private val particleSystem: ParticleSystem,
-    private val soundManager: SoundManager
+    private val soundManager: SoundManager,
+    private val residuals: Residuals = Residuals()
 ) {
     fun handleCollisions(
         units: MutableList<Unit>,
@@ -50,6 +52,13 @@ class CollisionSystem(
                             } else {
                                 u2.isDead = true
                             }
+                        }
+
+                        if (u1.isDead) {
+                            residuals.spawnForDestroyedUnit(midPoint, f1.primaryColor)
+                        }
+                        if (u2.isDead) {
+                            residuals.spawnForDestroyedUnit(midPoint, f2.primaryColor)
                         }
 
                         if (u1.isDead) break

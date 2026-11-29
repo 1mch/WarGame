@@ -183,6 +183,18 @@ object GameConfig {
     const val BG_PARTICLE_MIN_ROT_SPEED_DEG = 25f
     const val BG_PARTICLE_MAX_ROT_SPEED_DEG = 95f
 
+    // Unit clash residuals (small colored squares that spray out on unit death and stay on the battlefield)
+    const val RESIDUALS_ENABLED = true
+    const val RESIDUAL_COUNT_MIN = 2
+    const val RESIDUAL_COUNT_MAX = 5
+    const val RESIDUAL_SIZE_MIN = 1.5f
+    const val RESIDUAL_SIZE_MAX = 3.5f
+    const val RESIDUAL_SPEED_MIN = 30f
+    const val RESIDUAL_SPEED_MAX = 300f
+    const val RESIDUAL_DRAG = 7.5f
+    const val RESIDUAL_ALPHA = 155
+    const val RESIDUAL_MAX_COUNT = 1200
+
     // Visual colors
     val COLOR_BACKGROUND = Color.parseColor("#1a1a1a")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)

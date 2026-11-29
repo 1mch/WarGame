@@ -72,6 +72,7 @@ class CanvasRenderer {
         color = Color.WHITE
     }
     private val particlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val residualPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rockFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -290,6 +291,23 @@ class CanvasRenderer {
                     regionStrokePaint.alpha = GameConfig.BLOCKED_REGION_STROKE_ALPHA
                     canvas.drawPath(path, regionStrokePaint)
                 }
+            }
+        }
+
+        // 2.7 Persistent Unit Clash Residuals (small colored squares settled on the battlefield floor)
+        if (GameConfig.RESIDUALS_ENABLED && engine.residuals.pieces.isNotEmpty()) {
+            val resAlpha = GameConfig.RESIDUAL_ALPHA.coerceIn(0, 255)
+            for (piece in engine.residuals.pieces) {
+                val rx = toScreenX(piece.position.x)
+                val ry = toScreenY(piece.position.y)
+                val hs = toScreenRadius(piece.size * 0.5f)
+                residualPaint.color = piece.color
+                residualPaint.alpha = resAlpha
+                canvas.save()
+                canvas.translate(rx, ry)
+                canvas.rotate(piece.angleDeg)
+                canvas.drawRect(-hs, -hs, hs, hs, residualPaint)
+                canvas.restore()
             }
         }
 
