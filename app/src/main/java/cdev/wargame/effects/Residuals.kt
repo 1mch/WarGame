@@ -10,7 +10,8 @@ import kotlin.random.Random
 
 /**
  * A single small colored square left on the battlefield when a unit is destroyed in a clash.
- * Sprays outward with smooth friction and then settles permanently on the floor.
+ * Sprays outward with smooth friction, settles on the floor, and optionally fades out after
+ * a random hold interval at a random fade speed.
  */
 class ResidualPiece(
     var position: Vector2,
@@ -18,12 +19,29 @@ class ResidualPiece(
     val color: Int,
     val size: Float,
     var angleDeg: Float,
-    var rotationSpeedDeg: Float
+    var rotationSpeedDeg: Float,
+    val holdMs: Float,
+    val fadeDurationMs: Float
 ) {
     var isSettled: Boolean = false
+    var ageMs: Float = 0f
 
-    fun update(dtSec: Float) {
+    val isExpired: Boolean
+        get() = GameConfig.RESIDUAL_FADE_ENABLED && ageMs >= holdMs + fadeDurationMs
+
+    val alphaFraction: Float
+        get() {
+            if (!GameConfig.RESIDUAL_FADE_ENABLED || ageMs <= holdMs) return 1f
+            val fadeDur = fadeDurationMs.coerceAtLeast(1f)
+            return (1f - (ageMs - holdMs) / fadeDur).coerceIn(0f, 1f)
+        }
+
+    fun update(dtMs: Float, dtSec: Float) {
+        if (GameConfig.RESIDUAL_FADE_ENABLED) {
+            ageMs += dtMs
+        }
         if (isSettled) return
+
         position = Vector2(
             position.x + velocity.x * dtSec,
             position.y + velocity.y * dtSec
@@ -44,7 +62,7 @@ class ResidualPiece(
 }
 
 /**
- * Manages persistent battlefield residual marks spawned when units clash and destroy each other.
+ * Manages battlefield residual marks spawned when units clash and destroy each other.
  */
 class Residuals {
     val pieces = ArrayDeque<ResidualPiece>(256)
@@ -61,12 +79,19 @@ class Residuals {
         val minSpeed = GameConfig.RESIDUAL_SPEED_MIN.coerceAtLeast(0f)
         val maxSpeed = GameConfig.RESIDUAL_SPEED_MAX.coerceAtLeast(minSpeed)
 
+        val minHold = GameConfig.RESIDUAL_HOLD_MIN_MS.coerceAtLeast(0f)
+        val maxHold = GameConfig.RESIDUAL_HOLD_MAX_MS.coerceAtLeast(minHold)
+        val minFade = GameConfig.RESIDUAL_FADE_DURATION_MIN_MS.coerceAtLeast(1f)
+        val maxFade = GameConfig.RESIDUAL_FADE_DURATION_MAX_MS.coerceAtLeast(minFade)
+
         for (i in 0 until count) {
             val angle = Random.nextFloat() * 2f * PI.toFloat()
             val speed = minSpeed + Random.nextFloat() * (maxSpeed - minSpeed)
             val size = minSize + Random.nextFloat() * (maxSize - minSize)
             val rotDir = if (Random.nextBoolean()) 1f else -1f
             val rotSpeed = rotDir * (140f + Random.nextFloat() * 320f)
+            val holdMs = minHold + Random.nextFloat() * (maxHold - minHold)
+            val fadeMs = minFade + Random.nextFloat() * (maxFade - minFade)
 
             pieces.addLast(
                 ResidualPiece(
@@ -75,7 +100,9 @@ class Residuals {
                     color = color,
                     size = size,
                     angleDeg = Random.nextFloat() * 360f,
-                    rotationSpeedDeg = rotSpeed
+                    rotationSpeedDeg = rotSpeed,
+                    holdMs = holdMs,
+                    fadeDurationMs = fadeMs
                 )
             )
         }
@@ -89,10 +116,15 @@ class Residuals {
     fun update(dtMs: Float) {
         if (pieces.isEmpty()) return
         val dtSec = dtMs / 1000f
+        var anyExpired = false
         for (piece in pieces) {
-            if (!piece.isSettled) {
-                piece.update(dtSec)
+            piece.update(dtMs, dtSec)
+            if (piece.isExpired) {
+                anyExpired = true
             }
+        }
+        if (anyExpired) {
+            pieces.removeAll { it.isExpired }
         }
     }
 

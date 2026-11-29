@@ -296,13 +296,15 @@ class CanvasRenderer {
 
         // 2.7 Persistent Unit Clash Residuals (small colored squares settled on the battlefield floor)
         if (GameConfig.RESIDUALS_ENABLED && engine.residuals.pieces.isNotEmpty()) {
-            val resAlpha = GameConfig.RESIDUAL_ALPHA.coerceIn(0, 255)
+            val baseAlpha = GameConfig.RESIDUAL_ALPHA.coerceIn(0, 255)
             for (piece in engine.residuals.pieces) {
+                val alpha = (baseAlpha * piece.alphaFraction).toInt().coerceIn(0, 255)
+                if (alpha <= 0) continue
                 val rx = toScreenX(piece.position.x)
                 val ry = toScreenY(piece.position.y)
                 val hs = toScreenRadius(piece.size * 0.5f)
                 residualPaint.color = piece.color
-                residualPaint.alpha = resAlpha
+                residualPaint.alpha = alpha
                 canvas.save()
                 canvas.translate(rx, ry)
                 canvas.rotate(piece.angleDeg)
