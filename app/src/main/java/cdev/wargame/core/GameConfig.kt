@@ -158,8 +158,10 @@ object GameConfig {
     const val BLOCKED_REGION_HATCH_STROKE_WIDTH = 4.0f
     const val BLOCKED_REGION_HATCH_ALPHA = 80
     val COLOR_BLOCKED_REGION = Color.parseColor("#FF3366")
-    val COLOR_TETHER_VALID = Color.parseColor("#38BDF8")
-    val COLOR_TETHER_BLOCKED = Color.parseColor("#FF3366")
+    const val TETHER_STROKE_WIDTH = 10.0f
+    const val TETHER_ALPHA = 200
+    val COLOR_TETHER_VALID = Color.parseColor("#FFC629")
+    val COLOR_TETHER_BLOCKED = Color.parseColor("#B85C66")
 
     // Destructible Block Regions (grid of breakable squares spawned inside polygon; polygon itself is hidden)
     const val DESTRUCTIBLE_BLOCK_SIZE = 6.0f

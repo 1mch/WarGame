@@ -60,11 +60,12 @@ class CanvasRenderer {
     }
     private val tetherPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.parseColor("#38BDF8")
+        strokeCap = Paint.Cap.ROUND
+        color = GameConfig.COLOR_TETHER_VALID
     }
     private val tetherArrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#38BDF8")
+        color = GameConfig.COLOR_TETHER_VALID
     }
     private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val unitTipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -313,7 +314,7 @@ class CanvasRenderer {
             }
         }
 
-        // 3. Laser Drag Tethers (Red when crossing a blocked region, Cyan when valid)
+        // 3. Solid Thick Drag Tethers (Player gold when valid, desaturated red when crossing a blocked region)
         if (engine.screenState == ScreenState.PLAYING && engine.dragState.active && engine.dragState.startBases.isNotEmpty()) {
             val targetLogical = if (engine.dragState.hoverBase != null) {
                 engine.dragState.hoverBase!!.position
@@ -323,15 +324,17 @@ class CanvasRenderer {
             val targetScreenX = toScreenX(targetLogical.x)
             val targetScreenY = toScreenY(targetLogical.y)
 
-            val phase = -(now / 20f) % (20f * s)
-            tetherPaint.strokeWidth = 2.5f * s
-            tetherPaint.pathEffect = DashPathEffect(floatArrayOf(12f * s, 8f * s), phase)
+            tetherPaint.strokeWidth = GameConfig.TETHER_STROKE_WIDTH * s
+            tetherPaint.pathEffect = null
 
+            val tetherAlpha = GameConfig.TETHER_ALPHA.coerceIn(0, 255)
             for (startBase in engine.dragState.startBases) {
                 val isBlocked = engine.isPathBlocked(startBase.position, targetLogical)
                 val tetherColor = if (isBlocked) GameConfig.COLOR_TETHER_BLOCKED else GameConfig.COLOR_TETHER_VALID
                 tetherPaint.color = tetherColor
+                tetherPaint.alpha = tetherAlpha
                 tetherArrowPaint.color = tetherColor
+                tetherArrowPaint.alpha = tetherAlpha
 
                 val startX = toScreenX(startBase.position.x)
                 val startY = toScreenY(startBase.position.y)
@@ -348,7 +351,6 @@ class CanvasRenderer {
                     drawArrowhead(canvas, ax, ay, angle)
                 }
             }
-            tetherPaint.pathEffect = null
         }
 
         // 4. Ripples
