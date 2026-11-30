@@ -3,6 +3,7 @@ package cdev.wargame.core
 import android.content.Context
 import cdev.wargame.ai.AiAgent
 import cdev.wargame.audio.SoundManager
+import cdev.wargame.effects.FeedbackRingSystem
 import cdev.wargame.effects.ParticleSystem
 import cdev.wargame.effects.Residuals
 import cdev.wargame.entities.Base
@@ -43,7 +44,8 @@ class DragState {
 class GameEngine(
     val soundManager: SoundManager = SoundManager(),
     val particleSystem: ParticleSystem = ParticleSystem(),
-    val residuals: Residuals = Residuals()
+    val residuals: Residuals = Residuals(),
+    val feedbackRings: FeedbackRingSystem = FeedbackRingSystem()
 ) {
     val stateLock = Any()
     val collisionSystem = CollisionSystem(particleSystem, soundManager, residuals)
@@ -109,6 +111,7 @@ class GameEngine(
             aiAgents.clear()
             particleSystem.clear()
             residuals.clear()
+            feedbackRings.clear()
             dragState.reset()
             status = GameStatus.RUNNING
             isPaused = false
@@ -248,9 +251,10 @@ class GameEngine(
             // 4. Handle collisions & arrivals
             collisionSystem.handleCollisions(units, bases, destructibleBlocks)
 
-            // 5. Update particle effects, residuals & ripples
+            // 5. Update particle effects, residuals, feedback rings & ripples
             particleSystem.update(dtMs)
             residuals.update(dtMs)
+            feedbackRings.update(dtMs)
 
             // 5.5 Update Camera (Intro zoom-in while RUNNING, Outro zoom-out on VICTORY / DEFEAT)
             if (status == GameStatus.RUNNING) {

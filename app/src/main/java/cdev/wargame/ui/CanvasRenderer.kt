@@ -12,6 +12,8 @@ import cdev.wargame.core.GameEngine
 import cdev.wargame.core.ScreenState
 import cdev.wargame.core.UnitShape
 import cdev.wargame.core.Vector2
+import cdev.wargame.effects.FeedbackRingLayer
+import cdev.wargame.effects.FeedbackRingStyle
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
@@ -74,6 +76,7 @@ class CanvasRenderer {
     }
     private val particlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val residualPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val feedbackRingPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rockFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -314,6 +317,9 @@ class CanvasRenderer {
             }
         }
 
+        // 2.8 Feedback Rings (UNDER_BASES layer)
+        renderFeedbackRings(canvas, engine, FeedbackRingLayer.UNDER_BASES)
+
         // 3. Solid Thick Drag Tethers (Player gold when valid, desaturated red when crossing a blocked region)
         if (engine.screenState == ScreenState.PLAYING && engine.dragState.active && engine.dragState.startBases.isNotEmpty()) {
             val targetLogical = if (engine.dragState.hoverBase != null) {
@@ -490,6 +496,38 @@ class CanvasRenderer {
             particlePaint.color = particle.color
             particlePaint.alpha = alpha
             canvas.drawCircle(px, py, pSize, particlePaint)
+        }
+
+        // 8.5 Feedback Rings (OVERLAY layer)
+        renderFeedbackRings(canvas, engine, FeedbackRingLayer.OVERLAY)
+    }
+
+    private fun renderFeedbackRings(
+        canvas: Canvas,
+        engine: GameEngine,
+        layer: FeedbackRingLayer
+    ) {
+        if (!GameConfig.FEEDBACK_RINGS_ENABLED || engine.feedbackRings.rings.isEmpty()) return
+        for (ring in engine.feedbackRings.rings) {
+            if (ring.layer != layer || !ring.isVisible) continue
+            val alpha = ring.currentAlpha
+            if (alpha <= 0) continue
+            val radius = toScreenRadius(ring.currentRadius)
+            if (radius <= 0f) continue
+
+            val rx = toScreenX(ring.position.x)
+            val ry = toScreenY(ring.position.y)
+            feedbackRingPaint.color = ring.currentColor
+            feedbackRingPaint.alpha = alpha
+            if (ring.style == FeedbackRingStyle.FILL) {
+                feedbackRingPaint.style = Paint.Style.FILL
+            } else {
+                val sw = ring.currentStrokeWidth * s
+                if (sw <= 0f) continue
+                feedbackRingPaint.style = Paint.Style.STROKE
+                feedbackRingPaint.strokeWidth = sw
+            }
+            canvas.drawCircle(rx, ry, radius, feedbackRingPaint)
         }
     }
 

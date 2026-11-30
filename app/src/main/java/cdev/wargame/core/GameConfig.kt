@@ -202,6 +202,12 @@ object GameConfig {
     const val RESIDUAL_FADE_DURATION_MIN_MS = 1200f
     const val RESIDUAL_FADE_DURATION_MAX_MS = 4500f
 
+    // FeedbackRing visual effect parameters
+    const val FEEDBACK_RINGS_ENABLED = true
+    const val FEEDBACK_RING_MAX_COUNT = 200
+    const val FEEDBACK_RING_DEFAULT_DURATION_MS = 450f
+    const val FEEDBACK_RING_DEFAULT_STROKE_WIDTH = 2.5f
+
     // Visual colors
     val COLOR_BACKGROUND = Color.parseColor("#1a1a1a")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)
