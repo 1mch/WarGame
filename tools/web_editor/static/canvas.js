@@ -39,7 +39,7 @@
     }));
   }
 
-  function computeDestructibleBlocks(pts, angleDeg, blockSize, gap, cfg, alignX, alignY, originMode, logicalCenter) {
+  function computeDestructibleBlocks(pts, angleDeg, blockSize, gap, cfg, alignX, alignY, originMode, logicalCenter, staggerAxis, staggerParity) {
     const effSize = blockSize != null && Number(blockSize) > 0 ? Number(blockSize) : Number(cfg.destructibleBlockSize || 6);
     const effGap = gap != null && Number(gap) >= 0 ? Number(gap) : Number(cfg.destructibleBlockGap || 2);
     if (!pts || pts.length < 3 || effSize <= 0) return [];
@@ -47,6 +47,8 @@
     const effAlignX = String(alignX || cfg.destructibleBlockDefaultAlignX || "block").toLowerCase();
     const effAlignY = String(alignY || cfg.destructibleBlockDefaultAlignY || "block").toLowerCase();
     const effOriginMode = String(originMode || cfg.destructibleBlockDefaultOriginMode || "physical").toLowerCase();
+    const effStaggerAxis = String(staggerAxis || cfg.destructibleBlockDefaultStaggerAxis || "none").toLowerCase();
+    const effStaggerParity = String(staggerParity || cfg.destructibleBlockDefaultStaggerParity || "odd").toLowerCase();
     const lcx = Number(logicalCenter?.x || 0);
     const lcy = Number(logicalCenter?.y || 0);
 
@@ -93,16 +95,23 @@
     const originX = baseCenterX + offsetX;
     const originY = baseCenterY + offsetY;
 
-    const kMinX = Math.floor((minX - originX) / step);
-    const kMaxX = Math.ceil((maxX - originX) / step);
-    const kMinY = Math.floor((minY - originY) / step);
-    const kMaxY = Math.ceil((maxY - originY) / step);
+    const kMinX = Math.floor((minX - originX) / step) - 1;
+    const kMaxX = Math.ceil((maxX - originX) / step) + 1;
+    const kMinY = Math.floor((minY - originY) / step) - 1;
+    const kMaxY = Math.ceil((maxY - originY) / step) + 1;
+
+    const staggerH = effStaggerAxis === "horizontal";
+    const staggerV = effStaggerAxis === "vertical";
+    const targetMod = effStaggerParity === "even" ? 0 : 1;
 
     const blocks = [];
     for (let ky = kMinY; ky <= kMaxY; ky++) {
-      const y = originY + ky * step;
+      const baseY = originY + ky * step;
+      const rowShiftX = staggerH && (((ky % 2) + 2) % 2 === targetMod) ? step * 0.5 : 0;
       for (let kx = kMinX; kx <= kMaxX; kx++) {
-        const x = originX + kx * step;
+        const colShiftY = staggerV && (((kx % 2) + 2) % 2 === targetMod) ? step * 0.5 : 0;
+        const x = originX + kx * step + rowShiftX;
+        const y = baseY + colShiftY;
         if (pointInPolygon(x, y, localPts)) {
           if (Math.abs(ang) < 1e-6) {
             blocks.push({ x, y });
@@ -798,7 +807,7 @@
 
         if (wpts.length >= 3) {
           const blocks = computeDestructibleBlocks(
-            wpts, ang, dr.blockSize, dr.gap, this.config, dr.alignX, dr.alignY, dr.originMode, { x: lcx, y: lcy }
+            wpts, ang, dr.blockSize, dr.gap, this.config, dr.alignX, dr.alignY, dr.originMode, { x: lcx, y: lcy }, dr.staggerAxis, dr.staggerParity
           );
           const rad = (ang * Math.PI) / 180;
           for (const b of blocks) {

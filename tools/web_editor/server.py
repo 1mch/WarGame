@@ -78,6 +78,8 @@ def _build_config_payload() -> Dict[str, Any]:
         "destructibleBlockDefaultAlignX": getattr(editor_config, "DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X", "block"),
         "destructibleBlockDefaultAlignY": getattr(editor_config, "DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y", "block"),
         "destructibleBlockDefaultOriginMode": getattr(editor_config, "DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE", "physical"),
+        "destructibleBlockDefaultStaggerAxis": getattr(editor_config, "DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS", "none"),
+        "destructibleBlockDefaultStaggerParity": getattr(editor_config, "DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY", "odd"),
         "factions": factions,
         "levelsDir": str(LEVELS_DIR),
     }

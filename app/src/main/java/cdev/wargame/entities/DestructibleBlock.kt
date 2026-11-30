@@ -87,7 +87,9 @@ class DestructibleBlock(
             angleDeg: Float = 0f,
             alignX: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X,
             alignY: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y,
-            originMode: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE
+            originMode: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE,
+            staggerAxis: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS,
+            staggerParity: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY
         ): List<DestructibleBlock> {
             if (relativePoints.size < 3 || blockSize <= 0f) return emptyList()
 
@@ -143,17 +145,24 @@ class DestructibleBlock(
             val originX = baseCenterX + offsetX
             val originY = baseCenterY + offsetY
 
-            val kMinX = floor((minX - originX) / step).toInt()
-            val kMaxX = ceil((maxX - originX) / step).toInt()
-            val kMinY = floor((minY - originY) / step).toInt()
-            val kMaxY = ceil((maxY - originY) / step).toInt()
+            val kMinX = floor((minX - originX) / step).toInt() - 1
+            val kMaxX = ceil((maxX - originX) / step).toInt() + 1
+            val kMinY = floor((minY - originY) / step).toInt() - 1
+            val kMaxY = ceil((maxY - originY) / step).toInt() + 1
+
+            val staggerH = staggerAxis.equals("horizontal", ignoreCase = true)
+            val staggerV = staggerAxis.equals("vertical", ignoreCase = true)
+            val targetMod = if (staggerParity.equals("even", ignoreCase = true)) 0 else 1
 
             val safeHp = hp.coerceAtLeast(1)
             val result = mutableListOf<DestructibleBlock>()
             for (ky in kMinY..kMaxY) {
-                val y = originY + ky * step
+                val baseY = originY + ky * step
+                val rowShiftX = if (staggerH && Math.floorMod(ky, 2) == targetMod) step * 0.5f else 0f
                 for (kx in kMinX..kMaxX) {
-                    val x = originX + kx * step
+                    val colShiftY = if (staggerV && Math.floorMod(kx, 2) == targetMod) step * 0.5f else 0f
+                    val x = originX + kx * step + rowShiftX
+                    val y = baseY + colShiftY
                     if (containsPoint(x, y, localPts)) {
                         val worldPos = if (angleDeg == 0f) {
                             Vector2(x, y)

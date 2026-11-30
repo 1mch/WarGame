@@ -665,7 +665,7 @@
         const lcx = Number(dr.x || 0), lcy = Number(dr.y || 0);
         const hp = Math.max(1, Number(dr.hp || state.config?.destructibleBlockDefaultHp || 1));
         const tiles = computeDestructibleBlocks(
-          wpts, dr.angle, dr.blockSize, dr.gap, state.config || {}, dr.alignX, dr.alignY, dr.originMode, { x: lcx, y: lcy }
+          wpts, dr.angle, dr.blockSize, dr.gap, state.config || {}, dr.alignX, dr.alignY, dr.originMode, { x: lcx, y: lcy }, dr.staggerAxis, dr.staggerParity
         ).length;
         const isSel = canvas.selectedKind === "destructible" && canvas.selectedIndex === i && canvas.selectedVertex < 0;
         appendExpandableRow(
@@ -734,6 +734,10 @@
       const defAlignY = state.config?.destructibleBlockDefaultAlignY || "block";
       $("selDstAlignX").value = (item.alignX || defAlignX).toLowerCase();
       $("selDstAlignY").value = (item.alignY || defAlignY).toLowerCase();
+      const defStaggerAxis = state.config?.destructibleBlockDefaultStaggerAxis || "none";
+      const defStaggerParity = state.config?.destructibleBlockDefaultStaggerParity || "odd";
+      $("selDstStaggerAxis").value = (item.staggerAxis || defStaggerAxis).toLowerCase();
+      $("selDstStaggerParity").value = (item.staggerParity || defStaggerParity).toLowerCase();
       const hp = Math.max(1, Number(item.hp ?? state.config?.destructibleBlockDefaultHp ?? 1));
       const ang = Number(item.angle ?? 0);
       steppers.dstHp.setValue(hp, true);
@@ -743,7 +747,7 @@
       const pts = item.points || [];
       const wpts = getDestructibleWorldPoints(item);
       const tiles = computeDestructibleBlocks(
-        wpts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY, item.originMode, { x: lcx, y: lcy }
+        wpts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY, item.originMode, { x: lcx, y: lcy }, item.staggerAxis, item.staggerParity
       ).length;
       $("badgeDstInfo").textContent = `${pts.length}b • ${tiles}☐`;
     }
@@ -799,6 +803,13 @@
       if (alignX === defAlignX) delete item.alignX; else item.alignX = alignX;
       if (alignY === defAlignY) delete item.alignY; else item.alignY = alignY;
 
+      const defStaggerAxis = state.config?.destructibleBlockDefaultStaggerAxis || "none";
+      const defStaggerParity = state.config?.destructibleBlockDefaultStaggerParity || "odd";
+      const staggerAxis = $("selDstStaggerAxis").value;
+      const staggerParity = $("selDstStaggerParity").value;
+      if (staggerAxis === defStaggerAxis) delete item.staggerAxis; else item.staggerAxis = staggerAxis;
+      if (staggerParity === defStaggerParity) delete item.staggerParity; else item.staggerParity = staggerParity;
+
       const defHp = state.config?.destructibleBlockDefaultHp ?? 1;
       const hp = steppers.dstHp.value;
       if (hp === defHp) delete item.hp; else item.hp = hp;
@@ -815,7 +826,7 @@
       const pts = item.points || [];
       const wpts = getDestructibleWorldPoints(item);
       const tiles = computeDestructibleBlocks(
-        wpts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY, item.originMode, { x: item.x, y: item.y }
+        wpts, ang, item.blockSize, item.gap, state.config || {}, item.alignX, item.alignY, item.originMode, { x: item.x, y: item.y }, item.staggerAxis, item.staggerParity
       ).length;
       $("badgeDstInfo").textContent = `${pts.length}b • ${tiles}☐`;
     }
@@ -938,7 +949,7 @@
     $("inpLevelName").addEventListener("input", (e) => {
       if (!state.updatingUI) { state.levelData.name = e.target.value; setDirty(true); }
     });
-    ["inpBaseId", "selBaseType", "selBaseOwner", "inpObsId", "inpBlkId", "inpDstId", "selDstOriginMode", "selDstAlignX", "selDstAlignY"].forEach((id) => {
+    ["inpBaseId", "selBaseType", "selBaseOwner", "inpObsId", "inpBlkId", "inpDstId", "selDstOriginMode", "selDstAlignX", "selDstAlignY", "selDstStaggerAxis", "selDstStaggerParity"].forEach((id) => {
       $(id).addEventListener("input", applyInspectorChanges);
       $(id).addEventListener("change", applyInspectorChanges);
     });

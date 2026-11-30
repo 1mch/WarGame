@@ -26,6 +26,8 @@ DESTRUCTIBLE_BLOCK_DEFAULT_HP = 1
 DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X = "block"
 DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y = "block"
 DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE = "physical"
+DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS = "none"
+DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY = "odd"
 
 BASE_RADII: Dict[str, float] = {
     "small": 14.0,
@@ -56,6 +58,7 @@ def sync_constants_from_game_config() -> None:
     global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, REGION_ENEMY_SPEED_MULTIPLIER, DEFAULT_LEVEL_WEIGHT
     global DESTRUCTIBLE_BLOCK_SIZE, DESTRUCTIBLE_BLOCK_GAP, DESTRUCTIBLE_BLOCK_DEFAULT_HP
     global DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X, DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y, DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE
+    global DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS, DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY
     tools_dir = Path(__file__).resolve().parent.parent
     cfg_path = tools_dir.parent / "app" / "src" / "main" / "java" / "cdev" / "wargame" / "core" / "GameConfig.kt"
     if not cfg_path.exists():
@@ -92,6 +95,12 @@ def sync_constants_from_game_config() -> None:
         m_om = re.search(r'DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE\s*=\s*"([^"]+)"', text)
         if m_om:
             DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE = m_om.group(1)
+        m_sa = re.search(r'DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS\s*=\s*"([^"]+)"', text)
+        if m_sa:
+            DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS = m_sa.group(1)
+        m_sp = re.search(r'DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY\s*=\s*"([^"]+)"', text)
+        if m_sp:
+            DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY = m_sp.group(1)
 
         for btype, key_prefix in [("small", "BASE_SMALL"), ("medium", "BASE_MEDIUM"), ("large", "BASE_LARGE")]:
             m_rad = re.search(rf"{key_prefix}_RADIUS\s*=\s*([0-9.]+)f?", text)

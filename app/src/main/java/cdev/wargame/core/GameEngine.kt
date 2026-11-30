@@ -176,7 +176,9 @@ class GameEngine(
                             angleDeg = dr.angle,
                             alignX = dr.alignX,
                             alignY = dr.alignY,
-                            originMode = dr.originMode
+                            originMode = dr.originMode,
+                            staggerAxis = dr.staggerAxis,
+                            staggerParity = dr.staggerParity
                         )
                     )
                 }

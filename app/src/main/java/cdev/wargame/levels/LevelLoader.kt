@@ -166,7 +166,9 @@ object LevelLoader {
                             gap = gap,
                             alignX = dr.optString("alignX", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X),
                             alignY = dr.optString("alignY", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y),
-                            originMode = dr.optString("originMode", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE)
+                            originMode = dr.optString("originMode", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE),
+                            staggerAxis = dr.optString("staggerAxis", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS),
+                            staggerParity = dr.optString("staggerParity", GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY)
                         )
                     )
                 }

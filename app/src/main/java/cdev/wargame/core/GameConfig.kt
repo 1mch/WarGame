@@ -171,6 +171,8 @@ object GameConfig {
     const val DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X = "block" // "block" = 1 block centered, "gap" = gap centered (left/right)
     const val DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y = "block" // "block" = 1 block centered, "gap" = gap centered (top/bottom)
     const val DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE = "physical" // "physical" = polygon bbox center, "logical" = region (x, y) pivot
+    const val DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS = "none" // "none", "horizontal", "vertical"
+    const val DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY = "odd" // "odd" or "even"
     const val DESTRUCTIBLE_BLOCK_CORNER_RADIUS = 1.0f
     const val DESTRUCTIBLE_BLOCK_STROKE_WIDTH = 0.0f
     const val DESTRUCTIBLE_BLOCK_FILL_ALPHA = 215

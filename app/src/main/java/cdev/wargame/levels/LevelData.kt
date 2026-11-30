@@ -43,7 +43,9 @@ data class DestructibleRegionDef(
     val gap: Float? = null,
     val alignX: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X,
     val alignY: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y,
-    val originMode: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE
+    val originMode: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE,
+    val staggerAxis: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_AXIS,
+    val staggerParity: String = GameConfig.DESTRUCTIBLE_BLOCK_DEFAULT_STAGGER_PARITY
 )
 
 data class LevelData(
