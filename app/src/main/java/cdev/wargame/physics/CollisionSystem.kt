@@ -2,8 +2,13 @@ package cdev.wargame.physics
 
 import cdev.wargame.audio.SoundManager
 import cdev.wargame.core.GameConfig
+import cdev.wargame.effects.FeedbackRing
+import cdev.wargame.effects.FeedbackRingLayer
+import cdev.wargame.effects.FeedbackRingStyle
+import cdev.wargame.effects.FeedbackRingSystem
 import cdev.wargame.effects.ParticleSystem
 import cdev.wargame.effects.Residuals
+import cdev.wargame.effects.RingEasing
 import cdev.wargame.entities.Base
 import cdev.wargame.entities.DestructibleBlock
 import cdev.wargame.entities.Unit
@@ -12,7 +17,8 @@ import kotlin.random.Random
 class CollisionSystem(
     private val particleSystem: ParticleSystem,
     private val soundManager: SoundManager,
-    private val residuals: Residuals = Residuals()
+    private val residuals: Residuals = Residuals(),
+    private val feedbackRings: FeedbackRingSystem = FeedbackRingSystem()
 ) {
     fun handleCollisions(
         units: MutableList<Unit>,
@@ -99,6 +105,28 @@ class CollisionSystem(
             val dist = unit.position.distanceTo(target.position)
             if (dist <= target.radius) {
                 unit.isDead = true
+
+                val unitColor = GameConfig.getFaction(unit.ownerId).primaryColor
+                feedbackRings.spawn(
+                    FeedbackRing(
+                        startX = unit.position.x,
+                        startY = unit.position.y,
+                        startRadius = GameConfig.UNIT_BASE_ENTRY_RING_START_RADIUS,
+                        endRadius = GameConfig.UNIT_BASE_ENTRY_RING_END_RADIUS,
+                        durationMs = GameConfig.UNIT_BASE_ENTRY_RING_DURATION_MS,
+                        startAlpha = GameConfig.UNIT_BASE_ENTRY_RING_START_ALPHA,
+                        endAlpha = GameConfig.UNIT_BASE_ENTRY_RING_END_ALPHA,
+                        startColor = unitColor,
+                        endColor = unitColor,
+                        radiusEasing = RingEasing.EASE_OUT_CUBIC,
+                        alphaEasing = RingEasing.EASE_OUT_QUAD,
+                        strokeWidthEasing = RingEasing.EASE_OUT_QUAD,
+                        style = FeedbackRingStyle.STROKE,
+                        startStrokeWidth = GameConfig.UNIT_BASE_ENTRY_RING_START_STROKE,
+                        endStrokeWidth = GameConfig.UNIT_BASE_ENTRY_RING_END_STROKE,
+                        layer = FeedbackRingLayer.OVERLAY
+                    )
+                )
 
                 if (target.ownerId == unit.ownerId) {
                     // Reinforcing friendly base

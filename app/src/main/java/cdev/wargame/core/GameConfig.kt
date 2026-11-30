@@ -208,6 +208,15 @@ object GameConfig {
     const val FEEDBACK_RING_DEFAULT_DURATION_MS = 450f
     const val FEEDBACK_RING_DEFAULT_STROKE_WIDTH = 2.5f
 
+    // Unit-enters-base FeedbackRing parameters (centered at exact unit entry point)
+    const val UNIT_BASE_ENTRY_RING_START_RADIUS = 1.5f
+    const val UNIT_BASE_ENTRY_RING_END_RADIUS = 11.0f
+    const val UNIT_BASE_ENTRY_RING_DURATION_MS = 240f
+    const val UNIT_BASE_ENTRY_RING_START_ALPHA = 0.85f
+    const val UNIT_BASE_ENTRY_RING_END_ALPHA = 0f
+    const val UNIT_BASE_ENTRY_RING_START_STROKE = 2.0f
+    const val UNIT_BASE_ENTRY_RING_END_STROKE = 0.3f
+
     // Visual colors
     val COLOR_BACKGROUND = Color.parseColor("#1a1a1a")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)

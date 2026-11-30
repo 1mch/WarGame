@@ -48,7 +48,7 @@ class GameEngine(
     val feedbackRings: FeedbackRingSystem = FeedbackRingSystem()
 ) {
     val stateLock = Any()
-    val collisionSystem = CollisionSystem(particleSystem, soundManager, residuals)
+    val collisionSystem = CollisionSystem(particleSystem, soundManager, residuals, feedbackRings)
 
     @Volatile var screenState: ScreenState = ScreenState.MAIN_MENU
     var activeMenuTab: Int = 2 // 0 = TECH, 1 = SHOP, 2 = HOME, 3 = PROFILE, 4 = ARMORY
