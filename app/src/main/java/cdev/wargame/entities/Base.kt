@@ -42,8 +42,37 @@ class Base(
     // Visual pulse effect when selected or attacked
     var pulseTimer: Float = 0f
 
+    // Pop-scale bounce animation played when the base changes owner
+    private var captureAnimTimerMs: Float = -1f
+
+    fun triggerCaptureAnimation() {
+        captureAnimTimerMs = 0f
+    }
+
+    /**
+     * Returns a smooth elastic scale multiplier (1.0f at rest, peaks at 1 + BASE_CAPTURE_POP_SCALE).
+     */
+    fun getCaptureScale(): Float {
+        val duration = GameConfig.BASE_CAPTURE_POP_DURATION_MS
+        if (!GameConfig.BASE_CAPTURE_EFFECT_ENABLED || captureAnimTimerMs < 0f || duration <= 0f) {
+            return 1f
+        }
+        val t = (captureAnimTimerMs / duration).coerceIn(0f, 1f)
+        if (t >= 1f) return 1f
+        // Fast pop-out peaking around t ~ 0.25, then damped elastic settle back to 1.0
+        val envelope = (1f - t) * (1f - t)
+        val wave = sin(t * Math.PI.toFloat() * 1.5f)
+        return (1f + GameConfig.BASE_CAPTURE_POP_SCALE * wave * envelope).coerceAtLeast(0.85f)
+    }
+
     fun update(dtMs: Float, onSpawnUnit: (Unit) -> kotlin.Unit) {
         pulseTimer += dtMs
+        if (captureAnimTimerMs >= 0f) {
+            captureAnimTimerMs += dtMs
+            if (captureAnimTimerMs >= GameConfig.BASE_CAPTURE_POP_DURATION_MS) {
+                captureAnimTimerMs = -1f
+            }
+        }
 
         // Unit regeneration (owned bases only)
         if (ownerId != 0) {

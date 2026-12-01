@@ -142,10 +142,10 @@ class CanvasRenderer {
     fun render(canvas: Canvas, engine: GameEngine) {
         val now = System.currentTimeMillis()
 
-        // Apply active 2D camera zoom & position
+        // Apply active 2D camera zoom & position (+ subtle screen-shake offset)
         val zoom = engine.cameraZoom.coerceAtLeast(0.1f)
-        cameraX = engine.cameraX
-        cameraY = engine.cameraY
+        cameraX = engine.cameraX + engine.shakeOffsetX
+        cameraY = engine.cameraY + engine.shakeOffsetY
         s = baseScale * zoom
         scale = s
 
@@ -461,7 +461,7 @@ class CanvasRenderer {
         for (base in engine.bases) {
             val bx = toScreenX(base.position.x)
             val by = toScreenY(base.position.y)
-            val br = toScreenRadius(base.radius)
+            val br = toScreenRadius(base.radius * base.getCaptureScale())
             val faction = GameConfig.getFaction(base.ownerId)
 
             baseFillPaint.color = faction.primaryColor

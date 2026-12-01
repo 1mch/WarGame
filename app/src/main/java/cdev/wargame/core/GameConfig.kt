@@ -219,6 +219,30 @@ object GameConfig {
     const val UNIT_BASE_ENTRY_RING_START_STROKE = 2.0f
     const val UNIT_BASE_ENTRY_RING_END_STROKE = 0.3f
 
+    // Base Capture visual effect parameters (double shockwave ring + flash + pop bounce + subtle shake)
+    const val BASE_CAPTURE_EFFECT_ENABLED = true
+    const val BASE_CAPTURE_POP_DURATION_MS = 320f
+    const val BASE_CAPTURE_POP_SCALE = 0.22f
+    const val BASE_CAPTURE_FLASH_END_RADIUS_MULT = 1.9f
+    const val BASE_CAPTURE_FLASH_DURATION_MS = 260f
+    const val BASE_CAPTURE_FLASH_START_ALPHA = 0.45f
+    const val BASE_CAPTURE_RING1_START_RADIUS_MULT = 0.9f
+    const val BASE_CAPTURE_RING1_END_RADIUS_MULT = 2.8f
+    const val BASE_CAPTURE_RING1_DURATION_MS = 420f
+    const val BASE_CAPTURE_RING1_START_ALPHA = 0.95f
+    const val BASE_CAPTURE_RING1_START_STROKE = 4.5f
+    const val BASE_CAPTURE_RING1_END_STROKE = 0.4f
+    const val BASE_CAPTURE_RING2_DELAY_MS = 95f
+    const val BASE_CAPTURE_RING2_START_RADIUS_MULT = 1.0f
+    const val BASE_CAPTURE_RING2_END_RADIUS_MULT = 3.6f
+    const val BASE_CAPTURE_RING2_DURATION_MS = 480f
+    const val BASE_CAPTURE_RING2_START_ALPHA = 0.65f
+    const val BASE_CAPTURE_RING2_START_STROKE = 2.6f
+    const val BASE_CAPTURE_RING2_END_STROKE = 0.2f
+    const val BASE_CAPTURE_SHAKE_ENABLED = true
+    const val BASE_CAPTURE_SHAKE_INTENSITY = 2.2f
+    const val BASE_CAPTURE_SHAKE_DURATION_MS = 180f
+
     // Visual colors
     val COLOR_BACKGROUND = Color.parseColor("#1a1a1a")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)

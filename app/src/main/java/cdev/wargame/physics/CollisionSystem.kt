@@ -1,5 +1,6 @@
 package cdev.wargame.physics
 
+import android.graphics.Color
 import cdev.wargame.audio.SoundManager
 import cdev.wargame.core.GameConfig
 import cdev.wargame.effects.FeedbackRing
@@ -18,7 +19,8 @@ class CollisionSystem(
     private val particleSystem: ParticleSystem,
     private val soundManager: SoundManager,
     private val residuals: Residuals = Residuals(),
-    private val feedbackRings: FeedbackRingSystem = FeedbackRingSystem()
+    private val feedbackRings: FeedbackRingSystem = FeedbackRingSystem(),
+    private val onBaseCaptured: ((base: Base, prevOwnerId: Int, newOwnerId: Int) -> kotlin.Unit)? = null
 ) {
     /**
      * Handles all unit-vs-unit, unit-vs-block, and unit-vs-base collisions using spatial grids
@@ -173,6 +175,11 @@ class CollisionSystem(
                         val newFaction = GameConfig.getFaction(target.ownerId)
                         particleSystem.spawnCaptureRipple(target.position, newFaction.primaryColor, target.radius)
 
+                        if (GameConfig.BASE_CAPTURE_EFFECT_ENABLED) {
+                            target.triggerCaptureAnimation()
+                            spawnBaseCaptureRings(target, newFaction.primaryColor)
+                        }
+
                         if (unit.ownerId == 1) {
                             soundManager.playBaseCaptured()
                         } else if (prevOwner == 1) {
@@ -180,6 +187,8 @@ class CollisionSystem(
                         } else {
                             soundManager.playBaseCaptured()
                         }
+
+                        onBaseCaptured?.invoke(target, prevOwner, unit.ownerId)
                     } else {
                         val hitFaction = GameConfig.getFaction(target.ownerId)
                         particleSystem.spawnBaseHit(unit.position, hitFaction.primaryColor)
@@ -222,5 +231,78 @@ class CollisionSystem(
         if (u2.isDead) {
             residuals.spawnForDestroyedUnit(midPoint, f2.primaryColor)
         }
+    }
+
+    private fun spawnBaseCaptureRings(base: Base, factionColor: Int) {
+        val bx = base.position.x
+        val by = base.position.y
+        val r = base.radius
+
+        // 1. Soft radial flash (white -> faction color) under the base
+        feedbackRings.spawn(
+            FeedbackRing(
+                startX = bx,
+                startY = by,
+                startRadius = r * 0.9f,
+                endRadius = r * GameConfig.BASE_CAPTURE_FLASH_END_RADIUS_MULT,
+                durationMs = GameConfig.BASE_CAPTURE_FLASH_DURATION_MS,
+                startAlpha = GameConfig.BASE_CAPTURE_FLASH_START_ALPHA,
+                endAlpha = 0f,
+                startColor = Color.WHITE,
+                endColor = factionColor,
+                radiusEasing = RingEasing.EASE_OUT_CUBIC,
+                alphaEasing = RingEasing.EASE_OUT_QUAD,
+                colorEasing = RingEasing.EASE_OUT_QUAD,
+                style = FeedbackRingStyle.FILL,
+                layer = FeedbackRingLayer.UNDER_BASES
+            )
+        )
+
+        // 2. Primary crisp shockwave ring
+        feedbackRings.spawn(
+            FeedbackRing(
+                startX = bx,
+                startY = by,
+                startRadius = r * GameConfig.BASE_CAPTURE_RING1_START_RADIUS_MULT,
+                endRadius = r * GameConfig.BASE_CAPTURE_RING1_END_RADIUS_MULT,
+                durationMs = GameConfig.BASE_CAPTURE_RING1_DURATION_MS,
+                startAlpha = GameConfig.BASE_CAPTURE_RING1_START_ALPHA,
+                endAlpha = 0f,
+                startColor = Color.WHITE,
+                endColor = factionColor,
+                colorDurationMs = GameConfig.BASE_CAPTURE_RING1_DURATION_MS * 0.45f,
+                radiusEasing = RingEasing.EASE_OUT_EXPO,
+                alphaEasing = RingEasing.EASE_OUT_QUAD,
+                colorEasing = RingEasing.EASE_OUT_QUAD,
+                strokeWidthEasing = RingEasing.EASE_OUT_QUAD,
+                style = FeedbackRingStyle.STROKE,
+                startStrokeWidth = GameConfig.BASE_CAPTURE_RING1_START_STROKE,
+                endStrokeWidth = GameConfig.BASE_CAPTURE_RING1_END_STROKE,
+                layer = FeedbackRingLayer.OVERLAY
+            )
+        )
+
+        // 3. Delayed secondary echo shockwave ring
+        feedbackRings.spawn(
+            FeedbackRing(
+                startX = bx,
+                startY = by,
+                startRadius = r * GameConfig.BASE_CAPTURE_RING2_START_RADIUS_MULT,
+                endRadius = r * GameConfig.BASE_CAPTURE_RING2_END_RADIUS_MULT,
+                delayMs = GameConfig.BASE_CAPTURE_RING2_DELAY_MS,
+                durationMs = GameConfig.BASE_CAPTURE_RING2_DURATION_MS,
+                startAlpha = GameConfig.BASE_CAPTURE_RING2_START_ALPHA,
+                endAlpha = 0f,
+                startColor = factionColor,
+                endColor = factionColor,
+                radiusEasing = RingEasing.EASE_OUT_CUBIC,
+                alphaEasing = RingEasing.EASE_OUT_QUAD,
+                strokeWidthEasing = RingEasing.EASE_OUT_QUAD,
+                style = FeedbackRingStyle.STROKE,
+                startStrokeWidth = GameConfig.BASE_CAPTURE_RING2_START_STROKE,
+                endStrokeWidth = GameConfig.BASE_CAPTURE_RING2_END_STROKE,
+                layer = FeedbackRingLayer.OVERLAY
+            )
+        )
     }
 }

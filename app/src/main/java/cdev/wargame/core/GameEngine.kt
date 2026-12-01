@@ -15,6 +15,7 @@ import cdev.wargame.levels.LevelData
 import cdev.wargame.levels.LevelLoader
 import cdev.wargame.physics.CollisionSystem
 import cdev.wargame.physics.SpatialGrid
+import kotlin.random.Random
 
 enum class GameStatus {
     RUNNING,
@@ -49,7 +50,22 @@ class GameEngine(
     val feedbackRings: FeedbackRingSystem = FeedbackRingSystem()
 ) {
     val stateLock = Any()
-    val collisionSystem = CollisionSystem(particleSystem, soundManager, residuals, feedbackRings)
+    val collisionSystem = CollisionSystem(
+        particleSystem = particleSystem,
+        soundManager = soundManager,
+        residuals = residuals,
+        feedbackRings = feedbackRings,
+        onBaseCaptured = { _, prevOwnerId, newOwnerId ->
+            if (GameConfig.BASE_CAPTURE_EFFECT_ENABLED && GameConfig.BASE_CAPTURE_SHAKE_ENABLED) {
+                val playerInvolved = (prevOwnerId == 1 || newOwnerId == 1)
+                val mult = if (playerInvolved) 1.0f else 0.55f
+                triggerCameraShake(
+                    intensity = GameConfig.BASE_CAPTURE_SHAKE_INTENSITY * mult,
+                    durationMs = GameConfig.BASE_CAPTURE_SHAKE_DURATION_MS
+                )
+            }
+        }
+    )
     private val unitGrid = SpatialGrid<Unit>(cellSize = 20f)
     private val blockGrid = SpatialGrid<DestructibleBlock>(cellSize = 20f)
     private var blockGridDirty: Boolean = true
@@ -85,6 +101,11 @@ class GameEngine(
     @Volatile var cameraZoom: Float = GameConfig.CAMERA_PLAY_ZOOM
     @Volatile var cameraX: Float = 0f
     @Volatile var cameraY: Float = 0f
+    @Volatile var shakeOffsetX: Float = 0f
+    @Volatile var shakeOffsetY: Float = 0f
+    private var shakeRemainingMs: Float = 0f
+    private var shakeDurationMs: Float = 0f
+    private var shakeIntensity: Float = 0f
     private var levelIntroTimerMs: Float = 0f
     private var levelOutroTimerMs: Float = 0f
     private var outroStartZoom: Float = GameConfig.CAMERA_PLAY_ZOOM
@@ -136,6 +157,9 @@ class GameEngine(
             }
             cameraX = 0f
             cameraY = 0f
+            shakeOffsetX = 0f
+            shakeOffsetY = 0f
+            shakeRemainingMs = 0f
             levelIntroTimerMs = 0f
             levelOutroTimerMs = 0f
             outroStartZoom = cameraZoom
@@ -294,6 +318,18 @@ class GameEngine(
             residuals.update(dtMs)
             feedbackRings.update(dtMs)
 
+            // Update subtle camera shake
+            if (shakeRemainingMs > 0f) {
+                shakeRemainingMs = (shakeRemainingMs - dtMs).coerceAtLeast(0f)
+                val progress = if (shakeDurationMs > 0f) (shakeRemainingMs / shakeDurationMs) else 0f
+                val currentAmp = shakeIntensity * progress * progress
+                shakeOffsetX = (Random.nextFloat() * 2f - 1f) * currentAmp
+                shakeOffsetY = (Random.nextFloat() * 2f - 1f) * currentAmp
+            } else if (shakeOffsetX != 0f || shakeOffsetY != 0f) {
+                shakeOffsetX = 0f
+                shakeOffsetY = 0f
+            }
+
             // 5.5 Update Camera (Intro zoom-in while RUNNING, Outro zoom-out on VICTORY / DEFEAT)
             if (status == GameStatus.RUNNING) {
                 if (levelIntroTimerMs < GameConfig.CAMERA_INTRO_DURATION_MS) {
@@ -344,6 +380,15 @@ class GameEngine(
         completedLvl?.let { lvl ->
             onLevelCompleted?.invoke(lvl)
         }
+    }
+
+    fun triggerCameraShake(intensity: Float, durationMs: Float) {
+        if (intensity <= 0f || durationMs <= 0f) return
+        if (intensity >= shakeIntensity || shakeRemainingMs <= 0f) {
+            shakeIntensity = intensity
+        }
+        shakeDurationMs = durationMs.coerceAtLeast(shakeRemainingMs)
+        shakeRemainingMs = shakeDurationMs
     }
 
     /**
