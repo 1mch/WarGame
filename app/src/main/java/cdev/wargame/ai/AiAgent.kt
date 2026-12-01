@@ -2,7 +2,6 @@ package cdev.wargame.ai
 
 import cdev.wargame.core.GameConfig
 import cdev.wargame.entities.Base
-import cdev.wargame.entities.BlockedRegion
 import kotlin.random.Random
 
 class AiAgent(val ownerId: Int) {
@@ -16,7 +15,7 @@ class AiAgent(val ownerId: Int) {
         decisionTimer = Random.nextFloat() * 1500f
     }
 
-    fun update(dtMs: Float, allBases: List<Base>, blockedRegions: List<BlockedRegion> = emptyList()) {
+    fun update(dtMs: Float, allBases: List<Base>, reachableBasesById: Map<String, List<Base>> = emptyMap()) {
         decisionTimer += dtMs
         if (decisionTimer < nextDecisionInterval) return
 
@@ -28,27 +27,18 @@ class AiAgent(val ownerId: Int) {
         val myBases = allBases.filter { it.ownerId == ownerId }
         if (myBases.isEmpty()) return // AI has no bases left
 
-        // 2. Get foreign bases
-        val foreignBases = allBases.filter { it.ownerId != ownerId }
-        if (foreignBases.isEmpty()) return // Already won everything
-
-        // 3. Find strongest base
+        // 2. Find strongest base
         val strongestBase = myBases.maxByOrNull { it.unitCount } ?: return
 
-        // 4. Only attack if strongest base has enough units
+        // 3. Only attack if strongest base has enough units
         if (strongestBase.unitCount < GameConfig.AI_MIN_UNITS_TO_ATTACK) return
 
-        // 5. Filter out targets blocked by impassable regions
-        val reachableTargets = if (blockedRegions.isEmpty()) {
-            foreignBases
-        } else {
-            foreignBases.filter { target ->
-                blockedRegions.none { it.intersectsSegment(strongestBase.position, target.position) }
-            }
-        }
+        // 4. Use precomputed reachable connections (calculated once on level load)
+        val candidates = reachableBasesById[strongestBase.id] ?: allBases
+        val reachableTargets = candidates.filter { it.ownerId != ownerId }
         if (reachableTargets.isEmpty()) return
 
-        // 6. Tactical target selection (Vulnerability Scoring)
+        // 5. Tactical target selection (Vulnerability Scoring)
         val targetBase = reachableTargets.minByOrNull { base ->
             val dist = strongestBase.position.distanceTo(base.position)
             base.unitCount * 1.5f + (dist / GameConfig.LOGICAL_HALF_WIDTH) * 20f

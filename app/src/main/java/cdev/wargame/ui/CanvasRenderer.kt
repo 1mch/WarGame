@@ -348,9 +348,14 @@ class CanvasRenderer {
             tetherPaint.strokeWidth = GameConfig.TETHER_STROKE_WIDTH * s
             tetherPaint.pathEffect = null
 
+            val hoverBase = engine.dragState.hoverBase
             val tetherAlpha = GameConfig.TETHER_ALPHA.coerceIn(0, 255)
             for (startBase in engine.dragState.startBases) {
-                val isBlocked = engine.isPathBlocked(startBase.position, targetLogical)
+                val isBlocked = if (hoverBase != null) {
+                    engine.isBaseConnectionBlocked(startBase, hoverBase)
+                } else {
+                    engine.isPathBlocked(startBase.position, targetLogical)
+                }
                 val tetherColor = if (isBlocked) GameConfig.COLOR_TETHER_BLOCKED else GameConfig.COLOR_TETHER_VALID
                 tetherPaint.color = tetherColor
                 tetherPaint.alpha = tetherAlpha

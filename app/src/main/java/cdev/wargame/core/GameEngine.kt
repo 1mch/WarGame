@@ -66,6 +66,11 @@ class GameEngine(
     val destructibleBlocks = mutableListOf<DestructibleBlock>()
     val aiAgents = mutableListOf<AiAgent>()
 
+    // Precomputed base-to-base visibility/reachability affected by static blockedRegions (computed once per level load)
+    private var baseBlockedMatrix: Array<BooleanArray> = emptyArray()
+    private val baseIndexById = HashMap<String, Int>()
+    val reachableBasesById = HashMap<String, List<Base>>()
+
     val dragState = DragState()
 
     @Volatile var status: GameStatus = GameStatus.RUNNING
@@ -169,6 +174,9 @@ class GameEngine(
                 }
             }
 
+            // Precompute all valid/blocked base-to-base connections once for this level
+            precomputeBaseConnections()
+
             // Spawn destructible square blocks inside destructible regions (regions themselves are not rendered)
             for (dr in levelData.destructibleRegions) {
                 if (dr.points.size >= 3) {
@@ -244,7 +252,7 @@ class GameEngine(
             // 2. Update AI agents
             if (status == GameStatus.RUNNING) {
                 for (ai in aiAgents) {
-                    ai.update(dtMs, bases, blockedRegions)
+                    ai.update(dtMs, bases, reachableBasesById)
                 }
             }
 
@@ -336,6 +344,55 @@ class GameEngine(
         completedLvl?.let { lvl ->
             onLevelCompleted?.invoke(lvl)
         }
+    }
+
+    /**
+     * Precomputes all base-to-base connections blocked by static [blockedRegions] once per level load.
+     */
+    private fun precomputeBaseConnections() {
+        val count = bases.size
+        baseIndexById.clear()
+        reachableBasesById.clear()
+        baseBlockedMatrix = Array(count) { BooleanArray(count) }
+
+        for (i in 0 until count) {
+            baseIndexById[bases[i].id] = i
+        }
+
+        if (blockedRegions.isNotEmpty()) {
+            for (i in 0 until count) {
+                val posA = bases[i].position
+                for (j in i + 1 until count) {
+                    val blocked = isPathBlocked(posA, bases[j].position)
+                    baseBlockedMatrix[i][j] = blocked
+                    baseBlockedMatrix[j][i] = blocked
+                }
+            }
+        }
+
+        for (i in 0 until count) {
+            val reachable = ArrayList<Base>(count)
+            val row = baseBlockedMatrix[i]
+            for (j in 0 until count) {
+                if (i != j && !row[j]) {
+                    reachable.add(bases[j])
+                }
+            }
+            reachableBasesById[bases[i].id] = reachable
+        }
+    }
+
+    /**
+     * O(1) lookup whether the straight path between two bases is blocked by any [blockedRegions].
+     */
+    fun isBaseConnectionBlocked(from: Base, to: Base): Boolean {
+        if (from === to) return false
+        val i = baseIndexById[from.id]
+        val j = baseIndexById[to.id]
+        if (i != null && j != null && i < baseBlockedMatrix.size && j < baseBlockedMatrix.size) {
+            return baseBlockedMatrix[i][j]
+        }
+        return isPathBlocked(from.position, to.position)
     }
 
     /**

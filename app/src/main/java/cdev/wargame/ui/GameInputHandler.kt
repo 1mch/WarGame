@@ -67,7 +67,7 @@ class GameInputHandler(
                             var blockedAny = false
                             for (startBase in engine.dragState.startBases) {
                                 if (startBase !== target && startBase.unitCount > 0) {
-                                    if (engine.isPathBlocked(startBase.position, target.position)) {
+                                    if (engine.isBaseConnectionBlocked(startBase, target)) {
                                         blockedAny = true
                                     } else {
                                         startBase.sendUnitsTo(target, ratio = 1.0f)
