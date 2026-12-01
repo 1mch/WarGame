@@ -9,7 +9,7 @@ import org.json.JSONObject
 
 object LevelLoader {
 
-    const val TOTAL_LEVELS = 21
+    const val TOTAL_LEVELS = 24
     private val levelFileRegex = Regex("^level(\\d+)\\.json$", RegexOption.IGNORE_CASE)
 
     /**

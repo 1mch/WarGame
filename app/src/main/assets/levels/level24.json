@@ -1,0 +1,196 @@
+{
+  "name": "Twin Gauntlet",
+  "weight": 100,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -10.0,
+      "y": 248.0,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 10.0,
+      "y": -248.0,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -122.0,
+      "y": 145.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 122.0,
+      "y": 145.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -125.0,
+      "y": 15.0,
+      "ownerId": 3,
+      "initialUnits": 17,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 125.0,
+      "y": -15.0,
+      "ownerId": 6,
+      "initialUnits": 17,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -122.0,
+      "y": -145.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 122.0,
+      "y": -145.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "medium"
+    },
+    {
+      "id": "b9",
+      "x": 0.0,
+      "y": 95.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "small"
+    },
+    {
+      "id": "b10",
+      "x": 0.0,
+      "y": -95.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "small"
+    },
+    {
+      "id": "b11",
+      "x": 0.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "large"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -125.0,
+      "y": -70.0,
+      "radius": 11.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 125.0,
+      "y": 70.0,
+      "radius": 11.0,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -88.0,
+          "y": 185.0
+        },
+        {
+          "x": -34.0,
+          "y": 135.0
+        },
+        {
+          "x": -34.0,
+          "y": 38.0
+        },
+        {
+          "x": -88.0,
+          "y": 85.0
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 34.0,
+          "y": 135.0
+        },
+        {
+          "x": 88.0,
+          "y": 185.0
+        },
+        {
+          "x": 88.0,
+          "y": 85.0
+        },
+        {
+          "x": 34.0,
+          "y": 38.0
+        }
+      ]
+    },
+    {
+      "id": "blk3",
+      "points": [
+        {
+          "x": -88.0,
+          "y": -85.0
+        },
+        {
+          "x": -34.0,
+          "y": -38.0
+        },
+        {
+          "x": -34.0,
+          "y": -135.0
+        },
+        {
+          "x": -88.0,
+          "y": -185.0
+        }
+      ]
+    },
+    {
+      "id": "blk4",
+      "points": [
+        {
+          "x": 34.0,
+          "y": -38.0
+        },
+        {
+          "x": 88.0,
+          "y": -85.0
+        },
+        {
+          "x": 88.0,
+          "y": -185.0
+        },
+        {
+          "x": 34.0,
+          "y": -135.0
+        }
+      ]
+    }
+  ]
+}

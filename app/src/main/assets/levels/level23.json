@@ -1,0 +1,196 @@
+{
+  "name": "Crossfire Catacombs",
+  "weight": 100,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0.0,
+      "y": 245.0,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 0.0,
+      "y": -245.0,
+      "ownerId": 2,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -125.0,
+      "y": 0.0,
+      "ownerId": 4,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 125.0,
+      "y": 0.0,
+      "ownerId": 5,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 0.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 18,
+      "type": "large"
+    },
+    {
+      "id": "b6",
+      "x": 0.0,
+      "y": 130.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 0.0,
+      "y": -130.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": -125.0,
+      "y": 210.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b9",
+      "x": 125.0,
+      "y": 210.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b10",
+      "x": -125.0,
+      "y": -210.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b11",
+      "x": 125.0,
+      "y": -210.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -62.0,
+      "y": 0.0,
+      "radius": 10.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 62.0,
+      "y": 0.0,
+      "radius": 10.0,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -92.0,
+          "y": 48.0
+        },
+        {
+          "x": -36.0,
+          "y": 48.0
+        },
+        {
+          "x": -36.0,
+          "y": 168.0
+        },
+        {
+          "x": -92.0,
+          "y": 168.0
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 36.0,
+          "y": 48.0
+        },
+        {
+          "x": 92.0,
+          "y": 48.0
+        },
+        {
+          "x": 92.0,
+          "y": 168.0
+        },
+        {
+          "x": 36.0,
+          "y": 168.0
+        }
+      ]
+    },
+    {
+      "id": "blk3",
+      "points": [
+        {
+          "x": -92.0,
+          "y": -168.0
+        },
+        {
+          "x": -36.0,
+          "y": -168.0
+        },
+        {
+          "x": -36.0,
+          "y": -48.0
+        },
+        {
+          "x": -92.0,
+          "y": -48.0
+        }
+      ]
+    },
+    {
+      "id": "blk4",
+      "points": [
+        {
+          "x": 36.0,
+          "y": -168.0
+        },
+        {
+          "x": 92.0,
+          "y": -168.0
+        },
+        {
+          "x": 92.0,
+          "y": -48.0
+        },
+        {
+          "x": 36.0,
+          "y": -48.0
+        }
+      ]
+    }
+  ]
+}
