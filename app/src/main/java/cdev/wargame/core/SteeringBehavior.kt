@@ -4,134 +4,21 @@ import cdev.wargame.entities.Base
 import cdev.wargame.entities.BlockedRegion
 import cdev.wargame.entities.Obstacle
 import cdev.wargame.entities.Unit
+import cdev.wargame.physics.SpatialGrid
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 object SteeringBehavior {
-    fun calculateSteering(
-        unit: Unit,
-        allUnits: List<Unit>,
-        bases: List<Base>,
-        obstacles: List<Obstacle>,
-        blockedRegions: List<BlockedRegion> = emptyList(),
-        dtSeconds: Float
-    ): Vector2 {
-        val toTarget = unit.target.position.sub(unit.position)
-        if (toTarget.magSq() == 0f) return Vector2(0f, 0f)
-        val targetDir = toTarget.normalize()
-
-        // 1. Separation from friendly units
-        var separation = Vector2(0f, 0f)
-        var sepCount = 0
-        for (other in allUnits) {
-            if (other === unit || other.isDead || other.ownerId != unit.ownerId) continue
-            val d = unit.position.distanceTo(other.position)
-            if (d in 0.0001f..GameConfig.SEPARATION_RADIUS) {
-                val diff = unit.position.sub(other.position).normalize()
-                val factor = 1f - (d / GameConfig.SEPARATION_RADIUS)
-                separation = separation.add(diff.mul(factor))
-                sepCount++
-            }
-        }
-        if (sepCount > 0) {
-            separation = separation.div(sepCount.toFloat()).mul(GameConfig.SEPARATION_WEIGHT)
-        }
-
-        // 2. Repulsion and tangential flow around non-target bases
-        var baseRepel = Vector2(0f, 0f)
-        for (base in bases) {
-            if (base === unit.target) continue
-            if (base === unit.sourceBase && !unit.hasLeftSourceBase) continue
-
-            val toBase = base.position.sub(unit.position)
-            val d = toBase.mag()
-            val minDist = base.radius + unit.radius
-            val avoidDist = minDist + GameConfig.BASE_AVOIDANCE_RADIUS
-
-            if (d >= 0.0001f && d < avoidDist) {
-                val fromBase = unit.position.sub(base.position).normalize()
-                val ratio = max(0f, (avoidDist - d) / (avoidDist - minDist))
-                val intensity = ratio * ratio
-
-                val radial = fromBase.mul(intensity * GameConfig.BASE_REPEL_WEIGHT)
-                val cross = unit.velocity.x * toBase.y - unit.velocity.y * toBase.x
-                val tangent = if (cross >= 0f) Vector2(-fromBase.y, fromBase.x) else Vector2(fromBase.y, -fromBase.x)
-                val tangentForce = tangent.mul(intensity * GameConfig.BASE_TANGENT_WEIGHT)
-
-                baseRepel = baseRepel.add(radial).add(tangentForce)
-            }
-        }
-
-        // 3. Repulsion and tangential flow around obstacles
-        var obstacleRepel = Vector2(0f, 0f)
-        for (obs in obstacles) {
-            val toObs = obs.position.sub(unit.position)
-            val d = toObs.mag()
-            val minDist = obs.radius + unit.radius
-            val avoidDist = minDist + GameConfig.OBSTACLE_AVOIDANCE_RADIUS
-
-            if (d >= 0.0001f && d < avoidDist) {
-                val fromObs = unit.position.sub(obs.position).normalize()
-                val ratio = max(0f, (avoidDist - d) / (avoidDist - minDist))
-                val intensity = ratio * ratio
-
-                val radial = fromObs.mul(intensity * GameConfig.OBSTACLE_REPEL_WEIGHT)
-                val cross = unit.velocity.x * toObs.y - unit.velocity.y * toObs.x
-                val tangent = if (cross >= 0f) Vector2(-fromObs.y, fromObs.x) else Vector2(fromObs.y, -fromObs.x)
-                val tangentForce = tangent.mul(intensity * GameConfig.OBSTACLE_TANGENT_WEIGHT)
-
-                obstacleRepel = obstacleRepel.add(radial).add(tangentForce)
-            }
-        }
-
-        // 3.5 Repulsion and tangential flow around impassable blocked regions
-        var blockedRepel = Vector2(0f, 0f)
-        val blockedAvoidDist = unit.radius + GameConfig.BLOCKED_REGION_AVOIDANCE_MARGIN
-        for (region in blockedRegions) {
-            if (!region.isValid()) continue
-            val (closestPt, dist) = region.closestPointOnBoundary(unit.position)
-            val isInside = region.containsPoint(unit.position)
-            if (isInside || dist < blockedAvoidDist) {
-                val rawVec = if (isInside) {
-                    closestPt.sub(unit.position)
-                } else {
-                    unit.position.sub(closestPt)
-                }
-                val outward = if (rawVec.magSq() > 0.00001f) rawVec.normalize() else Vector2(0f, -1f)
-                val ratio = if (isInside) 1f else max(0f, (blockedAvoidDist - dist) / GameConfig.BLOCKED_REGION_AVOIDANCE_MARGIN)
-                val intensity = ratio * ratio
-
-                val radial = outward.mul(intensity * GameConfig.BLOCKED_REGION_REPEL_WEIGHT)
-                val toEdge = closestPt.sub(unit.position)
-                val cross = unit.velocity.x * toEdge.y - unit.velocity.y * toEdge.x
-                val tangent = if (cross >= 0f) Vector2(-outward.y, outward.x) else Vector2(outward.y, -outward.x)
-                val tangentForce = tangent.mul(intensity * GameConfig.BLOCKED_REGION_TANGENT_WEIGHT)
-
-                blockedRepel = blockedRepel.add(radial).add(tangentForce)
-            }
-        }
-
-        // 4. Desired steering vector
-        var desiredDir = targetDir.mul(GameConfig.SEEK_WEIGHT)
-            .add(separation)
-            .add(baseRepel)
-            .add(obstacleRepel)
-            .add(blockedRepel)
-
-        if (desiredDir.magSq() == 0f) desiredDir = targetDir
-
-        val effectiveSpeed = getEffectiveSpeed(unit, bases)
-        val desiredVelocity = desiredDir.normalize().mul(effectiveSpeed)
-        val steer = desiredVelocity.sub(unit.velocity)
-        return steer.mul(min(1f, dtSeconds * 16f))
-    }
 
     /**
      * Returns unit speed adjusted by [GameConfig.REGION_ENEMY_SPEED_MULTIPLIER] when the unit
      * is passing through an enemy base's polygon region.
      */
     fun getEffectiveSpeed(unit: Unit, bases: List<Base>): Float {
-        for (base in bases) {
+        val count = bases.size
+        for (i in 0 until count) {
+            val base = bases[i]
             if (base.region.size < 3) continue
             val isHostileRegion = if (GameConfig.NEUTRAL_REGION_SLOWS_UNITS) {
                 base.ownerId != unit.ownerId
@@ -145,53 +32,267 @@ object SteeringBehavior {
         return unit.speed
     }
 
+    /**
+     * Zero-allocation steering & hard-boundary collision correction using [unitGrid] for O(1) local separation.
+     */
     fun applySteering(
         unit: Unit,
         allUnits: List<Unit>,
         bases: List<Base>,
         obstacles: List<Obstacle>,
         blockedRegions: List<BlockedRegion> = emptyList(),
-        dtSeconds: Float
+        dtSeconds: Float,
+        unitGrid: SpatialGrid<Unit>? = null
     ) {
-        val steer = calculateSteering(unit, allUnits, bases, obstacles, blockedRegions, dtSeconds)
-        val effectiveSpeed = getEffectiveSpeed(unit, bases)
-        unit.velocity = unit.velocity.add(steer).normalize().mul(effectiveSpeed)
+        val ux = unit.position.x
+        val uy = unit.position.y
+        val vx = unit.velocity.x
+        val vy = unit.velocity.y
 
-        // Hard boundary collision correction for non-target bases
-        for (base in bases) {
+        val toTargetX = unit.target.position.x - ux
+        val toTargetY = unit.target.position.y - uy
+        val toTargetMagSq = toTargetX * toTargetX + toTargetY * toTargetY
+        if (toTargetMagSq <= 0.000001f) return
+
+        val invToTargetMag = 1f / sqrt(toTargetMagSq)
+        val targetDirX = toTargetX * invToTargetMag
+        val targetDirY = toTargetY * invToTargetMag
+
+        // 1. Separation from nearby friendly units (O(1) via SpatialGrid)
+        var sepX = 0f
+        var sepY = 0f
+        var sepCount = 0
+        val sepRadius = GameConfig.SEPARATION_RADIUS
+        val sepRadiusSq = sepRadius * sepRadius
+        val invSepRadius = 1f / sepRadius
+
+        if (unitGrid != null) {
+            unitGrid.forEachNearby(ux, uy, 1) { other ->
+                if (other !== unit && !other.isDead && other.ownerId == unit.ownerId) {
+                    val dx = ux - other.position.x
+                    val dy = uy - other.position.y
+                    val dSq = dx * dx + dy * dy
+                    if (dSq > 0.0000001f && dSq <= sepRadiusSq) {
+                        val d = sqrt(dSq)
+                        val factor = (1f - d * invSepRadius) / d
+                        sepX += dx * factor
+                        sepY += dy * factor
+                        sepCount++
+                    }
+                }
+            }
+        } else {
+            val uCount = allUnits.size
+            for (i in 0 until uCount) {
+                val other = allUnits[i]
+                if (other === unit || other.isDead || other.ownerId != unit.ownerId) continue
+                val dx = ux - other.position.x
+                val dy = uy - other.position.y
+                val dSq = dx * dx + dy * dy
+                if (dSq > 0.0000001f && dSq <= sepRadiusSq) {
+                    val d = sqrt(dSq)
+                    val factor = (1f - d * invSepRadius) / d
+                    sepX += dx * factor
+                    sepY += dy * factor
+                    sepCount++
+                }
+            }
+        }
+        if (sepCount > 0) {
+            val scale = GameConfig.SEPARATION_WEIGHT / sepCount.toFloat()
+            sepX *= scale
+            sepY *= scale
+        }
+
+        // 2. Repulsion and tangential flow around non-target bases
+        var baseRepelX = 0f
+        var baseRepelY = 0f
+        val baseCount = bases.size
+        for (i in 0 until baseCount) {
+            val base = bases[i]
             if (base === unit.target) continue
             if (base === unit.sourceBase && !unit.hasLeftSourceBase) continue
 
-            val d = unit.position.distanceTo(base.position)
+            val toBaseX = base.position.x - ux
+            val toBaseY = base.position.y - uy
+            val dSq = toBaseX * toBaseX + toBaseY * toBaseY
             val minDist = base.radius + unit.radius
-            if (d < minDist && d > 0.0001f) {
-                val pushDir = unit.position.sub(base.position).normalize()
-                unit.position = base.position.add(pushDir.mul(minDist))
+            val avoidDist = minDist + GameConfig.BASE_AVOIDANCE_RADIUS
+            if (dSq > 0.0000001f && dSq < avoidDist * avoidDist) {
+                val d = sqrt(dSq)
+                val invD = 1f / d
+                val fromX = -toBaseX * invD
+                val fromY = -toBaseY * invD
+                val ratio = max(0f, (avoidDist - d) / (avoidDist - minDist))
+                val intensity = ratio * ratio
+
+                val radW = intensity * GameConfig.BASE_REPEL_WEIGHT
+                val tanW = intensity * GameConfig.BASE_TANGENT_WEIGHT
+                val cross = vx * toBaseY - vy * toBaseX
+                val tanX = if (cross >= 0f) -fromY else fromY
+                val tanY = if (cross >= 0f) fromX else -fromX
+
+                baseRepelX += fromX * radW + tanX * tanW
+                baseRepelY += fromY * radW + tanY * tanW
+            }
+        }
+
+        // 3. Repulsion and tangential flow around obstacles
+        var obsRepelX = 0f
+        var obsRepelY = 0f
+        val obsCount = obstacles.size
+        for (i in 0 until obsCount) {
+            val obs = obstacles[i]
+            val toObsX = obs.position.x - ux
+            val toObsY = obs.position.y - uy
+            val dSq = toObsX * toObsX + toObsY * toObsY
+            val minDist = obs.radius + unit.radius
+            val avoidDist = minDist + GameConfig.OBSTACLE_AVOIDANCE_RADIUS
+            if (dSq > 0.0000001f && dSq < avoidDist * avoidDist) {
+                val d = sqrt(dSq)
+                val invD = 1f / d
+                val fromX = -toObsX * invD
+                val fromY = -toObsY * invD
+                val ratio = max(0f, (avoidDist - d) / (avoidDist - minDist))
+                val intensity = ratio * ratio
+
+                val radW = intensity * GameConfig.OBSTACLE_REPEL_WEIGHT
+                val tanW = intensity * GameConfig.OBSTACLE_TANGENT_WEIGHT
+                val cross = vx * toObsY - vy * toObsX
+                val tanX = if (cross >= 0f) -fromY else fromY
+                val tanY = if (cross >= 0f) fromX else -fromX
+
+                obsRepelX += fromX * radW + tanX * tanW
+                obsRepelY += fromY * radW + tanY * tanW
+            }
+        }
+
+        // 3.5 Repulsion and tangential flow around impassable blocked regions
+        var blkRepelX = 0f
+        var blkRepelY = 0f
+        val blkCount = blockedRegions.size
+        val blockedAvoidDist = unit.radius + GameConfig.BLOCKED_REGION_AVOIDANCE_MARGIN
+        for (i in 0 until blkCount) {
+            val region = blockedRegions[i]
+            if (!region.isValid()) continue
+            val (closestPt, dist) = region.closestPointOnBoundary(unit.position)
+            val isInside = region.containsPoint(unit.position)
+            if (isInside || dist < blockedAvoidDist) {
+                val rawX = if (isInside) closestPt.x - ux else ux - closestPt.x
+                val rawY = if (isInside) closestPt.y - uy else uy - closestPt.y
+                val rawMagSq = rawX * rawX + rawY * rawY
+                val outX: Float
+                val outY: Float
+                if (rawMagSq > 0.00001f) {
+                    val inv = 1f / sqrt(rawMagSq)
+                    outX = rawX * inv
+                    outY = rawY * inv
+                } else {
+                    outX = 0f
+                    outY = -1f
+                }
+                val ratio = if (isInside) 1f else max(0f, (blockedAvoidDist - dist) / GameConfig.BLOCKED_REGION_AVOIDANCE_MARGIN)
+                val intensity = ratio * ratio
+
+                val radW = intensity * GameConfig.BLOCKED_REGION_REPEL_WEIGHT
+                val tanW = intensity * GameConfig.BLOCKED_REGION_TANGENT_WEIGHT
+                val toEdgeX = closestPt.x - ux
+                val toEdgeY = closestPt.y - uy
+                val cross = vx * toEdgeY - vy * toEdgeX
+                val tanX = if (cross >= 0f) -outY else outY
+                val tanY = if (cross >= 0f) outX else -outX
+
+                blkRepelX += outX * radW + tanX * tanW
+                blkRepelY += outY * radW + tanY * tanW
+            }
+        }
+
+        // 4. Desired velocity & steering blend (effectiveSpeed computed ONCE)
+        var desX = targetDirX * GameConfig.SEEK_WEIGHT + sepX + baseRepelX + obsRepelX + blkRepelX
+        var desY = targetDirY * GameConfig.SEEK_WEIGHT + sepY + baseRepelY + obsRepelY + blkRepelY
+        val desMagSq = desX * desX + desY * desY
+        if (desMagSq <= 0.000001f) {
+            desX = targetDirX
+            desY = targetDirY
+        } else {
+            val invDes = 1f / sqrt(desMagSq)
+            desX *= invDes
+            desY *= invDes
+        }
+
+        val effectiveSpeed = getEffectiveSpeed(unit, bases)
+        val blend = min(1f, dtSeconds * 16f)
+        val newVx = vx + (desX * effectiveSpeed - vx) * blend
+        val newVy = vy + (desY * effectiveSpeed - vy) * blend
+        val newMagSq = newVx * newVx + newVy * newVy
+        if (newMagSq > 0.000001f) {
+            val invNew = effectiveSpeed / sqrt(newMagSq)
+            unit.velocity = Vector2(newVx * invNew, newVy * invNew)
+        }
+
+        // Hard boundary collision correction for non-target bases
+        var curX = ux
+        var curY = uy
+        var posChanged = false
+        for (i in 0 until baseCount) {
+            val base = bases[i]
+            if (base === unit.target) continue
+            if (base === unit.sourceBase && !unit.hasLeftSourceBase) continue
+
+            val dx = curX - base.position.x
+            val dy = curY - base.position.y
+            val minDist = base.radius + unit.radius
+            val dSq = dx * dx + dy * dy
+            if (dSq < minDist * minDist && dSq > 0.0000001f) {
+                val scale = minDist / sqrt(dSq)
+                curX = base.position.x + dx * scale
+                curY = base.position.y + dy * scale
+                posChanged = true
             }
         }
 
         // Hard boundary collision correction for obstacles
-        for (obs in obstacles) {
-            val d = unit.position.distanceTo(obs.position)
+        for (i in 0 until obsCount) {
+            val obs = obstacles[i]
+            val dx = curX - obs.position.x
+            val dy = curY - obs.position.y
             val minDist = obs.radius + unit.radius
-            if (d < minDist && d > 0.0001f) {
-                val pushDir = unit.position.sub(obs.position).normalize()
-                unit.position = obs.position.add(pushDir.mul(minDist))
+            val dSq = dx * dx + dy * dy
+            if (dSq < minDist * minDist && dSq > 0.0000001f) {
+                val scale = minDist / sqrt(dSq)
+                curX = obs.position.x + dx * scale
+                curY = obs.position.y + dy * scale
+                posChanged = true
             }
         }
 
+        if (posChanged) {
+            unit.position = Vector2(curX, curY)
+        }
+
         // Hard boundary collision correction for impassable blocked regions
-        for (region in blockedRegions) {
+        for (i in 0 until blkCount) {
+            val region = blockedRegions[i]
             if (!region.isValid()) continue
             val isInside = region.containsPoint(unit.position)
             val (closestPt, dist) = region.closestPointOnBoundary(unit.position)
             if (isInside) {
-                val pushOut = closestPt.sub(unit.position)
-                val dir = if (pushOut.magSq() > 0.00001f) pushOut.normalize() else Vector2(0f, -1f)
-                unit.position = closestPt.add(dir.mul(unit.radius + 0.5f))
+                val pushX = closestPt.x - unit.position.x
+                val pushY = closestPt.y - unit.position.y
+                val magSq = pushX * pushX + pushY * pushY
+                val pushDist = unit.radius + 0.5f
+                if (magSq > 0.00001f) {
+                    val scale = pushDist / sqrt(magSq)
+                    unit.position = Vector2(closestPt.x + pushX * scale, closestPt.y + pushY * scale)
+                } else {
+                    unit.position = Vector2(closestPt.x, closestPt.y - pushDist)
+                }
             } else if (dist < unit.radius && dist > 0.0001f) {
-                val pushOut = unit.position.sub(closestPt).normalize()
-                unit.position = closestPt.add(pushOut.mul(unit.radius))
+                val scale = unit.radius / dist
+                unit.position = Vector2(
+                    closestPt.x + (unit.position.x - closestPt.x) * scale,
+                    closestPt.y + (unit.position.y - closestPt.y) * scale
+                )
             }
         }
     }

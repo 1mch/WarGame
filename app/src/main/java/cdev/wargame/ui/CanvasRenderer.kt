@@ -115,6 +115,8 @@ class CanvasRenderer {
 
     private val arcRect = RectF()
     private val path = Path()
+    private val factionUnitPaths = Array(8) { Path() }
+    private val factionUnitUsed = BooleanArray(8)
 
     fun setTypeface(typeface: Typeface) {
         textPaint.typeface = typeface
@@ -298,22 +300,35 @@ class CanvasRenderer {
             }
         }
 
-        // 2.7 Persistent Unit Clash Residuals (small colored squares settled on the battlefield floor)
+        // 2.7 Persistent Unit Clash Residuals (small colored squares settled on the battlefield floor, no save/restore)
         if (GameConfig.RESIDUALS_ENABLED && engine.residuals.pieces.isNotEmpty()) {
             val baseAlpha = GameConfig.RESIDUAL_ALPHA.coerceIn(0, 255)
+            val degToRad = (Math.PI / 180.0).toFloat()
             for (piece in engine.residuals.pieces) {
                 val alpha = (baseAlpha * piece.alphaFraction).toInt().coerceIn(0, 255)
                 if (alpha <= 0) continue
                 val rx = toScreenX(piece.position.x)
                 val ry = toScreenY(piece.position.y)
                 val hs = toScreenRadius(piece.size * 0.5f)
+                val rad = piece.angleDeg * degToRad
+                val c = cos(rad) * hs
+                val sn = sin(rad) * hs
+                // Rotated square corners: (±hs, ±hs) rotated by rad
+                val dx1 = c - sn
+                val dy1 = sn + c
+                val dx2 = c + sn
+                val dy2 = sn - c
+
+                path.reset()
+                path.moveTo(rx - dx1, ry - dy1)
+                path.lineTo(rx + dx2, ry + dy2)
+                path.lineTo(rx + dx1, ry + dy1)
+                path.lineTo(rx - dx2, ry - dy2)
+                path.close()
+
                 residualPaint.color = piece.color
                 residualPaint.alpha = alpha
-                canvas.save()
-                canvas.translate(rx, ry)
-                canvas.rotate(piece.angleDeg)
-                canvas.drawRect(-hs, -hs, hs, hs, residualPaint)
-                canvas.restore()
+                canvas.drawPath(path, residualPaint)
             }
         }
 
@@ -389,38 +404,47 @@ class CanvasRenderer {
             }
         }
 
-        // 5.5 Destructible Square Blocks (borderless filled squares; shrink proportionally per lost HP)
+        // 5.5 Destructible Square Blocks (batched into 1 single GPU drawPath call; zero save/restore overhead)
         if (engine.destructibleBlocks.isNotEmpty()) {
             destructibleFillPaint.color = GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL
             destructibleFillPaint.alpha = GameConfig.DESTRUCTIBLE_BLOCK_FILL_ALPHA
             val baseCornerR = GameConfig.DESTRUCTIBLE_BLOCK_CORNER_RADIUS * s
+            val degToRad = (Math.PI / 180.0).toFloat()
 
-            for (block in engine.destructibleBlocks) {
+            path.reset()
+            var hasAnyBlock = false
+            val blocks = engine.destructibleBlocks
+            for (i in 0 until blocks.size) {
+                val block = blocks[i]
                 if (block.isDestroyed) continue
+                hasAnyBlock = true
                 val bx = toScreenX(block.position.x)
                 val by = toScreenY(block.position.y)
                 val hs = toScreenRadius(block.currentHalfSize)
-                val cornerR = baseCornerR * block.currentScale
 
                 if (block.angleDeg != 0f) {
-                    canvas.save()
-                    canvas.translate(bx, by)
-                    canvas.rotate(block.angleDeg)
-                    arcRect.set(-hs, -hs, hs, hs)
-                    if (cornerR > 0f) {
-                        canvas.drawRoundRect(arcRect, cornerR, cornerR, destructibleFillPaint)
-                    } else {
-                        canvas.drawRect(arcRect, destructibleFillPaint)
-                    }
-                    canvas.restore()
-                } else {
+                    val rad = block.angleDeg * degToRad
+                    val c = cos(rad) * hs
+                    val sn = sin(rad) * hs
+                    val dx1 = c - sn
+                    val dy1 = sn + c
+                    val dx2 = c + sn
+                    val dy2 = sn - c
+                    path.moveTo(bx - dx1, by - dy1)
+                    path.lineTo(bx + dx2, by + dy2)
+                    path.lineTo(bx + dx1, by + dy1)
+                    path.lineTo(bx - dx2, by - dy2)
+                    path.close()
+                } else if (baseCornerR > 0f) {
+                    val cr = baseCornerR * block.currentScale
                     arcRect.set(bx - hs, by - hs, bx + hs, by + hs)
-                    if (cornerR > 0f) {
-                        canvas.drawRoundRect(arcRect, cornerR, cornerR, destructibleFillPaint)
-                    } else {
-                        canvas.drawRect(arcRect, destructibleFillPaint)
-                    }
+                    path.addRoundRect(arcRect, cr, cr, Path.Direction.CW)
+                } else {
+                    path.addRect(bx - hs, by - hs, bx + hs, by + hs, Path.Direction.CW)
                 }
+            }
+            if (hasAnyBlock) {
+                canvas.drawPath(path, destructibleFillPaint)
             }
         }
 
@@ -473,18 +497,33 @@ class CanvasRenderer {
             textPaint.clearShadowLayer()
         }
 
-        // 7. Units (rendered with faction/player UnitShape rotated toward movement direction)
+        // 7. Units (batched per faction into 1 GPU drawPath call per faction instead of 1 per unit!)
         val unitBaseR = toScreenRadius(GameConfig.UNIT_RADIUS * GameConfig.UNIT_SHAPE_SIZE_MULTIPLIER)
-        for (unit in engine.units) {
-            if (unit.isDead) continue
-            val ux = toScreenX(unit.position.x)
-            val uy = toScreenY(unit.position.y)
-            val faction = GameConfig.getFaction(unit.ownerId)
-            val shape = GameConfig.getUnitShape(unit.ownerId)
-            val angle = atan2(unit.velocity.y, unit.velocity.x)
-
-            unitPaint.color = faction.primaryColor
-            drawUnitShape(canvas, ux, uy, unitBaseR, angle, shape)
+        val unitList = engine.units
+        if (unitList.isNotEmpty()) {
+            for (k in factionUnitUsed.indices) {
+                if (factionUnitUsed[k]) {
+                    factionUnitPaths[k].reset()
+                    factionUnitUsed[k] = false
+                }
+            }
+            for (i in 0 until unitList.size) {
+                val unit = unitList[i]
+                if (unit.isDead) continue
+                val ux = toScreenX(unit.position.x)
+                val uy = toScreenY(unit.position.y)
+                val shape = GameConfig.getUnitShape(unit.ownerId)
+                val angle = atan2(unit.velocity.y, unit.velocity.x)
+                val slot = unit.ownerId.coerceIn(0, factionUnitPaths.lastIndex)
+                factionUnitUsed[slot] = true
+                appendUnitShapeToPath(factionUnitPaths[slot], ux, uy, unitBaseR, angle, shape)
+            }
+            for (slot in factionUnitUsed.indices) {
+                if (factionUnitUsed[slot]) {
+                    unitPaint.color = GameConfig.getFaction(slot).primaryColor
+                    canvas.drawPath(factionUnitPaths[slot], unitPaint)
+                }
+            }
         }
 
         // 8. Particles
@@ -531,8 +570,8 @@ class CanvasRenderer {
         }
     }
 
-    private fun drawUnitShape(
-        canvas: Canvas,
+    private fun appendUnitShapeToPath(
+        targetPath: Path,
         cx: Float,
         cy: Float,
         r: Float,
@@ -540,7 +579,7 @@ class CanvasRenderer {
         shape: UnitShape
     ) {
         if (shape == UnitShape.CIRCLE) {
-            canvas.drawCircle(cx, cy, r * 0.88f, unitPaint)
+            targetPath.addCircle(cx, cy, r * 0.88f, Path.Direction.CW)
             return
         }
 
@@ -553,10 +592,9 @@ class CanvasRenderer {
         fun addPt(forward: Float, right: Float, isFirst: Boolean = false) {
             val px = cx + fx * forward + rx * right
             val py = cy + fy * forward + ry * right
-            if (isFirst) path.moveTo(px, py) else path.lineTo(px, py)
+            if (isFirst) targetPath.moveTo(px, py) else targetPath.lineTo(px, py)
         }
 
-        path.reset()
         when (shape) {
             UnitShape.SQUARE -> {
                 addPt(r, 0f, isFirst = true)
@@ -614,8 +652,7 @@ class CanvasRenderer {
             }
             UnitShape.CIRCLE -> Unit
         }
-        path.close()
-        canvas.drawPath(path, unitPaint)
+        targetPath.close()
     }
 
     private fun drawArrowhead(canvas: Canvas, x: Float, y: Float, angle: Float) {

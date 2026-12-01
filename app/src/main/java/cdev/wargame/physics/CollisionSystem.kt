@@ -20,90 +20,114 @@ class CollisionSystem(
     private val residuals: Residuals = Residuals(),
     private val feedbackRings: FeedbackRingSystem = FeedbackRingSystem()
 ) {
+    /**
+     * Handles all unit-vs-unit, unit-vs-block, and unit-vs-base collisions using spatial grids
+     * for O(N) performance even with hundreds of units and destructible blocks.
+     * Returns true if any destructible block was destroyed (so the caller can refresh [blockGrid]).
+     */
     fun handleCollisions(
         units: MutableList<Unit>,
         bases: List<Base>,
-        destructibleBlocks: MutableList<DestructibleBlock> = mutableListOf()
-    ) {
-        // 1. Unit vs Unit collisions (clash between hostile units)
+        destructibleBlocks: MutableList<DestructibleBlock> = mutableListOf(),
+        unitGrid: SpatialGrid<Unit>? = null,
+        blockGrid: SpatialGrid<DestructibleBlock>? = null
+    ): Boolean {
+        // 1. Unit vs Unit collisions (clash between hostile units via O(1) spatial lookup)
         val unitCount = units.size
         val clashRadius = GameConfig.UNIT_RADIUS * 2f
+        val clashRadiusSq = clashRadius * clashRadius
 
-        for (i in 0 until unitCount) {
-            val u1 = units[i]
-            if (u1.isDead) continue
+        if (unitGrid != null) {
+            for (i in 0 until unitCount) {
+                val u1 = units[i]
+                if (u1.isDead) continue
 
-            for (j in i + 1 until unitCount) {
-                val u2 = units[j]
-                if (u2.isDead) continue
-
-                // Only clash if different owners
-                if (u1.ownerId != u2.ownerId) {
-                    val dist = u1.position.distanceTo(u2.position)
-                    if (dist <= clashRadius) {
-                        val midPoint = u1.position.add(u2.position).mul(0.5f)
-                        val f1 = GameConfig.getFaction(u1.ownerId)
-                        val f2 = GameConfig.getFaction(u2.ownerId)
-
-                        particleSystem.spawnClashSparks(midPoint, f1.primaryColor, f2.primaryColor)
-                        soundManager.playUnitClash()
-
-                        // 90% chance both die, else one survives randomly
-                        if (Random.nextFloat() < GameConfig.CLASH_DESTROY_CHANCE) {
-                            u1.isDead = true
-                            u2.isDead = true
-                        } else {
-                            if (Random.nextBoolean()) {
-                                u1.isDead = true
-                            } else {
-                                u2.isDead = true
-                            }
+                unitGrid.forEachNearby(u1.position.x, u1.position.y, 1) { u2 ->
+                    if (!u1.isDead && !u2.isDead && u1 !== u2 && u1.ownerId != u2.ownerId) {
+                        val dx = u1.position.x - u2.position.x
+                        val dy = u1.position.y - u2.position.y
+                        if (dx * dx + dy * dy <= clashRadiusSq) {
+                            resolveUnitClash(u1, u2)
                         }
+                    }
+                }
+            }
+        } else {
+            for (i in 0 until unitCount) {
+                val u1 = units[i]
+                if (u1.isDead) continue
 
-                        if (u1.isDead) {
-                            residuals.spawnForDestroyedUnit(midPoint, f1.primaryColor)
-                        }
-                        if (u2.isDead) {
-                            residuals.spawnForDestroyedUnit(midPoint, f2.primaryColor)
-                        }
-
+                for (j in i + 1 until unitCount) {
+                    val u2 = units[j]
+                    if (u2.isDead || u1.ownerId == u2.ownerId) continue
+                    val dx = u1.position.x - u2.position.x
+                    val dy = u1.position.y - u2.position.y
+                    if (dx * dx + dy * dy <= clashRadiusSq) {
+                        resolveUnitClash(u1, u2)
                         if (u1.isDead) break
                     }
                 }
             }
         }
 
-        // 2. Unit vs DestructibleBlock collisions (unit destroys block and vanishes)
+        // 2. Unit vs DestructibleBlock collisions (O(1) spatial lookup per unit)
+        var anyBlockDestroyed = false
         if (destructibleBlocks.isNotEmpty()) {
             val unitRadius = GameConfig.UNIT_RADIUS
-            for (unit in units) {
-                if (unit.isDead) continue
-                for (block in destructibleBlocks) {
-                    if (block.isDestroyed) continue
-                    if (block.intersectsCircle(unit.position, unitRadius)) {
-                        unit.isDead = true
-                        block.takeHit()
-                        val unitFaction = GameConfig.getFaction(unit.ownerId)
-                        particleSystem.spawnClashSparks(
-                            block.position,
-                            unitFaction.primaryColor,
-                            GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL
-                        )
-                        soundManager.playUnitClash()
-                        break
+            if (blockGrid != null) {
+                for (i in 0 until unitCount) {
+                    val unit = units[i]
+                    if (unit.isDead) continue
+                    blockGrid.forEachNearby(unit.position.x, unit.position.y, 1) { block ->
+                        if (!unit.isDead && !block.isDestroyed && block.intersectsCircle(unit.position, unitRadius)) {
+                            unit.isDead = true
+                            if (block.takeHit()) anyBlockDestroyed = true
+                            val unitFaction = GameConfig.getFaction(unit.ownerId)
+                            particleSystem.spawnClashSparks(
+                                block.position,
+                                unitFaction.primaryColor,
+                                GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL
+                            )
+                            soundManager.playUnitClash()
+                        }
+                    }
+                }
+            } else {
+                for (i in 0 until unitCount) {
+                    val unit = units[i]
+                    if (unit.isDead) continue
+                    for (j in 0 until destructibleBlocks.size) {
+                        val block = destructibleBlocks[j]
+                        if (block.isDestroyed) continue
+                        if (block.intersectsCircle(unit.position, unitRadius)) {
+                            unit.isDead = true
+                            if (block.takeHit()) anyBlockDestroyed = true
+                            val unitFaction = GameConfig.getFaction(unit.ownerId)
+                            particleSystem.spawnClashSparks(
+                                block.position,
+                                unitFaction.primaryColor,
+                                GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL
+                            )
+                            soundManager.playUnitClash()
+                            break
+                        }
                     }
                 }
             }
-            destructibleBlocks.removeAll { it.isDestroyed }
+            if (anyBlockDestroyed) {
+                destructibleBlocks.removeAll { it.isDestroyed }
+            }
         }
 
         // 3. Unit vs Target Base collisions
-        for (unit in units) {
+        for (i in 0 until unitCount) {
+            val unit = units[i]
             if (unit.isDead) continue
             val target = unit.target
 
-            val dist = unit.position.distanceTo(target.position)
-            if (dist <= target.radius) {
+            val dx = unit.position.x - target.position.x
+            val dy = unit.position.y - target.position.y
+            if (dx * dx + dy * dy <= target.radius * target.radius) {
                 unit.isDead = true
 
                 val unitColor = GameConfig.getFaction(unit.ownerId).primaryColor
@@ -167,5 +191,36 @@ class CollisionSystem(
 
         // Remove dead units
         units.removeAll { it.isDead }
+        return anyBlockDestroyed
+    }
+
+    private fun resolveUnitClash(u1: Unit, u2: Unit) {
+        val midPoint = cdev.wargame.core.Vector2(
+            (u1.position.x + u2.position.x) * 0.5f,
+            (u1.position.y + u2.position.y) * 0.5f
+        )
+        val f1 = GameConfig.getFaction(u1.ownerId)
+        val f2 = GameConfig.getFaction(u2.ownerId)
+
+        particleSystem.spawnClashSparks(midPoint, f1.primaryColor, f2.primaryColor)
+        soundManager.playUnitClash()
+
+        if (Random.nextFloat() < GameConfig.CLASH_DESTROY_CHANCE) {
+            u1.isDead = true
+            u2.isDead = true
+        } else {
+            if (Random.nextBoolean()) {
+                u1.isDead = true
+            } else {
+                u2.isDead = true
+            }
+        }
+
+        if (u1.isDead) {
+            residuals.spawnForDestroyedUnit(midPoint, f1.primaryColor)
+        }
+        if (u2.isDead) {
+            residuals.spawnForDestroyedUnit(midPoint, f2.primaryColor)
+        }
     }
 }

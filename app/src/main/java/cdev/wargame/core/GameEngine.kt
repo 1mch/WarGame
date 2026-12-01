@@ -14,6 +14,7 @@ import cdev.wargame.entities.Unit
 import cdev.wargame.levels.LevelData
 import cdev.wargame.levels.LevelLoader
 import cdev.wargame.physics.CollisionSystem
+import cdev.wargame.physics.SpatialGrid
 
 enum class GameStatus {
     RUNNING,
@@ -49,6 +50,9 @@ class GameEngine(
 ) {
     val stateLock = Any()
     val collisionSystem = CollisionSystem(particleSystem, soundManager, residuals, feedbackRings)
+    private val unitGrid = SpatialGrid<Unit>(cellSize = 20f)
+    private val blockGrid = SpatialGrid<DestructibleBlock>(cellSize = 20f)
+    private var blockGridDirty: Boolean = true
 
     @Volatile var screenState: ScreenState = ScreenState.MAIN_MENU
     var activeMenuTab: Int = 2 // 0 = TECH, 1 = SHOP, 2 = HOME, 3 = PROFILE, 4 = ARMORY
@@ -108,6 +112,8 @@ class GameEngine(
             obstacles.clear()
             blockedRegions.clear()
             destructibleBlocks.clear()
+            blockGrid.clear()
+            blockGridDirty = true
             aiAgents.clear()
             particleSystem.clear()
             residuals.clear()
@@ -242,16 +248,38 @@ class GameEngine(
                 }
             }
 
-            // 3. Update units steering and positions
-            for (unit in units) {
+            // 3. Rebuild O(N) spatial grids & update units steering and positions
+            unitGrid.clear()
+            for (i in 0 until units.size) {
+                val u = units[i]
+                if (!u.isDead) {
+                    unitGrid.insert(u, u.position.x, u.position.y)
+                }
+            }
+            if (blockGridDirty) {
+                blockGrid.clear()
+                for (i in 0 until destructibleBlocks.size) {
+                    val b = destructibleBlocks[i]
+                    if (!b.isDestroyed) {
+                        blockGrid.insert(b, b.position.x, b.position.y)
+                    }
+                }
+                blockGridDirty = false
+            }
+
+            for (i in 0 until units.size) {
+                val unit = units[i]
                 if (!unit.isDead) {
-                    SteeringBehavior.applySteering(unit, units, bases, obstacles, blockedRegions, dtSec)
+                    SteeringBehavior.applySteering(unit, units, bases, obstacles, blockedRegions, dtSec, unitGrid)
                     unit.updatePosition(dtSec)
                 }
             }
 
-            // 4. Handle collisions & arrivals
-            collisionSystem.handleCollisions(units, bases, destructibleBlocks)
+            // 4. Handle collisions & arrivals (O(N) via spatial grids)
+            val blocksDestroyed = collisionSystem.handleCollisions(units, bases, destructibleBlocks, unitGrid, blockGrid)
+            if (blocksDestroyed) {
+                blockGridDirty = true
+            }
 
             // 5. Update particle effects, residuals, feedback rings & ripples
             particleSystem.update(dtMs)
