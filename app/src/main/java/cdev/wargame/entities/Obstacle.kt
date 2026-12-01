@@ -1,5 +1,6 @@
 package cdev.wargame.entities
 
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.Vector2
 import kotlin.math.PI
 import kotlin.math.cos
@@ -13,19 +14,31 @@ class Obstacle(
     val type: String = "rock"
 ) : Entity(id, position, radius, 0) {
 
-    // Irregular polygon vertices for asteroid / rock rendering
-    val relativeVertices: List<Vector2>
+    val sides: Int = GameConfig.OBSTACLE_SIDES.coerceAtLeast(3)
+    var rotationDeg: Float
+    val rotationSpeedDeg: Float
+
+    // Precomputed unit-circle polygon vertices for fast rotated rendering
+    val unitVerticesX: FloatArray = FloatArray(sides)
+    val unitVerticesY: FloatArray = FloatArray(sides)
 
     init {
-        val count = 8
         val rand = Random(id.hashCode())
-        val list = mutableListOf<Vector2>()
-        for (i in 0 until count) {
-            val angle = (i.toFloat() / count) * 2f * PI.toFloat()
-            val variance = 0.75f + rand.nextFloat() * 0.45f // radius variation
-            val r = radius * variance
-            list.add(Vector2(cos(angle) * r, sin(angle) * r))
+        rotationDeg = rand.nextFloat() * 360f
+        val minSpd = GameConfig.OBSTACLE_ROT_SPEED_MIN_DEG
+        val maxSpd = GameConfig.OBSTACLE_ROT_SPEED_MAX_DEG.coerceAtLeast(minSpd)
+        val spd = minSpd + rand.nextFloat() * (maxSpd - minSpd)
+        rotationSpeedDeg = if (rand.nextBoolean()) spd else -spd
+
+        for (i in 0 until sides) {
+            val angle = (i.toFloat() / sides) * 2f * PI.toFloat()
+            unitVerticesX[i] = cos(angle)
+            unitVerticesY[i] = sin(angle)
         }
-        relativeVertices = list
+    }
+
+    fun update(dtSec: Float) {
+        if (!GameConfig.OBSTACLE_ROTATION_ENABLED) return
+        rotationDeg = (rotationDeg + rotationSpeedDeg * dtSec) % 360f
     }
 }

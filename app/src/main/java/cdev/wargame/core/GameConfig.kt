@@ -180,6 +180,21 @@ object GameConfig {
     val COLOR_TETHER_VALID = Color.parseColor("#FFC629")
     val COLOR_TETHER_BLOCKED = Color.parseColor("#B85C66")
 
+    // Obstacles visual & rotation parameters (modern layered geometric hex/poly blocks)
+    const val OBSTACLE_SIDES = 6
+    const val OBSTACLE_ROTATION_ENABLED = true
+    const val OBSTACLE_ROT_SPEED_MIN_DEG = 6f
+    const val OBSTACLE_ROT_SPEED_MAX_DEG = 14f
+    const val OBSTACLE_STROKE_WIDTH = 1.8f
+    const val OBSTACLE_INNER_RATIO = 0.56f
+    const val OBSTACLE_OUTER_ARC_ENABLED = true
+    val COLOR_OBSTACLE_FILL = Color.parseColor("#2B3038")
+    val COLOR_OBSTACLE_STROKE = Color.parseColor("#5A6370")
+    val COLOR_OBSTACLE_INNER_FILL = Color.parseColor("#1F2329")
+    val COLOR_OBSTACLE_INNER_STROKE = Color.parseColor("#3E4550")
+    val COLOR_OBSTACLE_CORE = Color.parseColor("#6B7585")
+    val COLOR_OBSTACLE_OUTER_ARC = Color.argb(65, 148, 163, 184)
+
     // Destructible Block Regions (grid of breakable squares spawned inside polygon; polygon itself is hidden)
     const val DESTRUCTIBLE_BLOCK_SIZE = 6.0f
     const val DESTRUCTIBLE_BLOCK_GAP = 2.0f

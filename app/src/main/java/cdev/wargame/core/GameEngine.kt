@@ -326,10 +326,13 @@ class GameEngine(
                 blockGridDirty = true
             }
 
-            // 5. Update particle effects, residuals, feedback rings & ripples
+            // 5. Update particle effects, residuals, feedback rings & rotating obstacles
             particleSystem.update(dtMs)
             residuals.update(dtMs)
             feedbackRings.update(dtMs)
+            for (i in 0 until obstacles.size) {
+                obstacles[i].update(dtSec)
+            }
 
             // Update subtle camera shake
             if (shakeRemainingMs > 0f) {
