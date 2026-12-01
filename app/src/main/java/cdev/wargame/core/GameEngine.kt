@@ -2,6 +2,7 @@ package cdev.wargame.core
 
 import android.content.Context
 import cdev.wargame.ai.AiAgent
+import cdev.wargame.ai.AiTactic
 import cdev.wargame.audio.SoundManager
 import cdev.wargame.effects.FeedbackRingSystem
 import cdev.wargame.effects.ParticleSystem
@@ -222,10 +223,16 @@ class GameEngine(
                 }
             }
 
-            // Instantiate AI agents for all enemy factions present
+            // Instantiate AI agents for all enemy factions present with distinct random tactics
             val enemyOwnerIds = bases.map { it.ownerId }.filter { it > 1 }.distinct()
-            for (ownerId in enemyOwnerIds) {
-                aiAgents.add(AiAgent(ownerId))
+            val shuffledTactics = AiTactic.entries.shuffled()
+            for ((idx, ownerId) in enemyOwnerIds.withIndex()) {
+                val tactic = if (GameConfig.AI_TACTICS_ENABLED) {
+                    shuffledTactics[idx % shuffledTactics.size]
+                } else {
+                    AiTactic.CLASSIC
+                }
+                aiAgents.add(AiAgent(ownerId, tactic))
             }
         }
     }
@@ -276,7 +283,7 @@ class GameEngine(
             // 2. Update AI agents
             if (status == GameStatus.RUNNING) {
                 for (ai in aiAgents) {
-                    ai.update(dtMs, bases, reachableBasesById)
+                    ai.update(dtMs, bases, units, reachableBasesById)
                 }
             }
 

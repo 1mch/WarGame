@@ -129,13 +129,30 @@ object GameConfig {
     const val BOTTOM_TAB_SPRING_STIFFNESS = 500f
     const val BOTTOM_TAB_SPRING_DAMPING_RATIO = 0.67f // Exact match for Framer Motion stiffness=500, damping=30
 
-    // AI decision parameters
+    // AI decision & tactics parameters
     const val AI_DECISION_MIN_MS = 2000f
     const val AI_DECISION_RANDOM_MS = 1000f
     const val AI_MIN_UNITS_TO_ATTACK = 8
     const val AI_SEND_RATIO_ONE_THIRD = 1f / 3f
     const val AI_SEND_RATIO_TWO_THIRDS = 2f / 3f
     const val AI_SEND_RATIO_ALL = 1.0f
+    const val AI_TACTICS_ENABLED = true
+    const val AI_DEFENSE_THREAT_MARGIN = 2 // Defend when incoming enemy units + margin >= current garrison + incoming friendlies
+    const val AI_COORDINATED_MAX_BASES = 3 // Max bases participating in a single coordinated strike
+    const val AI_REAR_SUPPLY_MIN_FILL_RATIO = 0.65f // Rear bases above this fill ratio reinforce frontline bases
+
+    // Per-tactic multipliers & behavioral weights
+    const val AI_AGGRESSIVE_INTERVAL_MULT = 0.72f
+    const val AI_AGGRESSIVE_MIN_UNITS_MULT = 0.75f
+    const val AI_CAUTIOUS_INTERVAL_MULT = 1.25f
+    const val AI_CAUTIOUS_MIN_UNITS_MULT = 1.50f
+    const val AI_EXPANSIONIST_INTERVAL_MULT = 0.90f
+    const val AI_EXPANSIONIST_MIN_UNITS_MULT = 0.85f
+    const val AI_OPPORTUNIST_INTERVAL_MULT = 0.88f
+    const val AI_OPPORTUNIST_MIN_UNITS_MULT = 0.95f
+    const val AI_CHAOTIC_INTERVAL_MIN_MULT = 0.45f
+    const val AI_CHAOTIC_INTERVAL_MAX_MULT = 1.55f
+    const val AI_CHAOTIC_MIN_UNITS_MULT = 0.70f
 
     // Base Region (territory polygon) gameplay & visual parameters
     const val REGION_ENEMY_SPEED_MULTIPLIER = 0.5f
