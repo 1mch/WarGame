@@ -81,6 +81,7 @@ class GameEngine(
     val obstacles = mutableListOf<Obstacle>()
     val blockedRegions = mutableListOf<BlockedRegion>()
     val destructibleBlocks = mutableListOf<DestructibleBlock>()
+    val destructibleRegionPolygons = mutableListOf<BlockedRegion>() // World-space polygons kept for 1x background dot masking
     val aiAgents = mutableListOf<AiAgent>()
 
     // Precomputed base-to-base visibility/reachability affected by static blockedRegions (computed once per level load)
@@ -93,6 +94,7 @@ class GameEngine(
     @Volatile var status: GameStatus = GameStatus.RUNNING
     @Volatile var isPaused: Boolean = false
     @Volatile var currentLevelIndex: Int = 1
+    @Volatile var levelGeneration: Int = 0
     @Volatile var levelName: String = "Operation"
     @Volatile var debugFps: Int = 0
     @Volatile var debugAvgFps1s: Int = 0
@@ -132,6 +134,7 @@ class GameEngine(
 
         synchronized(stateLock) {
             currentLevelIndex = levelIndex
+            levelGeneration++
             levelName = levelData.name
 
             bases.clear()
@@ -139,6 +142,7 @@ class GameEngine(
             obstacles.clear()
             blockedRegions.clear()
             destructibleBlocks.clear()
+            destructibleRegionPolygons.clear()
             blockGrid.clear()
             blockGridDirty = true
             aiAgents.clear()
@@ -205,6 +209,8 @@ class GameEngine(
             // Spawn destructible square blocks inside destructible regions (regions themselves are not rendered)
             for (dr in levelData.destructibleRegions) {
                 if (dr.points.size >= 3) {
+                    val worldPts = dr.points.map { Vector2(dr.x + it.x, dr.y + it.y) }
+                    destructibleRegionPolygons.add(BlockedRegion(id = dr.id, points = worldPts))
                     destructibleBlocks.addAll(
                         DestructibleBlock.spawnInPolygon(
                             relativePoints = dr.points,

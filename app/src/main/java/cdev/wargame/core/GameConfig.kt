@@ -260,9 +260,21 @@ object GameConfig {
     const val BASE_CAPTURE_SHAKE_INTENSITY = 2.2f
     const val BASE_CAPTURE_SHAKE_DURATION_MS = 180f
 
-    // Visual colors
+    // Visual colors & battlefield background dot-grid (cut out around bases/obstacles, tinted near owned bases)
     val COLOR_BACKGROUND = Color.parseColor("#1a1a1a")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)
+    const val BG_DOT_COLUMNS = 35 // Number of dots across logical screen width
+    const val BG_DOT_GRID_SPACING = LOGICAL_WIDTH / BG_DOT_COLUMNS
+    const val BG_DOT_SIZE = 1.4f // Logical square dot size (rendered as BG_DOT_SIZE * s)
+    val COLOR_BG_DOT = Color.argb(8, 255, 255, 255)
+    const val BG_DOT_BASE_CLEAR_MARGIN = 14.0f // Extra logical margin around base.radius where dots are hidden
+    const val BG_DOT_OBSTACLE_CLEAR_MARGIN = 12.0f // Extra logical margin around obstacle.radius where dots are hidden
+    const val BG_DOT_BLOCKED_CLEAR_MARGIN = 6.0f // Extra logical margin around blockedRegion polygons where dots are hidden
+    const val BG_DOT_DESTRUCTIBLE_CLEAR_MARGIN = 6.0f // Extra logical margin around destructibleRegion polygons where dots are hidden
+    const val BG_DOT_BASE_TINT_RANGE = 65.0f // Logical distance beyond clear margin where dots fade into owned base color
+    const val BG_DOT_BASE_TINT_MAX_ALPHA = 95 // Max alpha of tinted dots closest to an owned base
+    const val BG_DOT_BASE_SCALE_MAX_UNITS = 100f // Unit count in base for maximum dot enlargement (0 units = 0%)
+    const val BG_DOT_BASE_SCALE_MAX_ADD = 2.0f // Max extra scale fraction (+1.0f = +100% size at max units right next to base)
     val COLOR_GOLD = Color.parseColor("#FFC629")
 
     val FACTIONS = mapOf(

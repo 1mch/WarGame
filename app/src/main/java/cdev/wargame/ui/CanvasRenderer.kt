@@ -15,10 +15,12 @@ import cdev.wargame.core.Vector2
 import cdev.wargame.effects.FeedbackRingLayer
 import cdev.wargame.effects.FeedbackRingStyle
 import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 class CanvasRenderer {
 
@@ -39,11 +41,27 @@ class CanvasRenderer {
         style = Paint.Style.FILL
     }
 
-    private val gridPaint = Paint().apply {
-        color = GameConfig.COLOR_GRID
+    private val dotGridPaint = Paint().apply {
+        color = GameConfig.COLOR_BG_DOT
         style = Paint.Style.STROKE
-        strokeWidth = 1f
+        strokeCap = Paint.Cap.SQUARE
     }
+
+    // Cached background dot-grid (grouped into far dots + per-(base, band) rings once per level load)
+    private val dotTintBands = 5
+    private var farDotLogical = FloatArray(0)
+    private var farDotScreen = FloatArray(0)
+    private var farDotCount: Int = 0
+    private var baseBandLogical: Array<FloatArray> = emptyArray()
+    private var baseBandScreen: Array<FloatArray> = emptyArray()
+    private var baseBandCounts: IntArray = IntArray(0)
+    private var cachedDotBaseCount: Int = 0
+    private var cachedDotLevelGen: Int = -1
+    private var cachedDotWidth: Int = -1
+    private var cachedDotHeight: Int = -1
+    private var cachedScreenCamX: Float = Float.NaN
+    private var cachedScreenCamY: Float = Float.NaN
+    private var cachedScreenScale: Float = Float.NaN
 
     private val baseFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val baseRingBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -149,32 +167,270 @@ class CanvasRenderer {
         s = baseScale * zoom
         scale = s
 
-        // 1. Tactical Dark Blue-Black Background (#090D16)
+        // 1. Dark Neutral Background
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
-        // 2. Tactical Grid (starts from camera-transformed center, 1 division = 1/7 of logical width = 50f)
-        val gridSize = (GameConfig.LOGICAL_WIDTH / 7f) * s
-        val originScreenX = toScreenX(0f)
-        val originScreenY = toScreenY(0f)
-        var gx = ((originScreenX % gridSize) + gridSize) % gridSize
-        while (gx < width) {
-            canvas.drawLine(gx, 0f, gx, height.toFloat(), gridPaint)
-            gx += gridSize
-        }
-        var gy = ((originScreenY % gridSize) + gridSize) % gridSize
-        while (gy < height) {
-            canvas.drawLine(0f, gy, width.toFloat(), gy, gridPaint)
-            gy += gridSize
-        }
-
-        // 3..8. Render 2D Battlefield Elements (Tethers, Ripples, Obstacles, Bases + Garrison Text, Units, Particles)
+        // 2..8. Render Warped Dot-Grid Background + 2D Battlefield Elements
         synchronized(engine.stateLock) {
+            renderBackgroundDots(canvas, engine)
             renderGameElements(canvas, engine, now)
         }
 
         // 9. Optional Debug FPS Badge (bottom-left so it never overlaps top HUD or notch)
         if (GameConfig.SHOW_DEBUG_FPS) {
             renderDebugFps(canvas, engine)
+        }
+    }
+
+    /**
+     * Renders small square dots (BG_DOT_COLUMNS across width), cut out around bases & obstacles.
+     * Near bases, dots smoothly tint toward the owning faction color (when owned) and scale up
+     * proportionally to the base's garrison count (0 units -> +0%, 100+ units -> up to +100% right next to the base).
+     * Grouping into far dots + per-(base, band) rings happens once per level load; screen coordinates
+     * are re-projected only when camera moves.
+     */
+    private fun renderBackgroundDots(canvas: Canvas, engine: GameEngine) {
+        if (cachedDotLevelGen != engine.levelGeneration || cachedDotWidth != width || cachedDotHeight != height) {
+            rebuildWarpedDotGrid(engine)
+        }
+
+        val bases = engine.bases
+        val baseCount = min(bases.size, cachedDotBaseCount)
+        val totalBuckets = baseCount * dotTintBands
+
+        if (cachedScreenCamX != cameraX || cachedScreenCamY != cameraY || cachedScreenScale != scale) {
+            val cx = centerX
+            val cy = centerY
+            val camX = cameraX
+            val camY = cameraY
+            val sc = scale
+
+            // Project far neutral dots
+            val farLen = farDotCount * 2
+            var p = 0
+            while (p < farLen) {
+                farDotScreen[p] = cx + (farDotLogical[p] - camX) * sc
+                farDotScreen[p + 1] = cy + (farDotLogical[p + 1] - camY) * sc
+                p += 2
+            }
+
+            // Project per-(base, band) dots
+            for (k in 0 until totalBuckets) {
+                val cnt = baseBandCounts[k]
+                if (cnt <= 0) continue
+                val src = baseBandLogical[k]
+                val dst = baseBandScreen[k]
+                val len = cnt * 2
+                var i = 0
+                while (i < len) {
+                    dst[i] = cx + (src[i] - camX) * sc
+                    dst[i + 1] = cy + (src[i + 1] - camY) * sc
+                    i += 2
+                }
+            }
+
+            cachedScreenCamX = camX
+            cachedScreenCamY = camY
+            cachedScreenScale = sc
+        }
+
+        val baseDotPx = (GameConfig.BG_DOT_SIZE * s).coerceAtLeast(1f)
+
+        // 1. Draw far neutral dots in 1 GPU call
+        if (farDotCount > 0) {
+            dotGridPaint.color = GameConfig.COLOR_BG_DOT
+            dotGridPaint.strokeWidth = baseDotPx
+            canvas.drawPoints(farDotScreen, 0, farDotCount * 2, dotGridPaint)
+        }
+
+        // 2. Draw near-base dots per (base, intensity band): smooth tint (if owned) + unitCount-driven size
+        val baseColor = GameConfig.COLOR_BG_DOT
+        val baseR = Color.red(baseColor).toFloat()
+        val baseG = Color.green(baseColor).toFloat()
+        val baseB = Color.blue(baseColor).toFloat()
+        val baseA = Color.alpha(baseColor).toFloat()
+        val maxA = GameConfig.BG_DOT_BASE_TINT_MAX_ALPHA.toFloat()
+        val maxUnitsForScale = GameConfig.BG_DOT_BASE_SCALE_MAX_UNITS.coerceAtLeast(1f)
+        val maxScaleAdd = GameConfig.BG_DOT_BASE_SCALE_MAX_ADD
+
+        for (b in 0 until baseCount) {
+            val base = bases[b]
+            val ownerId = base.ownerId
+            val isOwned = ownerId > 0
+            val unitRatio = (base.unitCount.toFloat() / maxUnitsForScale).coerceIn(0f, 1f)
+
+            val facColor = if (isOwned) GameConfig.getFaction(ownerId).primaryColor else baseColor
+            val facR = Color.red(facColor).toFloat()
+            val facG = Color.green(facColor).toFloat()
+            val facB = Color.blue(facColor).toFloat()
+
+            val bucketBase = b * dotTintBands
+            for (band in 0 until dotTintBands) {
+                val bucketKey = bucketBase + band
+                val count = baseBandCounts[bucketKey]
+                if (count <= 0) continue
+
+                val w = (band + 1).toFloat() / dotTintBands.toFloat()
+                if (isOwned) {
+                    val r = (baseR + (facR - baseR) * w).toInt().coerceIn(0, 255)
+                    val g = (baseG + (facG - baseG) * w).toInt().coerceIn(0, 255)
+                    val bl = (baseB + (facB - baseB) * w).toInt().coerceIn(0, 255)
+                    val a = (baseA + (maxA - baseA) * w).toInt().coerceIn(0, 255)
+                    dotGridPaint.color = Color.argb(a, r, g, bl)
+                } else {
+                    dotGridPaint.color = baseColor
+                }
+
+                val scaleMult = 1f + maxScaleAdd * unitRatio * w
+                dotGridPaint.strokeWidth = (baseDotPx * scaleMult).coerceAtLeast(1f)
+                canvas.drawPoints(baseBandScreen[bucketKey], 0, count * 2, dotGridPaint)
+            }
+        }
+    }
+
+    private fun rebuildWarpedDotGrid(engine: GameEngine) {
+        cachedDotLevelGen = engine.levelGeneration
+        cachedDotWidth = width
+        cachedDotHeight = height
+        cachedScreenCamX = Float.NaN
+        cachedScreenCamY = Float.NaN
+        cachedScreenScale = Float.NaN
+
+        val spacing = GameConfig.BG_DOT_GRID_SPACING.coerceAtLeast(2f)
+        val minZoom = min(
+            GameConfig.CAMERA_START_ZOOM,
+            min(GameConfig.CAMERA_PLAY_ZOOM, GameConfig.CAMERA_END_ZOOM)
+        ).coerceAtLeast(0.5f)
+        val safeScale = (baseScale * minZoom).coerceAtLeast(0.1f)
+
+        val halfLogicalW = (width * 0.5f) / safeScale + spacing * 2f
+        val halfLogicalH = (height * 0.5f) / safeScale + spacing * 2f
+        val colsHalf = ceil(halfLogicalW / spacing).toInt()
+        val rowsHalf = ceil(halfLogicalH / spacing).toInt()
+        val total = (colsHalf * 2 + 1) * (rowsHalf * 2 + 1)
+
+        if (farDotLogical.size < total * 2) {
+            farDotLogical = FloatArray(total * 2)
+            farDotScreen = FloatArray(total * 2)
+        }
+
+        val bases = engine.bases
+        val baseCount = bases.size
+        cachedDotBaseCount = baseCount
+        val totalBuckets = baseCount * dotTintBands
+
+        if (baseBandCounts.size < totalBuckets) {
+            baseBandLogical = Array(totalBuckets) { FloatArray(64) }
+            baseBandScreen = Array(totalBuckets) { FloatArray(64) }
+            baseBandCounts = IntArray(totalBuckets)
+        } else {
+            for (k in 0 until totalBuckets) {
+                baseBandCounts[k] = 0
+            }
+        }
+
+        val obstacles = engine.obstacles
+        val obsCount = obstacles.size
+        val blockedRegions = engine.blockedRegions
+        val blockedCount = blockedRegions.size
+        val destructibleRegions = engine.destructibleRegionPolygons
+        val destructibleCount = destructibleRegions.size
+        val baseMargin = GameConfig.BG_DOT_BASE_CLEAR_MARGIN
+        val obsMargin = GameConfig.BG_DOT_OBSTACLE_CLEAR_MARGIN
+        val blockedMargin = GameConfig.BG_DOT_BLOCKED_CLEAR_MARGIN
+        val destructibleMargin = GameConfig.BG_DOT_DESTRUCTIBLE_CLEAR_MARGIN
+        val tintRange = GameConfig.BG_DOT_BASE_TINT_RANGE.coerceAtLeast(1f)
+
+        farDotCount = 0
+        for (ry in -rowsHalf..rowsHalf) {
+            val ly = ry * spacing
+            for (rx in -colsHalf..colsHalf) {
+                val lx = rx * spacing
+                var hidden = false
+                var bestBaseIdx = -1
+                var bestStrength = 0f
+
+                for (b in 0 until baseCount) {
+                    val base = bases[b]
+                    val dx = lx - base.position.x
+                    val dy = ly - base.position.y
+                    val clearR = base.radius + baseMargin
+                    val dSq = dx * dx + dy * dy
+                    if (dSq <= clearR * clearR) {
+                        hidden = true
+                        break
+                    }
+                    val outerR = clearR + tintRange
+                    if (dSq < outerR * outerR) {
+                        val dist = sqrt(dSq)
+                        val rawT = (1f - (dist - clearR) / tintRange).coerceIn(0f, 1f)
+                        val strength = rawT * rawT
+                        if (strength > bestStrength) {
+                            bestStrength = strength
+                            bestBaseIdx = b
+                        }
+                    }
+                }
+                if (hidden) continue
+
+                for (o in 0 until obsCount) {
+                    val obs = obstacles[o]
+                    val dx = lx - obs.position.x
+                    val dy = ly - obs.position.y
+                    val clearR = obs.radius + obsMargin
+                    if (dx * dx + dy * dy <= clearR * clearR) {
+                        hidden = true
+                        break
+                    }
+                }
+                if (hidden) continue
+
+                if (blockedCount > 0 || destructibleCount > 0) {
+                    val pt = Vector2(lx, ly)
+                    for (r in 0 until blockedCount) {
+                        val region = blockedRegions[r]
+                        if (region.containsPoint(pt) ||
+                            (blockedMargin > 0f && region.closestPointOnBoundary(pt).second <= blockedMargin)
+                        ) {
+                            hidden = true
+                            break
+                        }
+                    }
+                    if (hidden) continue
+
+                    for (r in 0 until destructibleCount) {
+                        val region = destructibleRegions[r]
+                        if (region.containsPoint(pt) ||
+                            (destructibleMargin > 0f && region.closestPointOnBoundary(pt).second <= destructibleMargin)
+                        ) {
+                            hidden = true
+                            break
+                        }
+                    }
+                    if (hidden) continue
+                }
+
+                if (bestBaseIdx >= 0) {
+                    val band = ((bestStrength * dotTintBands).toInt()).coerceIn(0, dotTintBands - 1)
+                    val bucketKey = bestBaseIdx * dotTintBands + band
+                    var arr = baseBandLogical[bucketKey]
+                    val pos = baseBandCounts[bucketKey] * 2
+                    if (pos + 2 > arr.size) {
+                        val nextSize = (arr.size * 2).coerceAtLeast(64)
+                        arr = arr.copyOf(nextSize)
+                        baseBandLogical[bucketKey] = arr
+                        baseBandScreen[bucketKey] = FloatArray(nextSize)
+                    }
+                    arr[pos] = lx
+                    arr[pos + 1] = ly
+                    baseBandCounts[bucketKey]++
+                } else {
+                    val pos = farDotCount * 2
+                    farDotLogical[pos] = lx
+                    farDotLogical[pos + 1] = ly
+                    farDotCount++
+                }
+            }
         }
     }
 
