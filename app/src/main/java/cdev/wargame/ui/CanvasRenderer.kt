@@ -591,50 +591,6 @@ class CanvasRenderer {
         // 2.8 Feedback Rings (UNDER_BASES layer)
         renderFeedbackRings(canvas, engine, FeedbackRingLayer.UNDER_BASES)
 
-        // 3. Solid Thick Drag Tethers (Player gold when valid, desaturated red when crossing a blocked region)
-        if (engine.screenState == ScreenState.PLAYING && engine.dragState.active && engine.dragState.startBases.isNotEmpty()) {
-            val targetLogical = if (engine.dragState.hoverBase != null) {
-                engine.dragState.hoverBase!!.position
-            } else {
-                Vector2(engine.dragState.pointerX, engine.dragState.pointerY)
-            }
-            val targetScreenX = toScreenX(targetLogical.x)
-            val targetScreenY = toScreenY(targetLogical.y)
-
-            tetherPaint.strokeWidth = GameConfig.TETHER_STROKE_WIDTH * s
-            tetherPaint.pathEffect = null
-
-            val hoverBase = engine.dragState.hoverBase
-            val tetherAlpha = GameConfig.TETHER_ALPHA.coerceIn(0, 255)
-            for (startBase in engine.dragState.startBases) {
-                val isBlocked = if (hoverBase != null) {
-                    engine.isBaseConnectionBlocked(startBase, hoverBase)
-                } else {
-                    engine.isPathBlocked(startBase.position, targetLogical)
-                }
-                val tetherColor = if (isBlocked) GameConfig.COLOR_TETHER_BLOCKED else GameConfig.COLOR_TETHER_VALID
-                tetherPaint.color = tetherColor
-                tetherPaint.alpha = tetherAlpha
-                tetherArrowPaint.color = tetherColor
-                tetherArrowPaint.alpha = tetherAlpha
-
-                val startX = toScreenX(startBase.position.x)
-                val startY = toScreenY(startBase.position.y)
-                canvas.drawLine(startX, startY, targetScreenX, targetScreenY, tetherPaint)
-
-                val dx = targetScreenX - startX
-                val dy = targetScreenY - startY
-                val dist = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat()
-                if (dist > 25f * s) {
-                    val angle = atan2(dy, dx)
-                    val arrowDist = dist - (if (engine.dragState.hoverBase != null) toScreenRadius(engine.dragState.hoverBase!!.radius) else 0f)
-                    val ax = startX + cos(angle) * arrowDist
-                    val ay = startY + sin(angle) * arrowDist
-                    drawArrowhead(canvas, ax, ay, angle)
-                }
-            }
-        }
-
         // 4. Ripples
         for (ripple in engine.particleSystem.ripples) {
             val rx = toScreenX(ripple.position.x)
@@ -709,7 +665,94 @@ class CanvasRenderer {
             }
         }
 
-        // 6. Bases (Circle + Capacity Ring + Selection Ring + Garrison Number Text)
+        // 7. Units (batched per faction into 1 GPU drawPath call per faction instead of 1 per unit!)
+        val unitBaseR = toScreenRadius(GameConfig.UNIT_RADIUS * GameConfig.UNIT_SHAPE_SIZE_MULTIPLIER)
+        val unitList = engine.units
+        if (unitList.isNotEmpty()) {
+            for (k in factionUnitUsed.indices) {
+                if (factionUnitUsed[k]) {
+                    factionUnitPaths[k].reset()
+                    factionUnitUsed[k] = false
+                }
+            }
+            for (i in 0 until unitList.size) {
+                val unit = unitList[i]
+                if (unit.isDead) continue
+                val ux = toScreenX(unit.position.x)
+                val uy = toScreenY(unit.position.y)
+                val shape = GameConfig.getUnitShape(unit.ownerId)
+                val angle = atan2(unit.velocity.y, unit.velocity.x)
+                val slot = unit.ownerId.coerceIn(0, factionUnitPaths.lastIndex)
+                factionUnitUsed[slot] = true
+                appendUnitShapeToPath(factionUnitPaths[slot], ux, uy, unitBaseR, angle, shape)
+            }
+            for (slot in factionUnitUsed.indices) {
+                if (factionUnitUsed[slot]) {
+                    unitPaint.color = GameConfig.getFaction(slot).primaryColor
+                    canvas.drawPath(factionUnitPaths[slot], unitPaint)
+                }
+            }
+        }
+
+        // 8. Particles
+        for (particle in engine.particleSystem.particles) {
+            val px = toScreenX(particle.position.x)
+            val py = toScreenY(particle.position.y)
+            val pSize = toScreenRadius(particle.size) * particle.alphaFraction
+            val alpha = (particle.alphaFraction * 255).toInt().coerceIn(0, 255)
+            particlePaint.color = particle.color
+            particlePaint.alpha = alpha
+            canvas.drawCircle(px, py, pSize, particlePaint)
+        }
+
+        // 8.5 Feedback Rings (OVERLAY layer)
+        renderFeedbackRings(canvas, engine, FeedbackRingLayer.OVERLAY)
+
+        // 9. Solid Thick Drag Tethers (rendered above everything except bases)
+        if (engine.screenState == ScreenState.PLAYING && engine.dragState.active && engine.dragState.startBases.isNotEmpty()) {
+            val targetLogical = if (engine.dragState.hoverBase != null) {
+                engine.dragState.hoverBase!!.position
+            } else {
+                Vector2(engine.dragState.pointerX, engine.dragState.pointerY)
+            }
+            val targetScreenX = toScreenX(targetLogical.x)
+            val targetScreenY = toScreenY(targetLogical.y)
+
+            tetherPaint.strokeWidth = GameConfig.TETHER_STROKE_WIDTH * s
+            tetherPaint.pathEffect = null
+
+            val hoverBase = engine.dragState.hoverBase
+            val tetherAlpha = GameConfig.TETHER_ALPHA.coerceIn(0, 255)
+            for (startBase in engine.dragState.startBases) {
+                val isBlocked = if (hoverBase != null) {
+                    engine.isBaseConnectionBlocked(startBase, hoverBase)
+                } else {
+                    engine.isPathBlocked(startBase.position, targetLogical)
+                }
+                val tetherColor = if (isBlocked) GameConfig.COLOR_TETHER_BLOCKED else GameConfig.COLOR_TETHER_VALID
+                tetherPaint.color = tetherColor
+                tetherPaint.alpha = tetherAlpha
+                tetherArrowPaint.color = tetherColor
+                tetherArrowPaint.alpha = tetherAlpha
+
+                val startX = toScreenX(startBase.position.x)
+                val startY = toScreenY(startBase.position.y)
+                canvas.drawLine(startX, startY, targetScreenX, targetScreenY, tetherPaint)
+
+                val dx = targetScreenX - startX
+                val dy = targetScreenY - startY
+                val dist = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat()
+                if (dist > 25f * s) {
+                    val angle = atan2(dy, dx)
+                    val arrowDist = dist - (if (engine.dragState.hoverBase != null) toScreenRadius(engine.dragState.hoverBase!!.radius) else 0f)
+                    val ax = startX + cos(angle) * arrowDist
+                    val ay = startY + sin(angle) * arrowDist
+                    drawArrowhead(canvas, ax, ay, angle)
+                }
+            }
+        }
+
+        // 10. Bases (rendered on top of everything, including drag tethers)
         baseRingBgPaint.strokeWidth = 2.2f * s
         baseRingBgPaint.color = Color.argb(38, 255, 255, 255)
         baseRingPaint.strokeWidth = 2.4f * s
@@ -757,49 +800,6 @@ class CanvasRenderer {
             canvas.drawText("${base.unitCount}", bx, textY, textPaint)
             textPaint.clearShadowLayer()
         }
-
-        // 7. Units (batched per faction into 1 GPU drawPath call per faction instead of 1 per unit!)
-        val unitBaseR = toScreenRadius(GameConfig.UNIT_RADIUS * GameConfig.UNIT_SHAPE_SIZE_MULTIPLIER)
-        val unitList = engine.units
-        if (unitList.isNotEmpty()) {
-            for (k in factionUnitUsed.indices) {
-                if (factionUnitUsed[k]) {
-                    factionUnitPaths[k].reset()
-                    factionUnitUsed[k] = false
-                }
-            }
-            for (i in 0 until unitList.size) {
-                val unit = unitList[i]
-                if (unit.isDead) continue
-                val ux = toScreenX(unit.position.x)
-                val uy = toScreenY(unit.position.y)
-                val shape = GameConfig.getUnitShape(unit.ownerId)
-                val angle = atan2(unit.velocity.y, unit.velocity.x)
-                val slot = unit.ownerId.coerceIn(0, factionUnitPaths.lastIndex)
-                factionUnitUsed[slot] = true
-                appendUnitShapeToPath(factionUnitPaths[slot], ux, uy, unitBaseR, angle, shape)
-            }
-            for (slot in factionUnitUsed.indices) {
-                if (factionUnitUsed[slot]) {
-                    unitPaint.color = GameConfig.getFaction(slot).primaryColor
-                    canvas.drawPath(factionUnitPaths[slot], unitPaint)
-                }
-            }
-        }
-
-        // 8. Particles
-        for (particle in engine.particleSystem.particles) {
-            val px = toScreenX(particle.position.x)
-            val py = toScreenY(particle.position.y)
-            val pSize = toScreenRadius(particle.size) * particle.alphaFraction
-            val alpha = (particle.alphaFraction * 255).toInt().coerceIn(0, 255)
-            particlePaint.color = particle.color
-            particlePaint.alpha = alpha
-            canvas.drawCircle(px, py, pSize, particlePaint)
-        }
-
-        // 8.5 Feedback Rings (OVERLAY layer)
-        renderFeedbackRings(canvas, engine, FeedbackRingLayer.OVERLAY)
     }
 
     private fun renderFeedbackRings(
