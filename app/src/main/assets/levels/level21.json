@@ -1,0 +1,115 @@
+{
+  "name": "Obsidian Wedge",
+  "weight": 100,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 75.0,
+      "y": 240.0,
+      "ownerId": 1,
+      "initialUnits": 25,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 95.0,
+      "y": -215.0,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -115.0,
+      "y": 145.0,
+      "ownerId": 4,
+      "initialUnits": 18,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -105.0,
+      "y": -190.0,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -15.0,
+      "y": 60.0,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "large"
+    },
+    {
+      "id": "b6",
+      "x": 120.0,
+      "y": -15.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 5.0,
+      "y": -135.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -30.0,
+      "y": 190.0,
+      "radius": 14.0,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -175.0,
+          "y": -125.0
+        },
+        {
+          "x": -25.0,
+          "y": -65.0
+        },
+        {
+          "x": -115.0,
+          "y": 35.0
+        },
+        {
+          "x": -175.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 65.0,
+          "y": 75.0
+        },
+        {
+          "x": 175.0,
+          "y": 55.0
+        },
+        {
+          "x": 175.0,
+          "y": 140.0
+        },
+        {
+          "x": 85.0,
+          "y": 150.0
+        }
+      ]
+    }
+  ]
+}

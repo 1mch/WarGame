@@ -1,0 +1,118 @@
+{
+  "name": "Armored Vault",
+  "weight": 100,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -80.0,
+      "y": 240.0,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -110.0,
+      "y": -215.0,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": 115.0,
+      "y": -185.0,
+      "ownerId": 3,
+      "initialUnits": 18,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 85.0,
+      "y": 25.0,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "large"
+    },
+    {
+      "id": "b5",
+      "x": -115.0,
+      "y": 60.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 75.0,
+      "y": 195.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -20.0,
+      "y": -115.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": 20.0,
+      "y": 35.0,
+      "hp": 2,
+      "staggerAxis": "vertical",
+      "staggerParity": "even",
+      "points": [
+        {
+          "x": -16.0,
+          "y": -55.0
+        },
+        {
+          "x": 16.0,
+          "y": -55.0
+        },
+        {
+          "x": 16.0,
+          "y": 55.0
+        },
+        {
+          "x": -16.0,
+          "y": 55.0
+        }
+      ]
+    },
+    {
+      "id": "dst2",
+      "x": -95.0,
+      "y": -50.0,
+      "hp": 1,
+      "angle": 15.0,
+      "staggerAxis": "horizontal",
+      "staggerParity": "odd",
+      "points": [
+        {
+          "x": -55.0,
+          "y": -14.0
+        },
+        {
+          "x": 55.0,
+          "y": -14.0
+        },
+        {
+          "x": 55.0,
+          "y": 14.0
+        },
+        {
+          "x": -55.0,
+          "y": 14.0
+        }
+      ]
+    }
+  ]
+}

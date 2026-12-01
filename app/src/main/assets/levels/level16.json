@@ -1,0 +1,99 @@
+{
+  "name": "Shatter Line",
+  "weight": 100,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -95.0,
+      "y": 230.0,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 85.0,
+      "y": 195.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b3",
+      "x": 100.0,
+      "y": -215.0,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b4",
+      "x": -105.0,
+      "y": -175.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -115.0,
+      "y": 75.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 125.0,
+      "y": 20.0,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -10.0,
+      "y": -90.0,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 95.0,
+      "y": -105.0,
+      "radius": 14.0,
+      "type": "rock"
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": -25.0,
+      "y": 5.0,
+      "angle": -20.0,
+      "staggerAxis": "horizontal",
+      "staggerParity": "odd",
+      "points": [
+        {
+          "x": -115.0,
+          "y": -18.0
+        },
+        {
+          "x": 95.0,
+          "y": -18.0
+        },
+        {
+          "x": 95.0,
+          "y": 18.0
+        },
+        {
+          "x": -115.0,
+          "y": 18.0
+        }
+      ]
+    }
+  ]
+}
