@@ -55,6 +55,8 @@ object GameConfig {
 
     // Player's active unit shape (can be changed by the user in the future)
     var playerUnitShape: UnitShape = UnitShape.SQUARE
+    const val UNIT_BORDER_WIDTH = 1.0f // Border width around each unit (rendered as UNIT_BORDER_WIDTH * s)
+    val COLOR_UNIT_BORDER = Color.parseColor("#44000000") // Black with alpha 0x44
 
     const val BASE_SPEED = 50f
     const val SPEED_VARIATION = 0.15f

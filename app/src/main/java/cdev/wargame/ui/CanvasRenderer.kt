@@ -96,6 +96,11 @@ class CanvasRenderer {
         color = GameConfig.COLOR_TETHER_VALID
     }
     private val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val unitBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+        color = GameConfig.COLOR_UNIT_BORDER
+    }
     private val unitTipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = Color.WHITE
@@ -805,31 +810,53 @@ class CanvasRenderer {
             }
         }
 
-        // 7. Units (batched per faction into 1 GPU drawPath call per faction instead of 1 per unit!)
+        // 7. Units
         val unitBaseR = toScreenRadius(GameConfig.UNIT_RADIUS * GameConfig.UNIT_SHAPE_SIZE_MULTIPLIER)
         val unitList = engine.units
         if (unitList.isNotEmpty()) {
-            for (k in factionUnitUsed.indices) {
-                if (factionUnitUsed[k]) {
-                    factionUnitPaths[k].reset()
-                    factionUnitUsed[k] = false
+            val drawBorder = GameConfig.UNIT_BORDER_WIDTH > 0f
+            if (drawBorder) {
+                // Draw per-unit (outer border then fill) so overlapping units cast their outer
+                // shadow/border onto units underneath while keeping their own interior clean.
+                unitBorderPaint.color = GameConfig.COLOR_UNIT_BORDER
+                unitBorderPaint.strokeWidth = GameConfig.UNIT_BORDER_WIDTH * 2f * s
+                for (i in 0 until unitList.size) {
+                    val unit = unitList[i]
+                    if (unit.isDead) continue
+                    val ux = toScreenX(unit.position.x)
+                    val uy = toScreenY(unit.position.y)
+                    val shape = GameConfig.getUnitShape(unit.ownerId)
+                    val angle = atan2(unit.velocity.y, unit.velocity.x)
+                    path.reset()
+                    appendUnitShapeToPath(path, ux, uy, unitBaseR, angle, shape)
+                    canvas.drawPath(path, unitBorderPaint)
+                    unitPaint.color = GameConfig.getFaction(unit.ownerId).primaryColor
+                    canvas.drawPath(path, unitPaint)
                 }
-            }
-            for (i in 0 until unitList.size) {
-                val unit = unitList[i]
-                if (unit.isDead) continue
-                val ux = toScreenX(unit.position.x)
-                val uy = toScreenY(unit.position.y)
-                val shape = GameConfig.getUnitShape(unit.ownerId)
-                val angle = atan2(unit.velocity.y, unit.velocity.x)
-                val slot = unit.ownerId.coerceIn(0, factionUnitPaths.lastIndex)
-                factionUnitUsed[slot] = true
-                appendUnitShapeToPath(factionUnitPaths[slot], ux, uy, unitBaseR, angle, shape)
-            }
-            for (slot in factionUnitUsed.indices) {
-                if (factionUnitUsed[slot]) {
-                    unitPaint.color = GameConfig.getFaction(slot).primaryColor
-                    canvas.drawPath(factionUnitPaths[slot], unitPaint)
+            } else {
+                // Batched per faction into 1 GPU drawPath call per faction when border is disabled
+                for (k in factionUnitUsed.indices) {
+                    if (factionUnitUsed[k]) {
+                        factionUnitPaths[k].reset()
+                        factionUnitUsed[k] = false
+                    }
+                }
+                for (i in 0 until unitList.size) {
+                    val unit = unitList[i]
+                    if (unit.isDead) continue
+                    val ux = toScreenX(unit.position.x)
+                    val uy = toScreenY(unit.position.y)
+                    val shape = GameConfig.getUnitShape(unit.ownerId)
+                    val angle = atan2(unit.velocity.y, unit.velocity.x)
+                    val slot = unit.ownerId.coerceIn(0, factionUnitPaths.lastIndex)
+                    factionUnitUsed[slot] = true
+                    appendUnitShapeToPath(factionUnitPaths[slot], ux, uy, unitBaseR, angle, shape)
+                }
+                for (slot in factionUnitUsed.indices) {
+                    if (factionUnitUsed[slot]) {
+                        unitPaint.color = GameConfig.getFaction(slot).primaryColor
+                        canvas.drawPath(factionUnitPaths[slot], unitPaint)
+                    }
                 }
             }
         }
