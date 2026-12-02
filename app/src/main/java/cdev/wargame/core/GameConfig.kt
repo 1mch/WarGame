@@ -108,6 +108,9 @@ object GameConfig {
     const val HUD_PAUSE_BUTTON_ICON_SIZE_DP = 20f
     const val HUD_PAUSE_BUTTON_BG_ALPHA = 0.7f
     const val HUD_PAUSE_BUTTON_TAP_SCALE = 0.80f
+    const val HUD_TIMER_FONT_SIZE_SP = 12f
+    const val HUD_TIMER_RECORD_FONT_SIZE_SP = 8f
+    const val HUD_TIMER_BG_ALPHA = 0.7f
     const val END_LEVEL_MODAL_DELAY_MS = 1500L
     const val MODAL_ANIM_DURATION_MS = 250
     const val MODAL_INITIAL_SCALE = 1.05f

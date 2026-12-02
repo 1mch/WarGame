@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,6 +46,7 @@ fun WarGameRootScreen(
     var activeTab by remember { mutableIntStateOf(engine.activeMenuTab) }
     var isSettingsOpen by remember { mutableStateOf(false) }
     var powerCounts by remember { mutableStateOf(engine.getFactionPowerCounts()) }
+    var levelElapsedMs by remember { mutableLongStateOf(engine.levelElapsedMs) }
 
     // Periodic sync with GameEngine state
     LaunchedEffect(uiTickTrigger) {
@@ -54,6 +56,7 @@ fun WarGameRootScreen(
             isPaused = engine.isPaused
             if (screenState == ScreenState.PLAYING) {
                 powerCounts = engine.getFactionPowerCounts()
+                levelElapsedMs = engine.levelElapsedMs
             }
             delay(80L)
         }
@@ -171,6 +174,7 @@ fun WarGameRootScreen(
                 gameStatus = gameStatus,
                 isPaused = isPaused,
                 powerCounts = powerCounts,
+                levelElapsedMs = levelElapsedMs,
                 onHome = {
                     hostView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     engine.soundManager.playDragSelect()

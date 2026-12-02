@@ -101,6 +101,9 @@ class GameEngine(
     @Volatile var currentLevelIndex: Int = 1
     @Volatile var levelGeneration: Int = 0
     @Volatile var levelName: String = "Operation"
+    @Volatile var levelElapsedMs: Long = 0L
+    @Volatile var lastRunWasNewRecord: Boolean = false
+    private var levelElapsedFloatMs: Float = 0f
     @Volatile var debugFps: Int = 0
     @Volatile var debugAvgFps1s: Int = 0
     @Volatile var debugFrameTimeMs: Float = 0f
@@ -159,6 +162,9 @@ class GameEngine(
             status = GameStatus.RUNNING
             isPaused = false
             isSettingsModalOpen = false
+            levelElapsedFloatMs = 0f
+            levelElapsedMs = 0L
+            lastRunWasNewRecord = false
 
             if (startPlaying) {
                 screenState = ScreenState.PLAYING
@@ -280,6 +286,12 @@ class GameEngine(
                 }
                 particleSystem.update(dtMs)
                 return
+            }
+
+            // 1. Update level elapsed timer (only while actively playing and running)
+            if (status == GameStatus.RUNNING) {
+                levelElapsedFloatMs += dtMs
+                levelElapsedMs = levelElapsedFloatMs.toLong()
             }
 
             // 1. Update bases (regeneration & unit dispatching)

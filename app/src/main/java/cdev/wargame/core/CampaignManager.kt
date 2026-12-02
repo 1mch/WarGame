@@ -90,7 +90,39 @@ class CampaignManager(context: Context) {
 
     val maxCampaignLevels: Int = 10
 
-    fun completeLevel(levelIndex: Int) {
+    var lastCompletionTimeMs: Long = 0L
+        private set
+    var lastCompletionWasRecord: Boolean = false
+        private set
+
+    fun getBestTimeMs(levelIndex: Int): Long? {
+        val v = prefs.getLong("best_time_level_$levelIndex", -1L)
+        return if (v > 0L) v else null
+    }
+
+    /**
+     * Records a completion time for [levelIndex]. Returns true if this is a new best record.
+     */
+    fun recordLevelTime(levelIndex: Int, elapsedMs: Long): Boolean {
+        if (elapsedMs <= 0L) return false
+        val prev = getBestTimeMs(levelIndex)
+        val isNewRecord = prev == null || elapsedMs < prev
+        if (isNewRecord) {
+            prefs.edit().putLong("best_time_level_$levelIndex", elapsedMs).apply()
+        }
+        return isNewRecord
+    }
+
+    fun formatTimeMs(ms: Long): String {
+        val safeMs = ms.coerceAtLeast(0L)
+        val totalSeconds = safeMs / 1000L
+        val minutes = totalSeconds / 60L
+        val seconds = totalSeconds % 60L
+        val tenths = (safeMs % 1000L) / 100L
+        return String.format(Locale.US, "%02d:%02d.%d", minutes, seconds, tenths)
+    }
+
+    fun completeLevel(levelIndex: Int, elapsedMs: Long = 0L): Boolean {
         winsCount++
         totalMatches++
         winStreak++
@@ -108,9 +140,13 @@ class CampaignManager(context: Context) {
         lastCreditsReward = earnedCredits
         lastGemsReward = earnedGems
 
+        lastCompletionTimeMs = elapsedMs
+        lastCompletionWasRecord = recordLevelTime(levelIndex, elapsedMs)
+
         if (levelIndex >= unlockedLevel && unlockedLevel < maxCampaignLevels) {
             unlockedLevel = levelIndex + 1
         }
+        return lastCompletionWasRecord
     }
 
     fun recordDefeat(levelIndex: Int) {

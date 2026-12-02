@@ -2,14 +2,19 @@ package cdev.wargame.ui.screens
 
 import android.content.res.Resources
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import cdev.wargame.R
 import cdev.wargame.core.CampaignManager
@@ -54,15 +60,17 @@ fun GameHudScreen(
     gameStatus: GameStatus,
     isPaused: Boolean,
     powerCounts: Map<Int, Int>,
+    levelElapsedMs: Long,
     onHome: () -> Unit,
     onRestart: () -> Unit,
     onTogglePause: () -> Unit,
     onNextMission: () -> Unit
 ) {
     val notchInsets = rememberSafeNotchInsets(minTop = 14.dp)
+    val bestTimeMs = campaignManager.getBestTimeMs(engine.currentLevelIndex)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Top HUD: Full-width FactionPowerBar + single Pause button underneath
+        // Top HUD: Full-width FactionPowerBar + Timer on left & Pause button on right underneath
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -71,8 +79,7 @@ fun GameHudScreen(
                     start = notchInsets.start + 14.dp,
                     end = notchInsets.end + 14.dp
                 )
-                .align(Alignment.TopCenter),
-            horizontalAlignment = Alignment.End
+                .align(Alignment.TopCenter)
         ) {
             FactionPowerBar(
                 powerCounts = powerCounts,
@@ -82,10 +89,20 @@ fun GameHudScreen(
                     .height(GameConfig.POWER_BAR_HEIGHT_DP.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
-            HudIconButton(
-                iconRes = R.drawable.ic_pause,
-                onClick = onTogglePause
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                LevelTimerBadge(
+                    elapsedText = campaignManager.formatTimeMs(levelElapsedMs),
+                    bestText = bestTimeMs?.let { campaignManager.formatTimeMs(it) }
+                )
+                HudIconButton(
+                    iconRes = R.drawable.ic_pause,
+                    onClick = onTogglePause
+                )
+            }
         }
 
         // Pause Modal (Restart Level / End Level / Resume)
@@ -151,6 +168,27 @@ fun GameHudScreen(
                     fontSize = 11.5.sp,
                     textAlign = TextAlign.Center
                 )
+                if (isWin) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    val timeStr = campaignManager.formatTimeMs(levelElapsedMs)
+                    val isRecord = engine.lastRunWasNewRecord
+                    Text(
+                        text = if (isRecord) "$timeStr  •  NEW RECORD" else timeStr,
+                        color = if (isRecord) WarGameColors.Gold else Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    if (!isRecord && bestTimeMs != null) {
+                        Text(
+                            text = "BEST ${campaignManager.formatTimeMs(bestTimeMs)}",
+                            color = WarGameColors.Gold.copy(alpha = 0.85f),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(18.dp))
 
                 if (isWin) {
@@ -181,6 +219,55 @@ fun GameHudScreen(
                     iconRes = R.drawable.ic_home,
                     onClick = onHome,
                     modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LevelTimerBadge(
+    elapsedText: String,
+    bestText: String?,
+    modifier: Modifier = Modifier
+) {
+    // No pointerInput / clickable modifiers so all touch events pass straight through to the game surface
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.Start
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(Color(0xFF000000).copy(alpha = GameConfig.HUD_TIMER_BG_ALPHA))
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+        ) {
+            Text(
+                text = elapsedText,
+                color = Color.White,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                fontSize = GameConfig.HUD_TIMER_FONT_SIZE_SP.sp,
+                fontWeight = FontWeight.Black,
+                lineHeight = 1.em,
+                letterSpacing = 0.4.sp
+            )
+        }
+        if (bestText != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color(0xFF000000).copy(alpha = GameConfig.HUD_TIMER_BG_ALPHA))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = "#$bestText",
+                    color = WarGameColors.Gold,
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                    fontSize = GameConfig.HUD_TIMER_RECORD_FONT_SIZE_SP.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 1.em,
+                    letterSpacing = 0.2.sp
                 )
             }
         }
