@@ -145,6 +145,16 @@ class CanvasRenderer {
         typeface = Typeface.MONOSPACE
         textAlign = Paint.Align.LEFT
     }
+    private val notifBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val notifBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+    }
+    private val notifTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+    }
 
     private val arcRect = RectF()
     private val path = Path()
@@ -153,6 +163,7 @@ class CanvasRenderer {
 
     fun setTypeface(typeface: Typeface) {
         textPaint.typeface = typeface
+        notifTextPaint.typeface = typeface
     }
 
     fun resize(w: Int, h: Int) {
@@ -862,6 +873,67 @@ class CanvasRenderer {
             val textY = by - (textPaint.descent() + textPaint.ascent()) / 2
             canvas.drawText("${base.unitCount}", bx, textY, textPaint)
             textPaint.clearShadowLayer()
+        }
+
+        // 11. Floating In-Game Notifications (rendered above everything including bases)
+        renderNotifications(canvas, engine)
+    }
+
+    private fun renderNotifications(canvas: Canvas, engine: GameEngine) {
+        if (!GameConfig.NOTIFICATIONS_ENABLED || engine.notifications.notifications.isEmpty()) return
+        for (notif in engine.notifications.notifications) {
+            if (!notif.isVisible) continue
+            val alphaFrac = notif.currentAlphaFraction
+            if (alphaFrac <= 0f) continue
+
+            val scaleMul = notif.currentScale
+            val nx = toScreenX(notif.position.x)
+            val ny = toScreenY(notif.position.y)
+
+            notifTextPaint.textSize = (notif.textSize * s * scaleMul).coerceAtLeast(1f)
+            notifTextPaint.isFakeBoldText = notif.bold
+            val textW = notifTextPaint.measureText(notif.text)
+            val fm = notifTextPaint.fontMetrics
+            val textH = fm.descent - fm.ascent
+
+            val padX = notif.paddingX * s * scaleMul
+            val padY = notif.paddingY * s * scaleMul
+            val halfW = textW * 0.5f + padX
+            val halfH = textH * 0.5f + padY
+            arcRect.set(nx - halfW, ny - halfH, nx + halfW, ny + halfH)
+
+            val bgAlpha = (255f * notif.backgroundAlpha.coerceIn(0f, 1f) * alphaFrac).toInt().coerceIn(0, 255)
+            val textAlpha = (255f * alphaFrac).toInt().coerceIn(0, 255)
+            val cr = if (notif.roundedCorners) notif.cornerRadius * s * scaleMul else 0f
+
+            if (bgAlpha > 0) {
+                notifBgPaint.color = notif.backgroundColor
+                notifBgPaint.alpha = bgAlpha
+                if (cr > 0f) {
+                    canvas.drawRoundRect(arcRect, cr, cr, notifBgPaint)
+                } else {
+                    canvas.drawRect(arcRect, notifBgPaint)
+                }
+            }
+
+            val bColor = notif.borderColor
+            if (bColor != null && notif.borderWidth > 0f && textAlpha > 0) {
+                notifBorderPaint.color = bColor
+                notifBorderPaint.alpha = textAlpha
+                notifBorderPaint.strokeWidth = notif.borderWidth * s * scaleMul
+                if (cr > 0f) {
+                    canvas.drawRoundRect(arcRect, cr, cr, notifBorderPaint)
+                } else {
+                    canvas.drawRect(arcRect, notifBorderPaint)
+                }
+            }
+
+            if (textAlpha > 0) {
+                notifTextPaint.color = notif.textColor
+                notifTextPaint.alpha = textAlpha
+                val textY = ny - (fm.descent + fm.ascent) * 0.5f
+                canvas.drawText(notif.text, nx, textY, notifTextPaint)
+            }
         }
     }
 

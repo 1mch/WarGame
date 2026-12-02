@@ -5,6 +5,7 @@ import cdev.wargame.ai.AiAgent
 import cdev.wargame.ai.AiTactic
 import cdev.wargame.audio.SoundManager
 import cdev.wargame.effects.FeedbackRingSystem
+import cdev.wargame.effects.NotificationSystem
 import cdev.wargame.effects.ParticleSystem
 import cdev.wargame.effects.Residuals
 import cdev.wargame.entities.Base
@@ -48,7 +49,8 @@ class GameEngine(
     val soundManager: SoundManager = SoundManager(),
     val particleSystem: ParticleSystem = ParticleSystem(),
     val residuals: Residuals = Residuals(),
-    val feedbackRings: FeedbackRingSystem = FeedbackRingSystem()
+    val feedbackRings: FeedbackRingSystem = FeedbackRingSystem(),
+    val notifications: NotificationSystem = NotificationSystem()
 ) {
     val stateLock = Any()
     val collisionSystem = CollisionSystem(
@@ -149,6 +151,7 @@ class GameEngine(
             particleSystem.clear()
             residuals.clear()
             feedbackRings.clear()
+            notifications.clear()
             dragState.reset()
             status = GameStatus.RUNNING
             isPaused = false
@@ -326,10 +329,11 @@ class GameEngine(
                 blockGridDirty = true
             }
 
-            // 5. Update particle effects, residuals, feedback rings & rotating obstacles
+            // 5. Update particle effects, residuals, feedback rings, notifications & rotating obstacles
             particleSystem.update(dtMs)
             residuals.update(dtMs)
             feedbackRings.update(dtMs)
+            notifications.update(dtMs)
             for (i in 0 until obstacles.size) {
                 obstacles[i].update(dtSec)
             }

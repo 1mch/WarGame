@@ -7,6 +7,8 @@ import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
 import cdev.wargame.core.GameStatus
 import cdev.wargame.core.ScreenState
+import cdev.wargame.core.Vector2
+import cdev.wargame.effects.GameNotification
 import cdev.wargame.entities.Base
 import kotlin.math.max
 
@@ -65,12 +67,13 @@ class GameInputHandler(
                         if (target != null) {
                             var dispatchedAny = false
                             var blockedAny = false
+                            var totalSentUnits = 0
                             for (startBase in engine.dragState.startBases) {
                                 if (startBase !== target && startBase.unitCount > 0) {
                                     if (engine.isBaseConnectionBlocked(startBase, target)) {
                                         blockedAny = true
                                     } else {
-                                        startBase.sendUnitsTo(target, ratio = 1.0f)
+                                        totalSentUnits += startBase.sendUnitsTo(target, ratio = 1.0f)
                                         dispatchedAny = true
                                     }
                                 }
@@ -78,6 +81,29 @@ class GameInputHandler(
                             if (dispatchedAny) {
                                 engine.soundManager.playUnitsDispatched()
                                 v.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                if (GameConfig.DISPATCH_NOTIF_ENABLED && totalSentUnits > 0) {
+                                    engine.notifications.spawn(
+                                        GameNotification(
+                                            text = "+$totalSentUnits",
+                                            startX = target.position.x,
+                                            startY = target.position.y - target.radius - GameConfig.DISPATCH_NOTIF_OFFSET_Y,
+                                            backgroundColor = GameConfig.COLOR_DISPATCH_NOTIF_BG,
+                                            textColor = GameConfig.COLOR_DISPATCH_NOTIF_TEXT,
+                                            textSize = GameConfig.DISPATCH_NOTIF_TEXT_SIZE,
+                                            roundedCorners = GameConfig.DISPATCH_NOTIF_ROUNDED,
+                                            cornerRadius = GameConfig.DISPATCH_NOTIF_CORNER_RADIUS,
+                                            paddingX = GameConfig.DISPATCH_NOTIF_PADDING_X,
+                                            paddingY = GameConfig.DISPATCH_NOTIF_PADDING_Y,
+                                            velocity = Vector2(0f, GameConfig.DISPATCH_NOTIF_VELOCITY_Y),
+                                            friction = GameConfig.DISPATCH_NOTIF_FRICTION,
+                                            holdDurationMs = GameConfig.DISPATCH_NOTIF_HOLD_MS,
+                                            fadeDurationMs = GameConfig.DISPATCH_NOTIF_FADE_MS,
+                                            backgroundAlpha = GameConfig.DISPATCH_NOTIF_BG_ALPHA,
+                                            borderColor = GameConfig.COLOR_DISPATCH_NOTIF_BORDER,
+                                            borderWidth = GameConfig.DISPATCH_NOTIF_BORDER_WIDTH
+                                        )
+                                    )
+                                }
                             } else if (blockedAny) {
                                 engine.soundManager.playBaseHit()
                                 v.performHapticFeedback(HapticFeedbackConstants.REJECT)

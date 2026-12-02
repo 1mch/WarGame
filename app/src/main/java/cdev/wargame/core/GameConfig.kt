@@ -275,6 +275,30 @@ object GameConfig {
     const val BASE_CAPTURE_SHAKE_INTENSITY = 2.2f
     const val BASE_CAPTURE_SHAKE_DURATION_MS = 180f
 
+    // Floating in-game notifications parameters
+    const val NOTIFICATIONS_ENABLED = true
+    const val NOTIFICATION_MAX_COUNT = 60
+    const val NOTIFICATION_POP_IN_MS = 120f
+    const val NOTIFICATION_START_SCALE = 0.72f
+
+    // Unit-dispatch floating notification (pops upward above the target base)
+    const val DISPATCH_NOTIF_ENABLED = true
+    const val DISPATCH_NOTIF_OFFSET_Y = 14.0f // Extra logical gap above target.radius
+    const val DISPATCH_NOTIF_TEXT_SIZE = 10.5f
+    const val DISPATCH_NOTIF_ROUNDED = true
+    const val DISPATCH_NOTIF_CORNER_RADIUS = 8.0f
+    const val DISPATCH_NOTIF_PADDING_X = 12.0f
+    const val DISPATCH_NOTIF_PADDING_Y = 6.5f
+    const val DISPATCH_NOTIF_VELOCITY_Y = -65.0f
+    const val DISPATCH_NOTIF_FRICTION = 2.5f
+    const val DISPATCH_NOTIF_HOLD_MS = 500f
+    const val DISPATCH_NOTIF_FADE_MS = 500f
+    const val DISPATCH_NOTIF_BG_ALPHA = 1.0f
+    const val DISPATCH_NOTIF_BORDER_WIDTH = 0.0f
+    val COLOR_DISPATCH_NOTIF_BG = Color.parseColor("#252525")
+    val COLOR_DISPATCH_NOTIF_TEXT = Color.parseColor("#ffffff")
+    val COLOR_DISPATCH_NOTIF_BORDER = Color.parseColor("#FFC629")
+
     // Visual colors & battlefield background dot-grid (cut out around bases/obstacles, tinted near owned bases)
     val COLOR_BACKGROUND = Color.parseColor("#141414")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)

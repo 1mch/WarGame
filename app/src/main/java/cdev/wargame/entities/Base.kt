@@ -161,11 +161,12 @@ class Base(
         return inside
     }
 
-    fun sendUnitsTo(target: Base, ratio: Float = 1.0f) {
-        if (unitCount <= 0 || target === this) return
+    fun sendUnitsTo(target: Base, ratio: Float = 1.0f): Int {
+        if (unitCount <= 0 || target === this) return 0
         val amount = (unitCount * ratio).toInt().coerceAtLeast(1)
         targetBase = target
         sendingUnitsCount += amount
         spawnTimer = GameConfig.SPAWN_INTERVAL_MS.toFloat() // First unit leaves immediately
+        return amount
     }
 }
