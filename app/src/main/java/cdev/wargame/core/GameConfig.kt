@@ -214,6 +214,16 @@ object GameConfig {
     val COLOR_DESTRUCTIBLE_BLOCK_FILL = Color.parseColor("#49505a")
     val COLOR_DESTRUCTIBLE_BLOCK_STROKE = Color.parseColor("#94A3B8")
 
+    // Destructible blocks level-start appear animation ("auto" = random or directional wave, "random", "wave")
+    const val DESTRUCTIBLE_INTRO_ENABLED = true
+    const val DESTRUCTIBLE_INTRO_MODE = "auto"
+    const val DESTRUCTIBLE_INTRO_START_DELAY_MS = 100f // Overall initial delay before reveal starts
+    const val DESTRUCTIBLE_INTRO_SPREAD_MS = 2500f // Overall wave / random spread duration
+    const val DESTRUCTIBLE_INTRO_BLOCK_DELAY_MIN_MS = 0f // Extra per-block random delay min
+    const val DESTRUCTIBLE_INTRO_BLOCK_DELAY_MAX_MS = 180f // Extra per-block random delay max
+    const val DESTRUCTIBLE_INTRO_POP_DURATION_MIN_MS = 280f // Per-block pop-in duration min
+    const val DESTRUCTIBLE_INTRO_POP_DURATION_MAX_MS = 950f // Per-block pop-in duration max
+
     // Living background particle parameters
     const val BG_PARTICLE_COUNT = 35
     const val BG_PARTICLE_MIN_SIZE = 1.4f

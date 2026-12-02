@@ -24,6 +24,12 @@ class DestructibleBlock(
     var hp: Int = maxHp.coerceAtLeast(1)
     var isDestroyed: Boolean = false
 
+    // Level-start gradual reveal animation state
+    var introDelayMs: Float = 0f
+    var introPopDurationMs: Float = GameConfig.DESTRUCTIBLE_INTRO_POP_DURATION_MIN_MS
+    private var introElapsedMs: Float = 0f
+    var introDone: Boolean = !GameConfig.DESTRUCTIBLE_INTRO_ENABLED
+
     private val angleRad: Float = (angleDeg * PI / 180.0).toFloat()
     private val cosA: Float = cos(angleRad)
     private val sinA: Float = sin(angleRad)
@@ -41,6 +47,37 @@ class DestructibleBlock(
 
     val currentHalfSize: Float
         get() = halfSize * currentScale
+
+    val introScale: Float
+        get() {
+            if (introDone) return 1f
+            val activeMs = introElapsedMs - introDelayMs
+            if (activeMs <= 0f) return 0f
+            val popDur = introPopDurationMs.coerceAtLeast(1f)
+            val t = (activeMs / popDur).coerceIn(0f, 1f)
+            // Subtle easeOutBack pop-in
+            val c1 = 1.4f
+            val c3 = c1 + 1f
+            val u = t - 1f
+            return (1f + c3 * u * u * u + c1 * u * u).coerceAtLeast(0f)
+        }
+
+    val renderScale: Float
+        get() = currentScale * introScale
+
+    val renderHalfSize: Float
+        get() = halfSize * renderScale
+
+    fun updateIntro(dtMs: Float): Boolean {
+        if (introDone) return true
+        introElapsedMs += dtMs
+        val total = introDelayMs + introPopDurationMs.coerceAtLeast(1f)
+        if (introElapsedMs >= total) {
+            introDone = true
+            return true
+        }
+        return false
+    }
 
     /**
      * Applies 1 hit from a colliding unit. Returns true if the block is destroyed.

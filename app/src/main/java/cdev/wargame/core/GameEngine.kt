@@ -17,6 +17,8 @@ import cdev.wargame.levels.LevelData
 import cdev.wargame.levels.LevelLoader
 import cdev.wargame.physics.CollisionSystem
 import cdev.wargame.physics.SpatialGrid
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 enum class GameStatus {
@@ -72,6 +74,7 @@ class GameEngine(
     private val unitGrid = SpatialGrid<Unit>(cellSize = 20f)
     private val blockGrid = SpatialGrid<DestructibleBlock>(cellSize = 20f)
     private var blockGridDirty: Boolean = true
+    private var destructibleIntroActive: Boolean = false
 
     @Volatile var screenState: ScreenState = ScreenState.MAIN_MENU
     var activeMenuTab: Int = 2 // 0 = TECH, 1 = SHOP, 2 = HOME, 3 = PROFILE, 4 = ARMORY
@@ -231,6 +234,7 @@ class GameEngine(
                     )
                 }
             }
+            setupDestructibleBlockIntro()
 
             // Instantiate AI agents for all enemy factions present with distinct random tactics
             val enemyOwnerIds = bases.map { it.ownerId }.filter { it > 1 }.distinct()
@@ -337,6 +341,17 @@ class GameEngine(
             for (i in 0 until obstacles.size) {
                 obstacles[i].update(dtSec)
             }
+            if (destructibleIntroActive) {
+                var allDone = true
+                for (i in 0 until destructibleBlocks.size) {
+                    if (!destructibleBlocks[i].updateIntro(dtMs)) {
+                        allDone = false
+                    }
+                }
+                if (allDone) {
+                    destructibleIntroActive = false
+                }
+            }
 
             // Update subtle camera shake
             if (shakeRemainingMs > 0f) {
@@ -409,6 +424,68 @@ class GameEngine(
         }
         shakeDurationMs = durationMs.coerceAtLeast(shakeRemainingMs)
         shakeRemainingMs = shakeDurationMs
+    }
+
+    /**
+     * Assigns level-start reveal delays to all [destructibleBlocks] either randomly
+     * or as a directional wave sweeping from a random angle.
+     */
+    private fun setupDestructibleBlockIntro() {
+        val count = destructibleBlocks.size
+        if (!GameConfig.DESTRUCTIBLE_INTRO_ENABLED || count == 0) {
+            destructibleIntroActive = false
+            for (i in 0 until count) {
+                destructibleBlocks[i].introDone = true
+            }
+            return
+        }
+
+        val startDelay = GameConfig.DESTRUCTIBLE_INTRO_START_DELAY_MS.coerceAtLeast(0f)
+        val spread = GameConfig.DESTRUCTIBLE_INTRO_SPREAD_MS.coerceAtLeast(0f)
+        val minBlockDelay = GameConfig.DESTRUCTIBLE_INTRO_BLOCK_DELAY_MIN_MS.coerceAtLeast(0f)
+        val maxBlockDelay = GameConfig.DESTRUCTIBLE_INTRO_BLOCK_DELAY_MAX_MS.coerceAtLeast(minBlockDelay)
+        val blockDelaySpan = maxBlockDelay - minBlockDelay
+        val minPopDur = GameConfig.DESTRUCTIBLE_INTRO_POP_DURATION_MIN_MS.coerceAtLeast(1f)
+        val maxPopDur = GameConfig.DESTRUCTIBLE_INTRO_POP_DURATION_MAX_MS.coerceAtLeast(minPopDur)
+        val popDurSpan = maxPopDur - minPopDur
+        val useWave = when (GameConfig.DESTRUCTIBLE_INTRO_MODE.lowercase()) {
+            "wave" -> true
+            "random" -> false
+            else -> Random.nextBoolean()
+        }
+
+        if (!useWave) {
+            for (i in 0 until count) {
+                val b = destructibleBlocks[i]
+                val extraBlockDelay = minBlockDelay + Random.nextFloat() * blockDelaySpan
+                b.introDelayMs = startDelay + Random.nextFloat() * spread + extraBlockDelay
+                b.introPopDurationMs = minPopDur + Random.nextFloat() * popDurSpan
+                b.introDone = false
+            }
+        } else {
+            val angle = Random.nextFloat() * (Math.PI.toFloat() * 2f)
+            val dirX = cos(angle)
+            val dirY = sin(angle)
+            var minProj = Float.MAX_VALUE
+            var maxProj = -Float.MAX_VALUE
+            for (i in 0 until count) {
+                val pos = destructibleBlocks[i].position
+                val proj = pos.x * dirX + pos.y * dirY
+                if (proj < minProj) minProj = proj
+                if (proj > maxProj) maxProj = proj
+            }
+            val span = (maxProj - minProj).coerceAtLeast(1f)
+            for (i in 0 until count) {
+                val b = destructibleBlocks[i]
+                val proj = b.position.x * dirX + b.position.y * dirY
+                val norm = ((proj - minProj) / span).coerceIn(0f, 1f)
+                val extraBlockDelay = minBlockDelay + Random.nextFloat() * blockDelaySpan
+                b.introDelayMs = startDelay + norm * spread + extraBlockDelay
+                b.introPopDurationMs = minPopDur + Random.nextFloat() * popDurSpan
+                b.introDone = false
+            }
+        }
+        destructibleIntroActive = true
     }
 
     /**

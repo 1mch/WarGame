@@ -779,10 +779,11 @@ class CanvasRenderer {
             for (i in 0 until blocks.size) {
                 val block = blocks[i]
                 if (block.isDestroyed) continue
+                val hs = toScreenRadius(block.renderHalfSize)
+                if (hs <= 0.1f) continue
                 hasAnyBlock = true
                 val bx = toScreenX(block.position.x)
                 val by = toScreenY(block.position.y)
-                val hs = toScreenRadius(block.currentHalfSize)
 
                 if (block.angleDeg != 0f) {
                     val rad = block.angleDeg * degToRad
@@ -798,7 +799,7 @@ class CanvasRenderer {
                     path.lineTo(bx - dx2, by - dy2)
                     path.close()
                 } else if (baseCornerR > 0f) {
-                    val cr = baseCornerR * block.currentScale
+                    val cr = baseCornerR * block.renderScale
                     arcRect.set(bx - hs, by - hs, bx + hs, by + hs)
                     path.addRoundRect(arcRect, cr, cr, Path.Direction.CW)
                 } else {
