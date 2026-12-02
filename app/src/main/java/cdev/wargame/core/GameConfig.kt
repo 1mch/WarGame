@@ -276,7 +276,7 @@ object GameConfig {
     const val BASE_CAPTURE_SHAKE_DURATION_MS = 180f
 
     // Visual colors & battlefield background dot-grid (cut out around bases/obstacles, tinted near owned bases)
-    val COLOR_BACKGROUND = Color.parseColor("#1a1a1a")
+    val COLOR_BACKGROUND = Color.parseColor("#141414")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)
     const val BG_DOT_COLUMNS = 35 // Number of dots across logical screen width
     const val BG_DOT_GRID_SPACING = LOGICAL_WIDTH / BG_DOT_COLUMNS
@@ -293,7 +293,7 @@ object GameConfig {
     val COLOR_GOLD = Color.parseColor("#FFC629")
 
     val FACTIONS = mapOf(
-        0 to Faction(0, "Neutral", Color.parseColor("#64748B"), Color.parseColor("#94A3B8"), Color.parseColor("#334155"), UnitShape.TRIANGLE),
+        0 to Faction(0, "Neutral", Color.parseColor("#303336"), Color.parseColor("#303336"), Color.parseColor("#303336"), UnitShape.TRIANGLE),
         1 to Faction(1, "Player", Color.parseColor("#FFC629"), Color.parseColor("#FFC629"), Color.parseColor("#FFC629"), UnitShape.TRIANGLE),
         2 to Faction(2, "Pink", Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), UnitShape.TRIANGLE),
         3 to Faction(3, "Purple", Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), UnitShape.TRIANGLE),
