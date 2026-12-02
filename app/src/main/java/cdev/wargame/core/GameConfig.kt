@@ -314,6 +314,12 @@ object GameConfig {
     const val BG_DOT_BASE_TINT_MAX_ALPHA = 95 // Max alpha of tinted dots closest to an owned base
     const val BG_DOT_BASE_SCALE_MAX_UNITS = 100f // Unit count in base for maximum dot enlargement (0 units = 0%)
     const val BG_DOT_BASE_SCALE_MAX_ADD = 2.0f // Max extra scale fraction (+1.0f = +100% size at max units right next to base)
+    const val BG_DOT_PULSE_ENABLED = true // Subtle random background dots gently scale up and back down
+    const val BG_DOT_PULSE_MAX_ACTIVE = 14
+    const val BG_DOT_PULSE_SPAWN_INTERVAL_MS = 180L
+    const val BG_DOT_PULSE_DURATION_MS = 1400f
+    const val BG_DOT_PULSE_SCALE_ADD = 1.6f // Max extra scale fraction at pulse peak (sin curve 0 -> 1 -> 0)
+    const val BG_DOT_PULSE_ALPHA_BOOST = 42 // Extra alpha added at pulse peak for subtle shimmer
     val COLOR_GOLD = Color.parseColor("#FFC629")
 
     val FACTIONS = mapOf(

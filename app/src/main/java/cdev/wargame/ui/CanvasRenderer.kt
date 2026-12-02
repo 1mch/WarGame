@@ -63,6 +63,14 @@ class CanvasRenderer {
     private var cachedScreenCamY: Float = Float.NaN
     private var cachedScreenScale: Float = Float.NaN
 
+    // Pool for subtle randomly pulsing background dots (zero per-frame allocations)
+    private val pulseDotX = FloatArray(GameConfig.BG_DOT_PULSE_MAX_ACTIVE)
+    private val pulseDotY = FloatArray(GameConfig.BG_DOT_PULSE_MAX_ACTIVE)
+    private val pulseDotStartMs = LongArray(GameConfig.BG_DOT_PULSE_MAX_ACTIVE)
+    private val pulseDotDurationMs = FloatArray(GameConfig.BG_DOT_PULSE_MAX_ACTIVE)
+    private var nextDotPulseSpawnMs: Long = 0L
+    private val dotPulseRandom = java.util.Random()
+
     private val baseFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val baseRingBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val baseRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -198,7 +206,7 @@ class CanvasRenderer {
 
         // 2..8. Render Warped Dot-Grid Background + 2D Battlefield Elements
         synchronized(engine.stateLock) {
-            renderBackgroundDots(canvas, engine)
+            renderBackgroundDots(canvas, engine, now)
             renderGameElements(canvas, engine, now)
         }
 
@@ -215,7 +223,7 @@ class CanvasRenderer {
      * Grouping into far dots + per-(base, band) rings happens once per level load; screen coordinates
      * are re-projected only when camera moves.
      */
-    private fun renderBackgroundDots(canvas: Canvas, engine: GameEngine) {
+    private fun renderBackgroundDots(canvas: Canvas, engine: GameEngine, now: Long) {
         if (cachedDotLevelGen != engine.levelGeneration || cachedDotWidth != width || cachedDotHeight != height) {
             rebuildWarpedDotGrid(engine)
         }
@@ -312,6 +320,61 @@ class CanvasRenderer {
                 canvas.drawPoints(baseBandScreen[bucketKey], 0, count * 2, dotGridPaint)
             }
         }
+
+        // 3. Subtle random pulsing dots (grow smoothly and shrink back to normal)
+        if (GameConfig.BG_DOT_PULSE_ENABLED && farDotCount > 0) {
+            if (now >= nextDotPulseSpawnMs) {
+                val interval = GameConfig.BG_DOT_PULSE_SPAWN_INTERVAL_MS.coerceAtLeast(30L)
+                nextDotPulseSpawnMs = now + (interval * (0.6f + dotPulseRandom.nextFloat() * 0.8f)).toLong()
+                // Find a free slot in the pool
+                for (slot in pulseDotStartMs.indices) {
+                    if (pulseDotStartMs[slot] == 0L) {
+                        // Pick a random far dot that is currently visible on screen
+                        for (attempt in 0 until 6) {
+                            val idx = dotPulseRandom.nextInt(farDotCount)
+                            val lx = farDotLogical[idx * 2]
+                            val ly = farDotLogical[idx * 2 + 1]
+                            val sx = toScreenX(lx)
+                            val sy = toScreenY(ly)
+                            if (sx in 0f..width.toFloat() && sy in 0f..height.toFloat()) {
+                                pulseDotX[slot] = lx
+                                pulseDotY[slot] = ly
+                                pulseDotStartMs[slot] = now
+                                pulseDotDurationMs[slot] =
+                                    GameConfig.BG_DOT_PULSE_DURATION_MS * (0.8f + dotPulseRandom.nextFloat() * 0.4f)
+                                break
+                            }
+                        }
+                        break
+                    }
+                }
+            }
+
+            val baseRed = Color.red(baseColor)
+            val baseGreen = Color.green(baseColor)
+            val baseBlue = Color.blue(baseColor)
+            val baseAlphaInt = Color.alpha(baseColor)
+            val alphaBoost = GameConfig.BG_DOT_PULSE_ALPHA_BOOST
+            val pulseScaleAdd = GameConfig.BG_DOT_PULSE_SCALE_ADD
+
+            for (slot in pulseDotStartMs.indices) {
+                val startMs = pulseDotStartMs[slot]
+                if (startMs == 0L) continue
+                val dur = pulseDotDurationMs[slot].coerceAtLeast(1f)
+                val t = (now - startMs).toFloat() / dur
+                if (t >= 1f || t < 0f) {
+                    pulseDotStartMs[slot] = 0L
+                    continue
+                }
+                val wave = sin(t * Math.PI).toFloat()
+                val sx = toScreenX(pulseDotX[slot])
+                val sy = toScreenY(pulseDotY[slot])
+                val a = (baseAlphaInt + alphaBoost * wave).toInt().coerceIn(0, 255)
+                dotGridPaint.color = Color.argb(a, baseRed, baseGreen, baseBlue)
+                dotGridPaint.strokeWidth = (baseDotPx * (1f + pulseScaleAdd * wave)).coerceAtLeast(1f)
+                canvas.drawPoint(sx, sy, dotGridPaint)
+            }
+        }
     }
 
     private fun rebuildWarpedDotGrid(engine: GameEngine) {
@@ -321,6 +384,9 @@ class CanvasRenderer {
         cachedScreenCamX = Float.NaN
         cachedScreenCamY = Float.NaN
         cachedScreenScale = Float.NaN
+        for (i in pulseDotStartMs.indices) {
+            pulseDotStartMs[i] = 0L
+        }
 
         val spacing = GameConfig.BG_DOT_GRID_SPACING.coerceAtLeast(2f)
         val minZoom = min(
