@@ -100,6 +100,30 @@ class CampaignManager(context: Context) {
         return if (v > 0L) v else null
     }
 
+    fun getLevelPlays(levelIndex: Int): Int {
+        return prefs.getInt("level_plays_$levelIndex", 0)
+    }
+
+    fun getLevelWins(levelIndex: Int): Int {
+        return prefs.getInt("level_wins_$levelIndex", 0)
+    }
+
+    fun getLevelWinRatePercent(levelIndex: Int): Int? {
+        val plays = getLevelPlays(levelIndex)
+        if (plays <= 0) return null
+        val wins = getLevelWins(levelIndex)
+        return ((wins.toFloat() / plays.toFloat()) * 100f).toInt().coerceIn(0, 100)
+    }
+
+    private fun incrementLevelStats(levelIndex: Int, won: Boolean) {
+        val plays = getLevelPlays(levelIndex) + 1
+        val wins = getLevelWins(levelIndex) + if (won) 1 else 0
+        prefs.edit()
+            .putInt("level_plays_$levelIndex", plays)
+            .putInt("level_wins_$levelIndex", wins)
+            .apply()
+    }
+
     /**
      * Records a completion time for [levelIndex]. Returns true if this is a new best record.
      */
@@ -142,6 +166,7 @@ class CampaignManager(context: Context) {
 
         lastCompletionTimeMs = elapsedMs
         lastCompletionWasRecord = recordLevelTime(levelIndex, elapsedMs)
+        incrementLevelStats(levelIndex, won = true)
 
         if (levelIndex >= unlockedLevel && unlockedLevel < maxCampaignLevels) {
             unlockedLevel = levelIndex + 1
@@ -157,6 +182,7 @@ class CampaignManager(context: Context) {
         lastCreditsReward = 25
         lastGemsReward = 0
         credits += 25
+        incrementLevelStats(levelIndex, won = false)
     }
 
     fun getWinRatePercent(): Float {

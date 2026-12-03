@@ -17,11 +17,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -40,11 +42,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cdev.wargame.R
 import cdev.wargame.core.CampaignManager
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
 import cdev.wargame.core.ScreenState
 import cdev.wargame.levels.LevelLoader
@@ -658,58 +662,121 @@ private fun LevelSelectSection(
             fontSize = 20.sp,
             letterSpacing = 2.sp
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
-        for ((lvlIdx, lvlTitle) in levelEntries) {
-            val isCurrent = lvlIdx == engine.currentLevelIndex
+        val columns = GameConfig.LEVEL_SELECT_COLUMNS.coerceAtLeast(1)
+        val gap = GameConfig.LEVEL_SELECT_GRID_GAP_DP.dp
+        val rows = levelEntries.chunked(columns)
 
-            WarGameCard(
-                modifier = Modifier
-                    .width(320.dp)
-                    .padding(bottom = 8.dp),
-                backgroundColor = WarGameColors.CardBg,
-                borderColor = if (isCurrent) WarGameColors.Gold else WarGameColors.ButtonSecondaryBorder,
-                borderWidth = if (isCurrent) 1.8.dp else 1.dp,
-                cornerRadius = 8.dp,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-                onClick = {
-                    onSelectLevel(lvlIdx)
-                }
-            ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 360.dp)
+                .padding(horizontal = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            for (rowEntries in rows) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(gap)
                 ) {
-                    Text(
-                        text = lvlTitle,
-                        color = Color.White,
-                        fontSize = 12.5.sp
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = res.getString(R.string.sector_deploy),
-                            color = WarGameColors.Green,
-                            fontSize = 11.sp
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Icon(
-                            painter = painterResource(R.drawable.ic_play),
-                            contentDescription = null,
-                            tint = WarGameColors.Green,
-                            modifier = Modifier.size(12.dp)
-                        )
+                    for ((lvlIdx, lvlTitle) in rowEntries) {
+                        val isCurrent = lvlIdx == engine.currentLevelIndex
+                        val bestMs = campaignManager.getBestTimeMs(lvlIdx)
+                        val plays = campaignManager.getLevelPlays(lvlIdx)
+                        val winRate = campaignManager.getLevelWinRatePercent(lvlIdx)
+                        val rateColor = when {
+                            winRate == null -> WarGameColors.TextMuted
+                            winRate >= 60 -> WarGameColors.Green
+                            winRate >= 30 -> WarGameColors.Gold
+                            else -> WarGameColors.Danger
+                        }
+
+                        WarGameCard(
+                            modifier = Modifier.weight(1f),
+                            backgroundColor = WarGameColors.CardBg,
+                            borderColor = if (isCurrent) WarGameColors.Gold else WarGameColors.ButtonSecondaryBorder,
+                            borderWidth = if (isCurrent) 1.6.dp else 1.dp,
+                            cornerRadius = 10.dp,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 9.dp),
+                            onClick = {
+                                onSelectLevel(lvlIdx)
+                            }
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "#$lvlIdx",
+                                    color = if (isCurrent || bestMs != null) WarGameColors.Gold else Color.White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Black,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                                )
+                                Text(
+                                    text = lvlTitle,
+                                    color = WarGameColors.TextSecondary,
+                                    fontSize = 9.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = bestMs?.let { campaignManager.formatTimeMs(it) } ?: "--:--.-",
+                                    color = if (bestMs != null) WarGameColors.Gold else WarGameColors.TextMuted,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                                    maxLines = 1
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Text(
+                                        text = "${plays}×",
+                                        color = WarGameColors.TextSecondary,
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                                    )
+                                    Text(
+                                        text = " · ",
+                                        color = WarGameColors.TextMuted,
+                                        fontSize = 9.5.sp
+                                    )
+                                    Text(
+                                        text = winRate?.let { "$it%" } ?: "—",
+                                        color = rateColor,
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    // Fill trailing empty slots in the last row to keep uniform box widths
+                    val missing = columns - rowEntries.size
+                    for (k in 0 until missing) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         SecondaryButton(
             text = res.getString(R.string.back_to_menu),
             textColor = WarGameColors.Gold,
             onClick = onBackToMenu,
-            modifier = Modifier.width(320.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 360.dp)
+                .padding(horizontal = 12.dp)
         )
     }
 }

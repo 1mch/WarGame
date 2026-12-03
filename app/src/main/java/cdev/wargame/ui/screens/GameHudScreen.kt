@@ -201,6 +201,13 @@ fun GameHudScreen(
                         fontSize = 14.sp,
                         iconSize = 14.dp,
                     )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    SecondaryButton(
+                        text = res.getString(R.string.restart_level),
+                        iconRes = R.drawable.ic_rotate_ccw,
+                        onClick = onRestart,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 } else {
                     SecondaryButton(
                         text = res.getString(R.string.retry_mission),
@@ -312,13 +319,11 @@ private fun FactionPowerBar(
 
         val sortedActiveFactions = powerCounts.keys
             .filter { (powerCounts[it] ?: 0) > 0 }
-            .sortedWith { a, b ->
-                when {
-                    a == 1 -> -1
-                    b == 1 -> 1
-                    a == 0 -> 1
-                    b == 0 -> -1
-                    else -> a.compareTo(b)
+            .sortedBy { factionId ->
+                when (factionId) {
+                    1 -> 0             // Player first
+                    0 -> 1             // Neutral second
+                    else -> 2 + factionId // Other factions after
                 }
             }
 

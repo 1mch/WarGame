@@ -100,6 +100,8 @@ object GameConfig {
 
     // Level selection & UI timing parameters
     const val DEFAULT_LEVEL_WEIGHT = 100
+    const val LEVEL_SELECT_COLUMNS = 3
+    const val LEVEL_SELECT_GRID_GAP_DP = 8f
     const val POWER_BAR_HEIGHT_DP = 12f
     const val POWER_BAR_BORDER_WIDTH_LOGICAL = 2.0f
     const val POWER_BAR_SEGMENT_GAP_LOGICAL = 2.0f
