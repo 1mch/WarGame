@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -16,10 +17,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import cdev.wargame.core.CampaignManager
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
 import cdev.wargame.core.GameStatus
 import cdev.wargame.core.ScreenState
@@ -104,11 +107,20 @@ fun WarGameRootScreen(
         )
 
         if (screenState != ScreenState.PLAYING) {
-            // 2. Living Background View (Cosmic Dust + Counter-Rotating Cyber Radar)
-            AndroidView(
-                factory = { ctx -> LivingBackgroundView(ctx) },
-                modifier = Modifier.fillMaxSize()
-            )
+            // 2. Living Background View ONLY on the Home screen (tab 2); other menu screens use a clean flat background
+            val isHomeScreen = screenState == ScreenState.MAIN_MENU && activeTab == 2
+            if (isHomeScreen) {
+                AndroidView(
+                    factory = { ctx -> LivingBackgroundView(ctx) },
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(GameConfig.COLOR_BACKGROUND))
+                )
+            }
 
             // 3. Main Menu Compose Screen
             MainMenuScreen(

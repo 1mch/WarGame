@@ -320,7 +320,7 @@ object GameConfig {
     val COLOR_DISPATCH_NOTIF_BORDER = Color.parseColor("#FFC629")
 
     // Visual colors & battlefield background dot-grid (cut out around bases/obstacles, tinted near owned bases)
-    val COLOR_BACKGROUND = Color.parseColor("#141414")
+    val COLOR_BACKGROUND = Color.parseColor("#101010")
     val COLOR_GRID = Color.argb(8, 255, 255, 255)
     const val BG_DOT_COLUMNS = 35 // Number of dots across logical screen width
     const val BG_DOT_GRID_SPACING = LOGICAL_WIDTH / BG_DOT_COLUMNS
