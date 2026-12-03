@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -100,11 +101,17 @@ fun MainMenuScreen(
                 )
         ) {
             if (screenState == ScreenState.LEVEL_SELECT) {
+                val levelSelectPadding = PaddingValues(
+                    top = notchInsets.top + 62.dp,
+                    bottom = 104.dp + notchInsets.bottom,
+                    start = GameConfig.LEVEL_SELECT_HORIZONTAL_PADDING_DP.dp,
+                    end = GameConfig.LEVEL_SELECT_HORIZONTAL_PADDING_DP.dp
+                )
                 LevelSelectSection(
                     res = res,
                     engine = engine,
                     campaignManager = campaignManager,
-                    contentPadding = scrollContentPadding,
+                    contentPadding = levelSelectPadding,
                     onSelectLevel = onSelectLevel,
                     onBackToMenu = onBackToMenu
                 )
@@ -667,12 +674,11 @@ private fun LevelSelectSection(
         val columns = GameConfig.LEVEL_SELECT_COLUMNS.coerceAtLeast(1)
         val gap = GameConfig.LEVEL_SELECT_GRID_GAP_DP.dp
         val rows = levelEntries.chunked(columns)
+        val cardBgColor = Color(GameConfig.COLOR_LEVEL_SELECT_CARD_BG)
+        val glowAlpha = GameConfig.LEVEL_SELECT_WON_GLOW_ALPHA.coerceIn(0f, 1f)
 
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 360.dp)
-                .padding(horizontal = 12.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
             for (rowEntries in rows) {
@@ -684,6 +690,7 @@ private fun LevelSelectSection(
                         val isCurrent = lvlIdx == engine.currentLevelIndex
                         val bestMs = campaignManager.getBestTimeMs(lvlIdx)
                         val plays = campaignManager.getLevelPlays(lvlIdx)
+                        val isWon = campaignManager.getLevelWins(lvlIdx) > 0 || bestMs != null
                         val winRate = campaignManager.getLevelWinRatePercent(lvlIdx)
                         val rateColor = when {
                             winRate == null -> WarGameColors.TextMuted
@@ -692,16 +699,28 @@ private fun LevelSelectSection(
                             else -> WarGameColors.Danger
                         }
 
-                        WarGameCard(
-                            modifier = Modifier.weight(1f),
-                            backgroundColor = WarGameColors.CardBg,
-                            borderColor = if (isCurrent) WarGameColors.Gold else WarGameColors.ButtonSecondaryBorder,
-                            borderWidth = if (isCurrent) 1.6.dp else 1.dp,
-                            cornerRadius = 10.dp,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 9.dp),
-                            onClick = {
-                                onSelectLevel(lvlIdx)
-                            }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(cardBgColor)
+                                .drawBehind {
+                                    if (isWon && glowAlpha > 0f) {
+                                        val r = (size.width * 0.5f).coerceAtLeast(1f)
+                                        drawRect(
+                                            brush = Brush.radialGradient(
+                                                colors = listOf(
+                                                    WarGameColors.Gold.copy(alpha = glowAlpha),
+                                                    Color.Transparent
+                                                ),
+                                                center = Offset(size.width * 0.5f, size.height),
+                                                radius = r
+                                            )
+                                        )
+                                    }
+                                }
+                                .clickable { onSelectLevel(lvlIdx) }
+                                .padding(horizontal = 8.dp, vertical = 10.dp)
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
@@ -709,7 +728,7 @@ private fun LevelSelectSection(
                             ) {
                                 Text(
                                     text = "#$lvlIdx",
-                                    color = if (isCurrent || bestMs != null) WarGameColors.Gold else Color.White,
+                                    color = if (isCurrent || isWon) WarGameColors.Gold else Color.White,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Black,
                                     style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
@@ -773,10 +792,7 @@ private fun LevelSelectSection(
             text = res.getString(R.string.back_to_menu),
             textColor = WarGameColors.Gold,
             onClick = onBackToMenu,
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 360.dp)
-                .padding(horizontal = 12.dp)
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
