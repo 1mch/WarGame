@@ -94,10 +94,32 @@ class CampaignManager(context: Context) {
         private set
     var lastCompletionWasRecord: Boolean = false
         private set
+    var lastCompletionMoves: Int = 0
+        private set
+    var lastCompletionWasMovesRecord: Boolean = false
+        private set
 
     fun getBestTimeMs(levelIndex: Int): Long? {
         val v = prefs.getLong("best_time_level_$levelIndex", -1L)
         return if (v > 0L) v else null
+    }
+
+    fun getBestMoves(levelIndex: Int): Int? {
+        val v = prefs.getInt("best_moves_level_$levelIndex", -1)
+        return if (v > 0) v else null
+    }
+
+    /**
+     * Records the fewest moves to win [levelIndex]. Returns true if this is a new moves record.
+     */
+    fun recordLevelMoves(levelIndex: Int, moves: Int): Boolean {
+        if (moves <= 0) return false
+        val prev = getBestMoves(levelIndex)
+        val isNewRecord = prev == null || moves < prev
+        if (isNewRecord) {
+            prefs.edit().putInt("best_moves_level_$levelIndex", moves).apply()
+        }
+        return isNewRecord
     }
 
     fun getLevelPlays(levelIndex: Int): Int {
@@ -146,7 +168,7 @@ class CampaignManager(context: Context) {
         return String.format(Locale.US, "%02d:%02d.%d", minutes, seconds, tenths)
     }
 
-    fun completeLevel(levelIndex: Int, elapsedMs: Long = 0L): Boolean {
+    fun completeLevel(levelIndex: Int, elapsedMs: Long = 0L, moves: Int = 0): Boolean {
         winsCount++
         totalMatches++
         winStreak++
@@ -166,6 +188,8 @@ class CampaignManager(context: Context) {
 
         lastCompletionTimeMs = elapsedMs
         lastCompletionWasRecord = recordLevelTime(levelIndex, elapsedMs)
+        lastCompletionMoves = moves
+        lastCompletionWasMovesRecord = recordLevelMoves(levelIndex, moves)
         incrementLevelStats(levelIndex, won = true)
 
         if (levelIndex >= unlockedLevel && unlockedLevel < maxCampaignLevels) {

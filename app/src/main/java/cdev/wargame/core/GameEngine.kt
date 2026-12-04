@@ -103,6 +103,8 @@ class GameEngine(
     @Volatile var levelName: String = "Operation"
     @Volatile var levelElapsedMs: Long = 0L
     @Volatile var lastRunWasNewRecord: Boolean = false
+    @Volatile var levelMovesCount: Int = 0
+    @Volatile var lastRunWasMovesRecord: Boolean = false
     private var levelElapsedFloatMs: Float = 0f
     @Volatile var debugFps: Int = 0
     @Volatile var debugAvgFps1s: Int = 0
@@ -165,6 +167,8 @@ class GameEngine(
             levelElapsedFloatMs = 0f
             levelElapsedMs = 0L
             lastRunWasNewRecord = false
+            levelMovesCount = 0
+            lastRunWasMovesRecord = false
 
             if (startPlaying) {
                 screenState = ScreenState.PLAYING

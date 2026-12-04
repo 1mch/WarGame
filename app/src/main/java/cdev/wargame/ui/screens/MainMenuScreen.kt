@@ -689,6 +689,7 @@ private fun LevelSelectSection(
                     for ((lvlIdx, lvlTitle) in rowEntries) {
                         val isCurrent = lvlIdx == engine.currentLevelIndex
                         val bestMs = campaignManager.getBestTimeMs(lvlIdx)
+                        val bestMoves = campaignManager.getBestMoves(lvlIdx)
                         val plays = campaignManager.getLevelPlays(lvlIdx)
                         val isWon = campaignManager.getLevelWins(lvlIdx) > 0 || bestMs != null
                         val winRate = campaignManager.getLevelWinRatePercent(lvlIdx)
@@ -750,7 +751,15 @@ private fun LevelSelectSection(
                                     style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                     maxLines = 1
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = bestMoves?.let { "$it MOVES" } ?: "-- MOVES",
+                                    color = if (bestMoves != null) WarGameColors.Gold.copy(alpha = 0.82f) else WarGameColors.TextMuted,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                                    maxLines = 1
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center

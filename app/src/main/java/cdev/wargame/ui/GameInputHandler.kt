@@ -79,6 +79,7 @@ class GameInputHandler(
                                 }
                             }
                             if (dispatchedAny) {
+                                engine.levelMovesCount++
                                 engine.soundManager.playUnitsDispatched()
                                 v.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
                                 if (GameConfig.DISPATCH_NOTIF_ENABLED && totalSentUnits > 0) {

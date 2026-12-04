@@ -35,8 +35,10 @@ class GameActivity : AppCompatActivity() {
 
         gameSurfaceView.engine.onLevelCompleted = { levelIndex ->
             val elapsedMs = gameSurfaceView.engine.levelElapsedMs
-            val isNewRecord = campaignManager.completeLevel(levelIndex, elapsedMs)
+            val moves = gameSurfaceView.engine.levelMovesCount
+            val isNewRecord = campaignManager.completeLevel(levelIndex, elapsedMs, moves)
             gameSurfaceView.engine.lastRunWasNewRecord = isNewRecord
+            gameSurfaceView.engine.lastRunWasMovesRecord = campaignManager.lastCompletionWasMovesRecord
             runOnUiThread {
                 uiTickTrigger++
             }

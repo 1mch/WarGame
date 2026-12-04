@@ -175,6 +175,7 @@ fun GameHudScreen(
                     Text(
                         text = if (isRecord) "$timeStr  •  NEW RECORD" else timeStr,
                         color = if (isRecord) WarGameColors.Gold else Color.White,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -183,6 +184,30 @@ fun GameHudScreen(
                         Text(
                             text = "BEST ${campaignManager.formatTimeMs(bestTimeMs)}",
                             color = WarGameColors.Gold.copy(alpha = 0.85f),
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+                    val moves = engine.levelMovesCount
+                    val isMovesRecord = engine.lastRunWasMovesRecord
+                    val bestMoves = campaignManager.getBestMoves(engine.currentLevelIndex)
+                    Text(
+                        text = if (isMovesRecord) "$moves MOVES  •  NEW RECORD" else "$moves MOVES",
+                        color = if (isMovesRecord) WarGameColors.Gold else Color.White,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    if (!isMovesRecord && bestMoves != null) {
+                        Text(
+                            text = "BEST $bestMoves MOVES",
+                            color = WarGameColors.Gold.copy(alpha = 0.85f),
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center
