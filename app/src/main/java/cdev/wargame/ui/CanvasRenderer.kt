@@ -116,21 +116,21 @@ class CanvasRenderer {
     private val rockStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
-        color = GameConfig.COLOR_OBSTACLE_STROKE
+        color = GameConfig.COLOR_OBSTACLE_RING
     }
     private val rockInnerFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = GameConfig.COLOR_OBSTACLE_INNER_FILL
+        color = GameConfig.COLOR_OBSTACLE_FILL
     }
     private val rockInnerStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeJoin = Paint.Join.ROUND
-        color = GameConfig.COLOR_OBSTACLE_INNER_STROKE
+        strokeCap = Paint.Cap.BUTT
+        color = GameConfig.COLOR_OBSTACLE_HATCH
     }
     private val rockArcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
-        color = GameConfig.COLOR_OBSTACLE_OUTER_ARC
+        color = GameConfig.COLOR_OBSTACLE_ARCS
     }
     private val regionFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -700,69 +700,39 @@ class CanvasRenderer {
             canvas.drawCircle(rx, ry, rr, ripplePaint)
         }
 
-        // 5. Obstacles (modern layered rotating geometric shapes)
+        // 5. Obstacles (clean dark circular background + rotating diagonal hatch)
         if (engine.obstacles.isNotEmpty()) {
-            val degToRad = (Math.PI / 180.0).toFloat()
             rockFillPaint.color = GameConfig.COLOR_OBSTACLE_FILL
-            rockStrokePaint.color = GameConfig.COLOR_OBSTACLE_STROKE
-            rockStrokePaint.strokeWidth = GameConfig.OBSTACLE_STROKE_WIDTH * s
-            rockInnerFillPaint.color = GameConfig.COLOR_OBSTACLE_INNER_FILL
-            rockInnerStrokePaint.color = GameConfig.COLOR_OBSTACLE_INNER_STROKE
-            rockInnerStrokePaint.strokeWidth = (GameConfig.OBSTACLE_STROKE_WIDTH * 0.7f) * s
-            rockArcPaint.color = GameConfig.COLOR_OBSTACLE_OUTER_ARC
-            rockArcPaint.strokeWidth = 1.4f * s
+
+            rockInnerStrokePaint.color = GameConfig.COLOR_OBSTACLE_HATCH
+            rockInnerStrokePaint.alpha = GameConfig.OBSTACLE_HATCH_ALPHA.coerceIn(0, 255)
+            rockInnerStrokePaint.strokeWidth = GameConfig.OBSTACLE_HATCH_STROKE_WIDTH * s
+
+            val hatchStep = (GameConfig.OBSTACLE_HATCH_SPACING * s).coerceAtLeast(3f)
 
             for (obs in engine.obstacles) {
                 val ox = toScreenX(obs.position.x)
                 val oy = toScreenY(obs.position.y)
-                val outerR = toScreenRadius(obs.radius)
-                val innerR = outerR * GameConfig.OBSTACLE_INNER_RATIO
-                val sides = obs.sides
-                val ux = obs.unitVerticesX
-                val uy = obs.unitVerticesY
+                val r = toScreenRadius(obs.radius)
+                val innerR = r * GameConfig.OBSTACLE_INNER_CLIP_RATIO
 
-                // Optional subtle counter-rotating outer technical arcs
-                if (GameConfig.OBSTACLE_OUTER_ARC_ENABLED) {
-                    val arcR = outerR * 1.16f
-                    arcRect.set(ox - arcR, oy - arcR, ox + arcR, oy + arcR)
-                    val baseAngle = -obs.rotationDeg * 0.65f
-                    for (k in 0 until 3) {
-                        canvas.drawArc(arcRect, baseAngle + k * 120f, 38f, false, rockArcPaint)
-                    }
-                }
+                // 1. Deep dark circular background
+                canvas.drawCircle(ox, oy, r, rockFillPaint)
 
-                // Outer rotating polygon
-                val radOuter = obs.rotationDeg * degToRad
-                val cosO = cos(radOuter)
-                val sinO = sin(radOuter)
+                // 2. Clipped rotating hatch centered symmetrically on the obstacle center (offset = 0)
                 path.reset()
-                for (i in 0 until sides) {
-                    val vx = ox + (ux[i] * cosO - uy[i] * sinO) * outerR
-                    val vy = oy + (ux[i] * sinO + uy[i] * cosO) * outerR
-                    if (i == 0) path.moveTo(vx, vy) else path.lineTo(vx, vy)
+                path.addCircle(ox, oy, innerR, Path.Direction.CW)
+                canvas.save()
+                canvas.clipPath(path)
+                canvas.rotate(obs.rotationDeg, ox, oy)
+                canvas.drawLine(ox, oy - innerR, ox, oy + innerR, rockInnerStrokePaint)
+                var offset = hatchStep
+                while (offset <= innerR) {
+                    canvas.drawLine(ox + offset, oy - innerR, ox + offset, oy + innerR, rockInnerStrokePaint)
+                    canvas.drawLine(ox - offset, oy - innerR, ox - offset, oy + innerR, rockInnerStrokePaint)
+                    offset += hatchStep
                 }
-                path.close()
-                canvas.drawPath(path, rockFillPaint)
-                canvas.drawPath(path, rockStrokePaint)
-
-                // Inner counter-offset facet polygon
-                val radInner = (obs.rotationDeg + 180f / sides) * degToRad
-                val cosI = cos(radInner)
-                val sinI = sin(radInner)
-                path.reset()
-                for (i in 0 until sides) {
-                    val vx = ox + (ux[i] * cosI - uy[i] * sinI) * innerR
-                    val vy = oy + (ux[i] * sinI + uy[i] * cosI) * innerR
-                    if (i == 0) path.moveTo(vx, vy) else path.lineTo(vx, vy)
-                }
-                path.close()
-                canvas.drawPath(path, rockInnerFillPaint)
-                canvas.drawPath(path, rockInnerStrokePaint)
-
-                // Center core dot
-                rockInnerFillPaint.color = GameConfig.COLOR_OBSTACLE_CORE
-                canvas.drawCircle(ox, oy, outerR * 0.14f, rockInnerFillPaint)
-                rockInnerFillPaint.color = GameConfig.COLOR_OBSTACLE_INNER_FILL
+                canvas.restore()
             }
         }
 
