@@ -33,7 +33,7 @@
     <string name="tactical_hint_2">SPOJ VIACERO ZÁKLADNÍ JEDNÝM ŤAHOM</string>
 
     <!-- Bottom Navigation Tabs (TECH | SHOP | HOME | PROFILE | ARMORY) -->
-    <string name="tab_tech">TECH</string>
+    <string name="tab_levels">LEVELS</string>
     <string name="tab_shop">OBCHOD</string>
     <string name="tab_home">DOMOV</string>
     <string name="tab_profile">PROFIL</string>

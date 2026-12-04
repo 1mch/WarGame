@@ -100,13 +100,13 @@ fun MainMenuScreen(
                     end = notchInsets.end
                 )
         ) {
+            val levelSelectPadding = PaddingValues(
+                top = notchInsets.top + 62.dp,
+                bottom = 104.dp + notchInsets.bottom,
+                start = GameConfig.LEVEL_SELECT_HORIZONTAL_PADDING_DP.dp,
+                end = GameConfig.LEVEL_SELECT_HORIZONTAL_PADDING_DP.dp
+            )
             if (screenState == ScreenState.LEVEL_SELECT) {
-                val levelSelectPadding = PaddingValues(
-                    top = notchInsets.top + 62.dp,
-                    bottom = 104.dp + notchInsets.bottom,
-                    start = GameConfig.LEVEL_SELECT_HORIZONTAL_PADDING_DP.dp,
-                    end = GameConfig.LEVEL_SELECT_HORIZONTAL_PADDING_DP.dp
-                )
                 LevelSelectSection(
                     res = res,
                     engine = engine,
@@ -117,19 +117,20 @@ fun MainMenuScreen(
                 )
             } else {
                 when (activeTab) {
-                    0 -> TechTabSection(
-                        res = res,
-                        engine = engine,
-                        campaignManager = campaignManager,
-                        contentPadding = scrollContentPadding,
-                        onUpgraded = onStateMutated
-                    )
-                    1 -> ShopTabSection(
+                    0 -> ShopTabSection(
                         res = res,
                         engine = engine,
                         campaignManager = campaignManager,
                         contentPadding = scrollContentPadding,
                         onPurchased = onStateMutated
+                    )
+                    1 -> LevelSelectSection(
+                        res = res,
+                        engine = engine,
+                        campaignManager = campaignManager,
+                        contentPadding = levelSelectPadding,
+                        onSelectLevel = onSelectLevel,
+                        onBackToMenu = onBackToMenu
                     )
                     2 -> MissionTabSection(
                         res = res,
@@ -183,12 +184,12 @@ fun MainMenuScreen(
             )
         }
 
-        // Bottom Navigation Bar (0: TECH | 1: SHOP | 2: HOME | 3: PROFILE | 4: ARMORY)
+        // Bottom Navigation Bar (0: SHOP | 1: LEVELS | 2: HOME | 3: PROFILE | 4: ARMORY)
         BottomNavBar(
-            activeTab = if (screenState == ScreenState.LEVEL_SELECT) -1 else activeTab,
+            activeTab = if (screenState == ScreenState.LEVEL_SELECT) 1 else activeTab,
             titles = listOf(
-                res.getString(R.string.tab_tech),
                 res.getString(R.string.tab_shop),
+                res.getString(R.string.tab_levels),
                 res.getString(R.string.tab_home),
                 res.getString(R.string.tab_profile),
                 res.getString(R.string.tab_armory)

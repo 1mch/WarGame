@@ -33,7 +33,7 @@
     <string name="tactical_hint_2">CONNECT MULTIPLE NODES TO SWARM</string>
 
     <!-- Bottom Navigation Tabs (TECH | SHOP | HOME | PROFILE | ARMORY) -->
-    <string name="tab_tech">TECH</string>
+    <string name="tab_levels">LEVELS</string>
     <string name="tab_shop">SHOP</string>
     <string name="tab_home">HOME</string>
     <string name="tab_profile">PROFILE</string>

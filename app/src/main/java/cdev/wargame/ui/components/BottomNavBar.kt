@@ -54,8 +54,8 @@ fun BottomNavBar(
     modifier: Modifier = Modifier
 ) {
     val icons = listOf(
-        R.drawable.ic_zap,
         R.drawable.ic_shopping_bag,
+        R.drawable.ic_globe,
         R.drawable.ic_home,
         R.drawable.ic_user,
         R.drawable.ic_shield

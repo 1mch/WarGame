@@ -160,13 +160,17 @@ fun WarGameRootScreen(
                 onOpenLevelSelect = {
                     hostView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     engine.soundManager.playDragSelect()
-                    engine.screenState = ScreenState.LEVEL_SELECT
-                    screenState = ScreenState.LEVEL_SELECT
+                    engine.screenState = ScreenState.MAIN_MENU
+                    engine.activeMenuTab = 1
+                    activeTab = 1
+                    screenState = ScreenState.MAIN_MENU
                 },
                 onBackToMenu = {
                     hostView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     engine.soundManager.playDragSelect()
                     engine.screenState = ScreenState.MAIN_MENU
+                    engine.activeMenuTab = 2
+                    activeTab = 2
                     screenState = ScreenState.MAIN_MENU
                 },
                 onSelectLevel = { levelIdx ->
