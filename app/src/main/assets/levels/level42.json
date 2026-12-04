@@ -1,0 +1,237 @@
+{
+  "name": "Shattered Maze",
+  "weight": 100,
+  "starTime2Sec": 105,
+  "starTime3Sec": 65,
+  "shieldMoves1": 44,
+  "shieldMoves2": 32,
+  "shieldMoves3": 20,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -115.0,
+      "y": 245.0,
+      "ownerId": 1,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 115.0,
+      "y": -245.0,
+      "ownerId": 2,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -120.0,
+      "y": -40.0,
+      "ownerId": 3,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 120.0,
+      "y": 45.0,
+      "ownerId": 6,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 10.0,
+      "y": 245.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 115.0,
+      "y": 215.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -20.0,
+      "y": 120.0,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 15.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "large"
+    },
+    {
+      "id": "b9",
+      "x": 20.0,
+      "y": -120.0,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b10",
+      "x": -115.0,
+      "y": -215.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b11",
+      "x": -10.0,
+      "y": -245.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b12",
+      "x": -120.0,
+      "y": 110.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b13",
+      "x": 120.0,
+      "y": -110.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 70.0,
+      "y": 105.0,
+      "radius": 10.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": -70.0,
+      "y": -105.0,
+      "radius": 10.0,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -85.0,
+          "y": 160.0
+        },
+        {
+          "x": 65.0,
+          "y": 160.0
+        },
+        {
+          "x": 65.0,
+          "y": 190.0
+        },
+        {
+          "x": -85.0,
+          "y": 190.0
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": -65.0,
+          "y": -190.0
+        },
+        {
+          "x": 85.0,
+          "y": -190.0
+        },
+        {
+          "x": 85.0,
+          "y": -160.0
+        },
+        {
+          "x": -65.0,
+          "y": -160.0
+        }
+      ]
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": -65.0,
+      "y": 50.0,
+      "points": [
+        {
+          "x": -15.0,
+          "y": -35.0
+        },
+        {
+          "x": 15.0,
+          "y": -35.0
+        },
+        {
+          "x": 15.0,
+          "y": 35.0
+        },
+        {
+          "x": -15.0,
+          "y": 35.0
+        }
+      ],
+      "hp": 2,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "vertical",
+      "staggerParity": "odd"
+    },
+    {
+      "id": "dst2",
+      "x": 65.0,
+      "y": -50.0,
+      "points": [
+        {
+          "x": -15.0,
+          "y": -35.0
+        },
+        {
+          "x": 15.0,
+          "y": -35.0
+        },
+        {
+          "x": 15.0,
+          "y": 35.0
+        },
+        {
+          "x": -15.0,
+          "y": 35.0
+        }
+      ],
+      "hp": 2,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "vertical",
+      "staggerParity": "odd"
+    }
+  ]
+}

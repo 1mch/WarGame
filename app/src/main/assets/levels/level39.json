@@ -1,0 +1,206 @@
+{
+  "name": "Narrow Bridge",
+  "weight": 100,
+  "starTime2Sec": 85,
+  "starTime3Sec": 52,
+  "shieldMoves1": 36,
+  "shieldMoves2": 25,
+  "shieldMoves3": 16,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -100.0,
+      "y": 245.0,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 100.0,
+      "y": -245.0,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": 110.0,
+      "y": 220.0,
+      "ownerId": 3,
+      "initialUnits": 18,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -110.0,
+      "y": -220.0,
+      "ownerId": 4,
+      "initialUnits": 18,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 0.0,
+      "y": 165.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": -115.0,
+      "y": 95.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 115.0,
+      "y": 95.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": 0.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "large"
+    },
+    {
+      "id": "b9",
+      "x": -115.0,
+      "y": -95.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b10",
+      "x": 115.0,
+      "y": -95.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b11",
+      "x": 0.0,
+      "y": -165.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -175.0,
+          "y": -25.0
+        },
+        {
+          "x": -55.0,
+          "y": -25.0
+        },
+        {
+          "x": -55.0,
+          "y": 25.0
+        },
+        {
+          "x": -175.0,
+          "y": 25.0
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 55.0,
+          "y": -25.0
+        },
+        {
+          "x": 175.0,
+          "y": -25.0
+        },
+        {
+          "x": 175.0,
+          "y": 25.0
+        },
+        {
+          "x": 55.0,
+          "y": 25.0
+        }
+      ]
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": -60.0,
+      "y": 130.0,
+      "points": [
+        {
+          "x": -15.0,
+          "y": -25.0
+        },
+        {
+          "x": 15.0,
+          "y": -25.0
+        },
+        {
+          "x": 15.0,
+          "y": 25.0
+        },
+        {
+          "x": -15.0,
+          "y": 25.0
+        }
+      ],
+      "hp": 1,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "none",
+      "staggerParity": "odd"
+    },
+    {
+      "id": "dst2",
+      "x": 60.0,
+      "y": -130.0,
+      "points": [
+        {
+          "x": -15.0,
+          "y": -25.0
+        },
+        {
+          "x": 15.0,
+          "y": -25.0
+        },
+        {
+          "x": 15.0,
+          "y": 25.0
+        },
+        {
+          "x": -15.0,
+          "y": 25.0
+        }
+      ],
+      "hp": 1,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "none",
+      "staggerParity": "odd"
+    }
+  ]
+}

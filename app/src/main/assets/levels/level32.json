@@ -1,0 +1,111 @@
+{
+  "name": "Cliffside Bend",
+  "weight": 100,
+  "starTime2Sec": 65,
+  "starTime3Sec": 38,
+  "shieldMoves1": 28,
+  "shieldMoves2": 19,
+  "shieldMoves3": 12,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -110.0,
+      "y": 235.0,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -95.0,
+      "y": -230.0,
+      "ownerId": 2,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": 115.0,
+      "y": -20.0,
+      "ownerId": 3,
+      "initialUnits": 19,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 65.0,
+      "y": 210.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b5",
+      "x": 110.0,
+      "y": 110.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": -10.0,
+      "y": 105.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 15.0,
+      "y": -110.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 105.0,
+      "y": -175.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 50.0,
+      "y": -35.0,
+      "radius": 11.0,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -165.0,
+          "y": -75.0
+        },
+        {
+          "x": -40.0,
+          "y": -55.0
+        },
+        {
+          "x": -25.0,
+          "y": 10.0
+        },
+        {
+          "x": -60.0,
+          "y": 45.0
+        },
+        {
+          "x": -165.0,
+          "y": 35.0
+        }
+      ]
+    }
+  ]
+}

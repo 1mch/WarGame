@@ -1,0 +1,264 @@
+{
+  "name": "Vault Breakers",
+  "weight": 100,
+  "starTime2Sec": 110,
+  "starTime3Sec": 68,
+  "shieldMoves1": 46,
+  "shieldMoves2": 34,
+  "shieldMoves3": 22,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 115.0,
+      "y": 245.0,
+      "ownerId": 1,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -115.0,
+      "y": -245.0,
+      "ownerId": 2,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -115.0,
+      "y": 220.0,
+      "ownerId": 4,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 115.0,
+      "y": -220.0,
+      "ownerId": 5,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 0.0,
+      "y": 225.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": -125.0,
+      "y": 80.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 125.0,
+      "y": 80.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 0.0,
+      "y": 95.0,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b9",
+      "x": 0.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 22,
+      "type": "large"
+    },
+    {
+      "id": "b10",
+      "x": 0.0,
+      "y": -95.0,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b11",
+      "x": -125.0,
+      "y": -80.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b12",
+      "x": 125.0,
+      "y": -80.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b13",
+      "x": 0.0,
+      "y": -225.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    }
+  ],
+  "obstacles": [],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -85.0,
+          "y": 135.0
+        },
+        {
+          "x": -40.0,
+          "y": 135.0
+        },
+        {
+          "x": -40.0,
+          "y": 175.0
+        },
+        {
+          "x": -85.0,
+          "y": 175.0
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 40.0,
+          "y": 135.0
+        },
+        {
+          "x": 85.0,
+          "y": 135.0
+        },
+        {
+          "x": 85.0,
+          "y": 175.0
+        },
+        {
+          "x": 40.0,
+          "y": 175.0
+        }
+      ]
+    },
+    {
+      "id": "blk3",
+      "points": [
+        {
+          "x": -85.0,
+          "y": -175.0
+        },
+        {
+          "x": -40.0,
+          "y": -175.0
+        },
+        {
+          "x": -40.0,
+          "y": -135.0
+        },
+        {
+          "x": -85.0,
+          "y": -135.0
+        }
+      ]
+    },
+    {
+      "id": "blk4",
+      "points": [
+        {
+          "x": 40.0,
+          "y": -175.0
+        },
+        {
+          "x": 85.0,
+          "y": -175.0
+        },
+        {
+          "x": 85.0,
+          "y": -135.0
+        },
+        {
+          "x": 40.0,
+          "y": -135.0
+        }
+      ]
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": -65.0,
+      "y": 0.0,
+      "points": [
+        {
+          "x": -15.0,
+          "y": -45.0
+        },
+        {
+          "x": 15.0,
+          "y": -45.0
+        },
+        {
+          "x": 15.0,
+          "y": 45.0
+        },
+        {
+          "x": -15.0,
+          "y": 45.0
+        }
+      ],
+      "hp": 3,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "vertical",
+      "staggerParity": "odd"
+    },
+    {
+      "id": "dst2",
+      "x": 65.0,
+      "y": 0.0,
+      "points": [
+        {
+          "x": -15.0,
+          "y": -45.0
+        },
+        {
+          "x": 15.0,
+          "y": -45.0
+        },
+        {
+          "x": 15.0,
+          "y": 45.0
+        },
+        {
+          "x": -15.0,
+          "y": 45.0
+        }
+      ],
+      "hp": 3,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "vertical",
+      "staggerParity": "odd"
+    }
+  ]
+}

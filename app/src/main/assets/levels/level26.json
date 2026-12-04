@@ -1,0 +1,75 @@
+{
+  "name": "Broken Crescent",
+  "weight": 100,
+  "starTime2Sec": 48,
+  "starTime3Sec": 27,
+  "shieldMoves1": 22,
+  "shieldMoves2": 14,
+  "shieldMoves3": 8,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -110.0,
+      "y": 220.0,
+      "ownerId": 1,
+      "initialUnits": 22,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 85.0,
+      "y": -225.0,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -115.0,
+      "y": 70.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    },
+    {
+      "id": "b4",
+      "x": 15.0,
+      "y": 125.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 110.0,
+      "y": 15.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": -25.0,
+      "y": -75.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -40.0,
+      "y": 20.0,
+      "radius": 13.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 55.0,
+      "y": -105.0,
+      "radius": 12.0,
+      "type": "rock"
+    }
+  ]
+}

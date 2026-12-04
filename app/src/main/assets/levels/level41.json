@@ -1,0 +1,199 @@
+{
+  "name": "Five-Front Chaos",
+  "weight": 100,
+  "starTime2Sec": 100,
+  "starTime3Sec": 60,
+  "shieldMoves1": 42,
+  "shieldMoves2": 30,
+  "shieldMoves3": 19,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0.0,
+      "y": 245.0,
+      "ownerId": 1,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 0.0,
+      "y": -245.0,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -125.0,
+      "y": 125.0,
+      "ownerId": 3,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 125.0,
+      "y": -20.0,
+      "ownerId": 4,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -120.0,
+      "y": -145.0,
+      "ownerId": 5,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 115.0,
+      "y": 195.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": -15.0,
+      "y": 125.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 115.0,
+      "y": 90.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b9",
+      "x": 0.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 18,
+      "type": "large"
+    },
+    {
+      "id": "b10",
+      "x": -120.0,
+      "y": -10.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b11",
+      "x": 120.0,
+      "y": -155.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b12",
+      "x": 15.0,
+      "y": -130.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 65.0,
+      "y": 35.0,
+      "radius": 11.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": -65.0,
+      "y": -75.0,
+      "radius": 11.0,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -85.0,
+          "y": 45.0
+        },
+        {
+          "x": -45.0,
+          "y": 45.0
+        },
+        {
+          "x": -45.0,
+          "y": 85.0
+        },
+        {
+          "x": -85.0,
+          "y": 85.0
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 45.0,
+          "y": -95.0
+        },
+        {
+          "x": 85.0,
+          "y": -95.0
+        },
+        {
+          "x": 85.0,
+          "y": -55.0
+        },
+        {
+          "x": 45.0,
+          "y": -55.0
+        }
+      ]
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": -60.0,
+      "y": 195.0,
+      "points": [
+        {
+          "x": -20.0,
+          "y": -15.0
+        },
+        {
+          "x": 20.0,
+          "y": -15.0
+        },
+        {
+          "x": 20.0,
+          "y": 15.0
+        },
+        {
+          "x": -20.0,
+          "y": 15.0
+        }
+      ],
+      "hp": 2,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "none",
+      "staggerParity": "odd"
+    }
+  ]
+}

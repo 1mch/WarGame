@@ -1,0 +1,91 @@
+{
+  "name": "Three-Way Drift",
+  "weight": 100,
+  "starTime2Sec": 60,
+  "starTime3Sec": 36,
+  "shieldMoves1": 26,
+  "shieldMoves2": 18,
+  "shieldMoves3": 11,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -105.0,
+      "y": 230.0,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 110.0,
+      "y": -210.0,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -105.0,
+      "y": -145.0,
+      "ownerId": 3,
+      "initialUnits": 18,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 85.0,
+      "y": 195.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b5",
+      "x": -20.0,
+      "y": 105.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 105.0,
+      "y": 35.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -95.0,
+      "y": -5.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": 10.0,
+      "y": -95.0,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 40.0,
+      "y": -15.0,
+      "radius": 13.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": -45.0,
+      "y": -215.0,
+      "radius": 11.0,
+      "type": "rock"
+    }
+  ]
+}

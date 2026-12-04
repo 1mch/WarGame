@@ -1,0 +1,83 @@
+{
+  "name": "Slanted Pocket",
+  "weight": 100,
+  "starTime2Sec": 52,
+  "starTime3Sec": 30,
+  "shieldMoves1": 24,
+  "shieldMoves2": 16,
+  "shieldMoves3": 9,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -85.0,
+      "y": 230.0,
+      "ownerId": 1,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b2",
+      "x": 105.0,
+      "y": -215.0,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": 95.0,
+      "y": 180.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b4",
+      "x": -95.0,
+      "y": 85.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b5",
+      "x": 20.0,
+      "y": 45.0,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": -70.0,
+      "y": -85.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 85.0,
+      "y": -95.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 10.0,
+      "y": -145.0,
+      "radius": 13.0,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": -15.0,
+      "y": 140.0,
+      "radius": 12.0,
+      "type": "rock"
+    }
+  ]
+}

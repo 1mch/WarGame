@@ -1,0 +1,91 @@
+{
+  "name": "Drifting Flank",
+  "weight": 100,
+  "starTime2Sec": 55,
+  "starTime3Sec": 32,
+  "shieldMoves1": 24,
+  "shieldMoves2": 16,
+  "shieldMoves3": 10,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 35.0,
+      "y": 235.0,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -75.0,
+      "y": -225.0,
+      "ownerId": 2,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -115.0,
+      "y": 160.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    },
+    {
+      "id": "b4",
+      "x": 120.0,
+      "y": 110.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -30.0,
+      "y": 55.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 80.0,
+      "y": -45.0,
+      "ownerId": 0,
+      "initialUnits": 11,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -110.0,
+      "y": -80.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    }
+  ],
+  "obstacles": [],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -35.0,
+          "y": -35.0
+        },
+        {
+          "x": 20.0,
+          "y": -35.0
+        },
+        {
+          "x": 20.0,
+          "y": -10.0
+        },
+        {
+          "x": -35.0,
+          "y": -10.0
+        }
+      ]
+    }
+  ]
+}

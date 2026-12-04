@@ -1,0 +1,76 @@
+{
+  "name": "Offbeat Ridge",
+  "weight": 100,
+  "starTime2Sec": 52,
+  "starTime3Sec": 30,
+  "shieldMoves1": 22,
+  "shieldMoves2": 15,
+  "shieldMoves3": 9,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 105.0,
+      "y": 225.0,
+      "ownerId": 1,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b2",
+      "x": -100.0,
+      "y": -220.0,
+      "ownerId": 2,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": -55.0,
+      "y": 175.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    },
+    {
+      "id": "b4",
+      "x": 85.0,
+      "y": 75.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -20.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 13,
+      "type": "large"
+    },
+    {
+      "id": "b6",
+      "x": -105.0,
+      "y": -60.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 65.0,
+      "y": -155.0,
+      "ownerId": 0,
+      "initialUnits": 8,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 35.0,
+      "y": -60.0,
+      "radius": 12.0,
+      "type": "rock"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "name": "Iron Tollgate",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 32,
+  "shieldMoves2": 22,
+  "shieldMoves3": 14,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -105.0,
+      "y": 240.0,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 105.0,
+      "y": -240.0,
+      "ownerId": 2,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": 115.0,
+      "y": 150.0,
+      "ownerId": 3,
+      "initialUnits": 18,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -115.0,
+      "y": -150.0,
+      "ownerId": 4,
+      "initialUnits": 18,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 5.0,
+      "y": 190.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": -115.0,
+      "y": 55.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 0.0,
+      "y": 0.0,
+      "ownerId": 0,
+      "initialUnits": 15,
+      "type": "large"
+    },
+    {
+      "id": "b8",
+      "x": 115.0,
+      "y": -55.0,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "medium"
+    },
+    {
+      "id": "b9",
+      "x": -5.0,
+      "y": -190.0,
+      "ownerId": 0,
+      "initialUnits": 9,
+      "type": "small"
+    }
+  ],
+  "obstacles": [],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -165.0,
+          "y": -75.0
+        },
+        {
+          "x": -55.0,
+          "y": -75.0
+        },
+        {
+          "x": -55.0,
+          "y": -35.0
+        },
+        {
+          "x": -165.0,
+          "y": -35.0
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 55.0,
+          "y": 35.0
+        },
+        {
+          "x": 165.0,
+          "y": 35.0
+        },
+        {
+          "x": 165.0,
+          "y": 75.0
+        },
+        {
+          "x": 55.0,
+          "y": 75.0
+        }
+      ]
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": 0.0,
+      "y": 95.0,
+      "points": [
+        {
+          "x": -45.0,
+          "y": -15.0
+        },
+        {
+          "x": 45.0,
+          "y": -15.0
+        },
+        {
+          "x": 45.0,
+          "y": 15.0
+        },
+        {
+          "x": -45.0,
+          "y": 15.0
+        }
+      ],
+      "hp": 2,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "horizontal",
+      "staggerParity": "odd"
+    },
+    {
+      "id": "dst2",
+      "x": 0.0,
+      "y": -95.0,
+      "points": [
+        {
+          "x": -45.0,
+          "y": -15.0
+        },
+        {
+          "x": 45.0,
+          "y": -15.0
+        },
+        {
+          "x": 45.0,
+          "y": 15.0
+        },
+        {
+          "x": -45.0,
+          "y": 15.0
+        }
+      ],
+      "hp": 2,
+      "angle": 0.0,
+      "alignX": "block",
+      "alignY": "block",
+      "originMode": "physical",
+      "staggerAxis": "horizontal",
+      "staggerParity": "odd"
+    }
+  ]
+}
