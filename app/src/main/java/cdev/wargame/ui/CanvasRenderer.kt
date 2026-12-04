@@ -567,7 +567,7 @@ class CanvasRenderer {
     }
 
     private fun renderGameElements(canvas: Canvas, engine: GameEngine, now: Long) {
-        // 2.4 Subtle Ambient Glow behind owned (non-neutral) bases
+        // 2.4 Subtle Ambient Radial Gradient Glow behind owned (non-neutral) bases
         if (GameConfig.BASE_GLOW_ENABLED && GameConfig.BASE_GLOW_ALPHA > 0) {
             val glowAlpha = GameConfig.BASE_GLOW_ALPHA.coerceIn(0, 255)
             val glowMult = GameConfig.BASE_GLOW_RADIUS_MULT
@@ -584,24 +584,27 @@ class CanvasRenderer {
                         0f, 0f, 1f,
                         intArrayOf(
                             Color.argb(glowAlpha, r, g, b),
-                            Color.argb((glowAlpha * 0.35f).toInt(), r, g, b),
+                            Color.argb((glowAlpha * 0.62f).toInt(), r, g, b),
+                            Color.argb((glowAlpha * 0.28f).toInt(), r, g, b),
+                            Color.argb((glowAlpha * 0.08f).toInt(), r, g, b),
                             Color.argb(0, r, g, b)
                         ),
-                        floatArrayOf(0f, 0.55f, 1f),
+                        floatArrayOf(0f, 0.35f, 0.60f, 0.82f, 1f),
                         Shader.TileMode.CLAMP
                     )
                     baseGlowShaders[slot] = shader
                     baseGlowShaderAlphas[slot] = glowAlpha
                 }
-                val bx = toScreenX(base.position.x)
-                val by = toScreenY(base.position.y)
+                val bx = toScreenX(base.position.x + base.hitShakeOffsetX)
+                val by = toScreenY(base.position.y + base.hitShakeOffsetY)
                 val glowR = toScreenRadius(base.radius * base.getCaptureScale() * glowMult)
                 if (glowR > 0.5f) {
-                    baseGlowMatrix.setScale(glowR, glowR)
-                    baseGlowMatrix.postTranslate(bx, by)
-                    shader.setLocalMatrix(baseGlowMatrix)
                     baseGlowPaint.shader = shader
-                    canvas.drawCircle(bx, by, glowR, baseGlowPaint)
+                    canvas.save()
+                    canvas.translate(bx, by)
+                    canvas.scale(glowR, glowR)
+                    canvas.drawCircle(0f, 0f, 1f, baseGlowPaint)
+                    canvas.restore()
                 }
             }
         }
@@ -950,8 +953,8 @@ class CanvasRenderer {
         baseRingPaint.strokeWidth = 2.4f * s
 
         for (base in engine.bases) {
-            val bx = toScreenX(base.position.x)
-            val by = toScreenY(base.position.y)
+            val bx = toScreenX(base.position.x + base.hitShakeOffsetX)
+            val by = toScreenY(base.position.y + base.hitShakeOffsetY)
             val br = toScreenRadius(base.radius * base.getCaptureScale())
             val faction = GameConfig.getFaction(base.ownerId)
 

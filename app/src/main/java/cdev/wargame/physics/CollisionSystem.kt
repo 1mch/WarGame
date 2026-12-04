@@ -155,11 +155,13 @@ class CollisionSystem(
                 if (target.ownerId == unit.ownerId) {
                     // Reinforcing friendly base
                     target.unitCount++
+                    target.triggerHitShake(isHostile = false)
                     soundManager.playBaseReinforce()
                 } else {
                     // Attacking foreign / neutral base:
                     // Garrison goes all the way down to 0 first;
                     // the base is captured only when another attacking unit enters it at 0.
+                    target.triggerHitShake(isHostile = true)
                     target.unitCount--
                     if (target.unitCount < 0) {
                         val prevOwner = target.ownerId

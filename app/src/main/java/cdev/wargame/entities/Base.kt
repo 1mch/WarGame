@@ -45,8 +45,31 @@ class Base(
     // Pop-scale bounce animation played when the base changes owner
     private var captureAnimTimerMs: Float = -1f
 
+    // Local hit-shake offset played when a unit enters this base
+    var hitShakeOffsetX: Float = 0f
+    var hitShakeOffsetY: Float = 0f
+    private var hitShakeRemainingMs: Float = 0f
+    private var hitShakeDurationMs: Float = 0f
+    private var hitShakeIntensity: Float = 0f
+
     fun triggerCaptureAnimation() {
         captureAnimTimerMs = 0f
+    }
+
+    fun triggerHitShake(isHostile: Boolean) {
+        if (!GameConfig.BASE_HIT_SHAKE_ENABLED) return
+        val intensity = if (isHostile) {
+            GameConfig.BASE_HIT_SHAKE_HOSTILE_INTENSITY
+        } else {
+            GameConfig.BASE_HIT_SHAKE_FRIENDLY_INTENSITY
+        }
+        val duration = GameConfig.BASE_HIT_SHAKE_DURATION_MS
+        if (intensity <= 0f || duration <= 0f) return
+        if (intensity >= hitShakeIntensity || hitShakeRemainingMs <= 0f) {
+            hitShakeIntensity = intensity
+        }
+        hitShakeDurationMs = duration
+        hitShakeRemainingMs = duration
     }
 
     /**
@@ -72,6 +95,16 @@ class Base(
             if (captureAnimTimerMs >= GameConfig.BASE_CAPTURE_POP_DURATION_MS) {
                 captureAnimTimerMs = -1f
             }
+        }
+        if (hitShakeRemainingMs > 0f) {
+            hitShakeRemainingMs = (hitShakeRemainingMs - dtMs).coerceAtLeast(0f)
+            val progress = if (hitShakeDurationMs > 0f) (hitShakeRemainingMs / hitShakeDurationMs) else 0f
+            val amp = hitShakeIntensity * progress * progress
+            hitShakeOffsetX = (Random.nextFloat() * 2f - 1f) * amp
+            hitShakeOffsetY = (Random.nextFloat() * 2f - 1f) * amp
+        } else if (hitShakeOffsetX != 0f || hitShakeOffsetY != 0f) {
+            hitShakeOffsetX = 0f
+            hitShakeOffsetY = 0f
         }
 
         // Unit regeneration (owned bases only)

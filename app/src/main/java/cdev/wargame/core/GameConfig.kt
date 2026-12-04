@@ -318,6 +318,12 @@ object GameConfig {
     const val BASE_CAPTURE_SHAKE_INTENSITY = 2.2f
     const val BASE_CAPTURE_SHAKE_DURATION_MS = 180f
 
+    // Base hit shake parameters (subtle local jolt when a unit enters a base)
+    const val BASE_HIT_SHAKE_ENABLED = true
+    const val BASE_HIT_SHAKE_HOSTILE_INTENSITY = 2.0f
+    const val BASE_HIT_SHAKE_FRIENDLY_INTENSITY = 0.9f
+    const val BASE_HIT_SHAKE_DURATION_MS = 120f
+
     // Floating in-game notifications parameters
     const val NOTIFICATIONS_ENABLED = true
     const val NOTIFICATION_MAX_COUNT = 60
