@@ -46,7 +46,7 @@ fun WarGameModal(
     title: String? = null,
     width: Dp = 295.dp,
     cornerRadius: Dp = 10.dp,
-    backgroundColor: Color = WarGameColors.CardBg,
+    backgroundColor: Color = WarGameColors.ModalWindowBg,
     contentPadding: PaddingValues = PaddingValues(24.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
