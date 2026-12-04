@@ -3,9 +3,12 @@ package cdev.wargame.ui
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
@@ -72,6 +75,10 @@ class CanvasRenderer {
     private val dotPulseRandom = java.util.Random()
 
     private val baseFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val baseGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val baseGlowShaders = arrayOfNulls<RadialGradient>(8)
+    private val baseGlowShaderAlphas = IntArray(8) { -1 }
+    private val baseGlowMatrix = Matrix()
     private val baseRingBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val baseRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -560,6 +567,45 @@ class CanvasRenderer {
     }
 
     private fun renderGameElements(canvas: Canvas, engine: GameEngine, now: Long) {
+        // 2.4 Subtle Ambient Glow behind owned (non-neutral) bases
+        if (GameConfig.BASE_GLOW_ENABLED && GameConfig.BASE_GLOW_ALPHA > 0) {
+            val glowAlpha = GameConfig.BASE_GLOW_ALPHA.coerceIn(0, 255)
+            val glowMult = GameConfig.BASE_GLOW_RADIUS_MULT
+            for (base in engine.bases) {
+                if (base.ownerId == 0) continue
+                val slot = base.ownerId.coerceIn(1, baseGlowShaders.lastIndex)
+                var shader = baseGlowShaders[slot]
+                if (shader == null || baseGlowShaderAlphas[slot] != glowAlpha) {
+                    val col = GameConfig.getFaction(base.ownerId).primaryColor
+                    val r = Color.red(col)
+                    val g = Color.green(col)
+                    val b = Color.blue(col)
+                    shader = RadialGradient(
+                        0f, 0f, 1f,
+                        intArrayOf(
+                            Color.argb(glowAlpha, r, g, b),
+                            Color.argb((glowAlpha * 0.35f).toInt(), r, g, b),
+                            Color.argb(0, r, g, b)
+                        ),
+                        floatArrayOf(0f, 0.55f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                    baseGlowShaders[slot] = shader
+                    baseGlowShaderAlphas[slot] = glowAlpha
+                }
+                val bx = toScreenX(base.position.x)
+                val by = toScreenY(base.position.y)
+                val glowR = toScreenRadius(base.radius * base.getCaptureScale() * glowMult)
+                if (glowR > 0.5f) {
+                    baseGlowMatrix.setScale(glowR, glowR)
+                    baseGlowMatrix.postTranslate(bx, by)
+                    shader.setLocalMatrix(baseGlowMatrix)
+                    baseGlowPaint.shader = shader
+                    canvas.drawCircle(bx, by, glowR, baseGlowPaint)
+                }
+            }
+        }
+
         // 2.5 Base Territory Regions (visual n-gon colored by base owner faction)
         regionStrokePaint.strokeWidth = GameConfig.REGION_STROKE_WIDTH * s
         for (base in engine.bases) {

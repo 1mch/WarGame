@@ -292,6 +292,9 @@ object GameConfig {
     const val UNIT_BASE_ENTRY_RING_END_STROKE = 0.3f
 
     // Base Capture visual effect parameters (double shockwave ring + flash + pop bounce + subtle shake)
+    const val BASE_GLOW_ENABLED = true // Subtle radial glow behind owned (non-neutral) bases
+    const val BASE_GLOW_RADIUS_MULT = 2.5f // Glow radius as multiple of base.radius
+    const val BASE_GLOW_ALPHA = 52 // Peak center alpha (0..255) fading smoothly to transparent
     const val BASE_CAPTURE_EFFECT_ENABLED = true
     const val BASE_CAPTURE_POP_DURATION_MS = 320f
     const val BASE_CAPTURE_POP_SCALE = 0.22f
