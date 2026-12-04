@@ -67,6 +67,14 @@ class GameEngine(
                     dragState.reset()
                 }
             }
+            if (GameConfig.BG_DOT_SHOCKWAVE_ENABLED) {
+                enqueueDotShockwave(
+                    x = capturedBase.position.x,
+                    y = capturedBase.position.y,
+                    startRadius = capturedBase.radius,
+                    color = GameConfig.getFaction(newOwnerId).primaryColor
+                )
+            }
             if (GameConfig.BASE_CAPTURE_EFFECT_ENABLED && GameConfig.BASE_CAPTURE_SHAKE_ENABLED) {
                 val playerInvolved = (prevOwnerId == 1 || newOwnerId == 1)
                 val mult = if (playerInvolved) 1.0f else 0.55f
@@ -122,6 +130,24 @@ class GameEngine(
     @Volatile var debugFps: Int = 0
     @Volatile var debugAvgFps1s: Int = 0
     @Volatile var debugFrameTimeMs: Float = 0f
+
+    // Fixed-size ring buffer of base-capture dot shockwaves consumed by CanvasRenderer
+    val dotShockwaveX = FloatArray(8)
+    val dotShockwaveY = FloatArray(8)
+    val dotShockwaveStartR = FloatArray(8)
+    val dotShockwaveColor = IntArray(8)
+    val dotShockwaveStartMs = LongArray(8)
+    private var dotShockwaveCursor: Int = 0
+
+    fun enqueueDotShockwave(x: Float, y: Float, startRadius: Float, color: Int) {
+        val idx = dotShockwaveCursor
+        dotShockwaveCursor = (dotShockwaveCursor + 1) % dotShockwaveX.size
+        dotShockwaveX[idx] = x
+        dotShockwaveY[idx] = y
+        dotShockwaveStartR[idx] = startRadius
+        dotShockwaveColor[idx] = color
+        dotShockwaveStartMs[idx] = System.currentTimeMillis()
+    }
 
     // 2D Camera state (zoom & logical center offset)
     @Volatile var cameraZoom: Float = GameConfig.CAMERA_PLAY_ZOOM
@@ -180,6 +206,9 @@ class GameEngine(
             residuals.clear()
             feedbackRings.clear()
             notifications.clear()
+            for (i in dotShockwaveStartMs.indices) {
+                dotShockwaveStartMs[i] = 0L
+            }
             dragState.reset()
             status = GameStatus.RUNNING
             isPaused = false

@@ -68,7 +68,7 @@ fun BottomNavBar(
     val paddingTop = GameConfig.BOTTOM_TAB_PADDING_TOP_DP.dp
     val iconTextGap = GameConfig.BOTTOM_TAB_ICON_TEXT_GAP_DP.dp
 
-    val activeTextColor = Color(0xFF0A0401)
+    val activeTextColor = Color(0xFF080808)
     val inactiveTextColor = Color(0xFF666666)
 
     Box(

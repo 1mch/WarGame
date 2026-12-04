@@ -17,11 +17,13 @@ import cdev.wargame.core.UnitShape
 import cdev.wargame.core.Vector2
 import cdev.wargame.effects.FeedbackRingLayer
 import cdev.wargame.effects.FeedbackRingStyle
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -65,6 +67,14 @@ class CanvasRenderer {
     private var cachedScreenCamX: Float = Float.NaN
     private var cachedScreenCamY: Float = Float.NaN
     private var cachedScreenScale: Float = Float.NaN
+
+    // O(1) dot-grid visibility mask for base-capture dot shockwaves
+    private var dotGridColsHalf: Int = 0
+    private var dotGridRowsHalf: Int = 0
+    private var dotGridCols: Int = 0
+    private var dotGridRows: Int = 0
+    private var dotGridSpacing: Float = GameConfig.BG_DOT_GRID_SPACING
+    private var dotVisibleMask = BooleanArray(0)
 
     // Pool for subtle randomly pulsing background dots (zero per-frame allocations)
     private val pulseDotX = FloatArray(GameConfig.BG_DOT_PULSE_MAX_ACTIVE)
@@ -386,6 +396,73 @@ class CanvasRenderer {
                 canvas.drawPoint(sx, sy, dotGridPaint)
             }
         }
+
+        // 4. Dot Shockwave: expanding circular ripple through background dots on base capture
+        if (GameConfig.BG_DOT_SHOCKWAVE_ENABLED && dotGridCols > 0) {
+            val dur = GameConfig.BG_DOT_SHOCKWAVE_DURATION_MS.coerceAtLeast(100f)
+            val maxR = GameConfig.BG_DOT_SHOCKWAVE_MAX_RADIUS
+            val band = GameConfig.BG_DOT_SHOCKWAVE_BAND.coerceAtLeast(4f)
+            val invBand = 1f / band
+            val maxAlpha = GameConfig.BG_DOT_SHOCKWAVE_ALPHA.toFloat()
+            val scaleAdd = GameConfig.BG_DOT_SHOCKWAVE_SCALE_ADD
+            val sp = dotGridSpacing
+            val invSp = 1f / sp
+
+            for (wIdx in engine.dotShockwaveStartMs.indices) {
+                val startMs = engine.dotShockwaveStartMs[wIdx]
+                if (startMs == 0L) continue
+                val age = (now - startMs).toFloat()
+                if (age < 0f || age >= dur) {
+                    engine.dotShockwaveStartMs[wIdx] = 0L
+                    continue
+                }
+                val t = age / dur
+                val ease = 1f - (1f - t) * (1f - t)
+                val curR = engine.dotShockwaveStartR[wIdx] + (maxR - engine.dotShockwaveStartR[wIdx]) * ease
+                val fadeOut = (1f - t) * (1f - t)
+                val cxW = engine.dotShockwaveX[wIdx]
+                val cyW = engine.dotShockwaveY[wIdx]
+                val col = engine.dotShockwaveColor[wIdx]
+                val cR = Color.red(col)
+                val cG = Color.green(col)
+                val cB = Color.blue(col)
+
+                val reach = curR + band
+                val minCol = (((cxW - reach) * invSp).toInt() + dotGridColsHalf).coerceIn(0, dotGridCols - 1)
+                val maxCol = (((cxW + reach) * invSp).toInt() + dotGridColsHalf + 1).coerceIn(0, dotGridCols - 1)
+                val minRow = (((cyW - reach) * invSp).toInt() + dotGridRowsHalf).coerceIn(0, dotGridRows - 1)
+                val maxRow = (((cyW + reach) * invSp).toInt() + dotGridRowsHalf + 1).coerceIn(0, dotGridRows - 1)
+
+                val minRInner = (curR - band).coerceAtLeast(0f)
+                val minRInnerSq = minRInner * minRInner
+                val maxROuterSq = reach * reach
+
+                for (rIdx in minRow..maxRow) {
+                    val ly = (rIdx - dotGridRowsHalf) * sp
+                    val dy = ly - cyW
+                    val dySq = dy * dy
+                    val rowOff = rIdx * dotGridCols
+                    for (cIdx in minCol..maxCol) {
+                        if (!dotVisibleMask[rowOff + cIdx]) continue
+                        val lx = (cIdx - dotGridColsHalf) * sp
+                        val dx = lx - cxW
+                        val dSq = dx * dx + dySq
+                        if (dSq < minRInnerSq || dSq > maxROuterSq) continue
+                        val dist = sqrt(dSq)
+                        val ringW = 1f - abs(dist - curR) * invBand
+                        if (ringW > 0f) {
+                            val intensity = ringW * fadeOut
+                            val a = (maxAlpha * intensity).toInt().coerceIn(0, 255)
+                            if (a > 0) {
+                                dotGridPaint.color = Color.argb(a, cR, cG, cB)
+                                dotGridPaint.strokeWidth = (baseDotPx * (1f + scaleAdd * intensity)).coerceAtLeast(1f)
+                                canvas.drawPoint(toScreenX(lx), toScreenY(ly), dotGridPaint)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun rebuildWarpedDotGrid(engine: GameEngine) {
@@ -410,7 +487,21 @@ class CanvasRenderer {
         val halfLogicalH = (height * 0.5f) / safeScale + spacing * 2f
         val colsHalf = ceil(halfLogicalW / spacing).toInt()
         val rowsHalf = ceil(halfLogicalH / spacing).toInt()
-        val total = (colsHalf * 2 + 1) * (rowsHalf * 2 + 1)
+        val cols = colsHalf * 2 + 1
+        val rows = rowsHalf * 2 + 1
+        val total = cols * rows
+
+        dotGridColsHalf = colsHalf
+        dotGridRowsHalf = rowsHalf
+        dotGridCols = cols
+        dotGridRows = rows
+        dotGridSpacing = spacing
+
+        if (dotVisibleMask.size < total) {
+            dotVisibleMask = BooleanArray(total)
+        } else {
+            dotVisibleMask.fill(false, 0, total)
+        }
 
         if (farDotLogical.size < total * 2) {
             farDotLogical = FloatArray(total * 2)
@@ -512,6 +603,8 @@ class CanvasRenderer {
                     }
                     if (hidden) continue
                 }
+
+                dotVisibleMask[(ry + rowsHalf) * cols + (rx + colsHalf)] = true
 
                 if (bestBaseIdx >= 0) {
                     val band = ((bestStrength * dotTintBands).toInt()).coerceIn(0, dotTintBands - 1)

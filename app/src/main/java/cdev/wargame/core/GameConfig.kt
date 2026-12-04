@@ -373,6 +373,15 @@ object GameConfig {
     const val BG_DOT_PULSE_DURATION_MS = 1400f
     const val BG_DOT_PULSE_SCALE_ADD = 1.6f // Max extra scale fraction at pulse peak (sin curve 0 -> 1 -> 0)
     const val BG_DOT_PULSE_ALPHA_BOOST = 42 // Extra alpha added at pulse peak for subtle shimmer
+
+    // Background dot shockwave ripple on base capture
+    const val BG_DOT_SHOCKWAVE_ENABLED = true
+    const val BG_DOT_SHOCKWAVE_MAX_RADIUS = 175f
+    const val BG_DOT_SHOCKWAVE_BAND = 26f
+    const val BG_DOT_SHOCKWAVE_DURATION_MS = 950f
+    const val BG_DOT_SHOCKWAVE_ALPHA = 135
+    const val BG_DOT_SHOCKWAVE_SCALE_ADD = 1.5f
+
     val COLOR_GOLD = Color.parseColor("#FFC629")
 
     val FACTIONS = mapOf(
