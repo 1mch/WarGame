@@ -69,7 +69,7 @@ class GameInputHandler(
                             var blockedAny = false
                             var totalSentUnits = 0
                             for (startBase in engine.dragState.startBases) {
-                                if (startBase !== target && startBase.unitCount > 0) {
+                                if (startBase.ownerId == 1 && startBase !== target && startBase.unitCount > 0) {
                                     if (engine.isBaseConnectionBlocked(startBase, target)) {
                                         blockedAny = true
                                     } else {

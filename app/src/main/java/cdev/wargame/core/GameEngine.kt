@@ -60,7 +60,13 @@ class GameEngine(
         soundManager = soundManager,
         residuals = residuals,
         feedbackRings = feedbackRings,
-        onBaseCaptured = { _, prevOwnerId, newOwnerId ->
+        onBaseCaptured = { capturedBase, prevOwnerId, newOwnerId ->
+            // Immediately deselect if a currently selected player base is captured by an enemy
+            if (newOwnerId != 1 && dragState.active) {
+                if (dragState.startBases.remove(capturedBase) && dragState.startBases.isEmpty()) {
+                    dragState.reset()
+                }
+            }
             if (GameConfig.BASE_CAPTURE_EFFECT_ENABLED && GameConfig.BASE_CAPTURE_SHAKE_ENABLED) {
                 val playerInvolved = (prevOwnerId == 1 || newOwnerId == 1)
                 val mult = if (playerInvolved) 1.0f else 0.55f
