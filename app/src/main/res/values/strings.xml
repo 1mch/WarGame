@@ -97,6 +97,7 @@
     <string name="pause_title">PAUSE</string>
     <string name="resume_mission">RESUME</string>
     <string name="restart_level">RESTART LEVEL</string>
+    <string name="change_level">CHANGE LEVEL</string>
     <string name="end_level">END LEVEL</string>
 
     <!-- Victory / Defeat Modal -->

@@ -102,10 +102,19 @@ fun GameHudScreen(
                     elapsedText = campaignManager.formatTimeMs(levelElapsedMs),
                     bestText = bestTimeMs?.let { campaignManager.formatTimeMs(it) }
                 )
-                HudIconButton(
-                    iconRes = R.drawable.ic_pause,
-                    onClick = onTogglePause
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HudIconButton(
+                        iconRes = R.drawable.ic_rotate_ccw,
+                        onClick = onRestart
+                    )
+                    HudIconButton(
+                        iconRes = R.drawable.ic_pause,
+                        onClick = onTogglePause
+                    )
+                }
             }
         }
 
@@ -126,6 +135,14 @@ fun GameHudScreen(
                     text = res.getString(R.string.restart_level),
                     iconRes = R.drawable.ic_rotate_ccw,
                     onClick = onRestart,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                ModalPillButton(
+                    text = res.getString(R.string.change_level),
+                    iconRes = R.drawable.ic_globe,
+                    onClick = onNextMission,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(10.dp))

@@ -209,6 +209,7 @@ fun WarGameRootScreen(
                     hostView.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
                     onNextMission()
                     gameStatus = engine.status
+                    isPaused = engine.isPaused
                 }
             )
         }

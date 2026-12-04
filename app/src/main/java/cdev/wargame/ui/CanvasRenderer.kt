@@ -987,10 +987,10 @@ class CanvasRenderer {
                 baseSelectRingPaint.color = Color.WHITE
             }
 
-            textPaint.textSize = 12f * s
+            textPaint.textSize = 11f * s
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.color = Color.WHITE
-            textPaint.setShadowLayer(4f * s, 0f, 1f * s, Color.argb(160, 0, 0, 0))
+            textPaint.setShadowLayer(1f * s, 0f, 1f * s, Color.argb(180, 0, 0, 0))
             val textY = by - (textPaint.descent() + textPaint.ascent()) / 2
             canvas.drawText("${base.unitCount}", bx, textY, textPaint)
             textPaint.clearShadowLayer()

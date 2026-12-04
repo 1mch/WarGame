@@ -97,6 +97,7 @@
     <string name="pause_title">PAUZA</string>
     <string name="resume_mission">POKRAČOVAŤ</string>
     <string name="restart_level">REŠTARTOVAŤ LEVEL</string>
+    <string name="change_level">ZMENIŤ LEVEL</string>
     <string name="end_level">UKONČIŤ LEVEL</string>
 
     <!-- Victory / Defeat Modal -->
