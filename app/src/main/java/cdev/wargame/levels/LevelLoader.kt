@@ -11,12 +11,18 @@ object LevelLoader {
 
     const val TOTAL_LEVELS = 44
     private val levelFileRegex = Regex("^level(\\d+)\\.json$", RegexOption.IGNORE_CASE)
+    private val nameFieldRegex = Regex("\"name\"\\s*:\\s*\"([^\"]+)\"")
+    private val missionPrefixRegex = Regex("^Mission\\s+\\d+\\s*:\\s*", RegexOption.IGNORE_CASE)
+
+    @Volatile private var cachedAvailableIndices: List<Int>? = null
+    @Volatile private var cachedLevelSummaries: List<Pair<Int, String>>? = null
 
     /**
-     * Returns all available level indices discovered in `assets/levels/level*.json`.
+     * Returns all available level indices discovered in `assets/levels/level*.json` (cached in memory).
      */
     fun getAvailableLevelIndices(context: Context): List<Int> {
-        return try {
+        cachedAvailableIndices?.let { return it }
+        val result = try {
             val files = context.assets.list("levels") ?: emptyArray()
             val indices = files.mapNotNull { fileName ->
                 levelFileRegex.matchEntire(fileName)?.groupValues?.getOrNull(1)?.toIntOrNull()
@@ -25,6 +31,33 @@ object LevelLoader {
         } catch (_: Exception) {
             (1..TOTAL_LEVELS).toList()
         }
+        cachedAvailableIndices = result
+        return result
+    }
+
+    /**
+     * Fast cached list of (levelIndex, levelName) for Level Select without parsing full level geometry.
+     */
+    fun getLevelSummaries(context: Context): List<Pair<Int, String>> {
+        cachedLevelSummaries?.let { return it }
+        val indices = getAvailableLevelIndices(context)
+        val buf = ByteArray(256)
+        val list = indices.map { idx ->
+            val name = try {
+                context.assets.open("levels/level$idx.json").use { stream ->
+                    val read = stream.read(buf)
+                    val head = if (read > 0) String(buf, 0, read, Charsets.UTF_8) else ""
+                    val raw = nameFieldRegex.find(head)?.groupValues?.getOrNull(1)
+                        ?: loadLevel(context, idx).name
+                    raw.replace(missionPrefixRegex, "").trim().ifEmpty { "Level $idx" }
+                }
+            } catch (_: Exception) {
+                "Level $idx"
+            }
+            idx to name
+        }
+        cachedLevelSummaries = list
+        return list
     }
 
     /**

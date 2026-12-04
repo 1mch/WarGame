@@ -66,7 +66,7 @@ class LivingBackgroundRenderer {
     private var cachedHeight = 0
 
     private val bgPaint = Paint(Paint.DITHER_FLAG).apply {
-        color = Color.parseColor("#101010")
+        color = Color.parseColor("#080808")
         style = Paint.Style.FILL
         isDither = true
     }

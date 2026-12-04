@@ -651,10 +651,13 @@ private fun LevelSelectSection(
 ) {
     val context = LocalContext.current
     val levelEntries = remember(context) {
-        LevelLoader.getAvailableLevelIndices(context).map { idx ->
-            idx to LevelLoader.loadLevel(context, idx).name
-        }
+        LevelLoader.getLevelSummaries(context)
     }
+    val starPainter = painterResource(R.drawable.ic_star_filled)
+    val shieldPainter = painterResource(R.drawable.ic_shield_filled)
+    val tnumStyle = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+    val cardShape = remember { RoundedCornerShape(10.dp) }
+    val dimBadgeColor = Color(0xFF282C33)
 
     Column(
         modifier = Modifier
@@ -694,7 +697,6 @@ private fun LevelSelectSection(
                         val stars = campaignManager.getLevelStars(lvlIdx)
                         val shields = campaignManager.getLevelShields(lvlIdx)
                         val isWon = campaignManager.getLevelWins(lvlIdx) > 0 || bestMs != null || stars > 0
-                        val dimBadgeColor = Color(0xFF282C33)
                         val winRate = campaignManager.getLevelWinRatePercent(lvlIdx)
                         val rateColor = when {
                             winRate == null -> WarGameColors.TextMuted
@@ -706,7 +708,7 @@ private fun LevelSelectSection(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(cardShape)
                                 .background(cardBgColor)
                                 .drawBehind {
                                     if (isWon && glowAlpha > 0f) {
@@ -735,7 +737,7 @@ private fun LevelSelectSection(
                                     color = if (isCurrent || isWon) WarGameColors.Gold else Color.White,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Black,
-                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                                    style = tnumStyle
                                 )
                                 Text(
                                     text = lvlTitle,
@@ -753,7 +755,7 @@ private fun LevelSelectSection(
                                 ) {
                                     for (sIdx in 1..3) {
                                         Icon(
-                                            painter = painterResource(R.drawable.ic_star_filled),
+                                            painter = starPainter,
                                             contentDescription = null,
                                             tint = if (sIdx <= stars) WarGameColors.Gold else dimBadgeColor,
                                             modifier = Modifier.size(11.dp)
@@ -762,7 +764,7 @@ private fun LevelSelectSection(
                                     Spacer(modifier = Modifier.width(5.dp))
                                     for (shIdx in 1..3) {
                                         Icon(
-                                            painter = painterResource(R.drawable.ic_shield_filled),
+                                            painter = shieldPainter,
                                             contentDescription = null,
                                             tint = if (shIdx <= shields) WarGameColors.Gold else dimBadgeColor,
                                             modifier = Modifier.size(10.dp)
@@ -775,7 +777,7 @@ private fun LevelSelectSection(
                                     color = if (bestMs != null) WarGameColors.Gold else WarGameColors.TextMuted,
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                                    style = tnumStyle,
                                     maxLines = 1
                                 )
                                 Text(
@@ -783,7 +785,7 @@ private fun LevelSelectSection(
                                     color = if (bestMoves != null) WarGameColors.Gold.copy(alpha = 0.82f) else WarGameColors.TextMuted,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                                    style = tnumStyle,
                                     maxLines = 1
                                 )
                                 Spacer(modifier = Modifier.height(3.dp))
@@ -796,7 +798,7 @@ private fun LevelSelectSection(
                                         color = WarGameColors.TextSecondary,
                                         fontSize = 9.5.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                                        style = tnumStyle
                                     )
                                     Text(
                                         text = " · ",
@@ -808,7 +810,7 @@ private fun LevelSelectSection(
                                         color = rateColor,
                                         fontSize = 9.5.sp,
                                         fontWeight = FontWeight.Bold,
-                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                                        style = tnumStyle
                                     )
                                 }
                             }
