@@ -292,6 +292,10 @@ object GameConfig {
     const val UNIT_BASE_ENTRY_RING_END_STROKE = 0.3f
 
     // Base Capture visual effect parameters (double shockwave ring + flash + pop bounce + subtle shake)
+    const val BASE_CAP_RING_BG_STROKE_WIDTH = 3.0f // Inner capacity ring thickness (also inset gap from outer base edge)
+    const val BASE_CAP_RING_STROKE_WIDTH = 3.0f // Inner capacity ring thickness (also inset gap from outer base edge)
+    const val BASE_CAP_RING_BG_ALPHA = 60 // Black track alpha (0..255) inside base
+    val COLOR_BASE_CAP_RING_BG = Color.BLACK
     const val BASE_GLOW_ENABLED = true // Subtle radial glow behind owned (non-neutral) bases
     const val BASE_GLOW_RADIUS_MULT = 2.5f // Glow radius as multiple of base.radius
     const val BASE_GLOW_ALPHA = 52 // Peak center alpha (0..255) fading smoothly to transparent

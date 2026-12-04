@@ -82,7 +82,7 @@ class CanvasRenderer {
     private val baseRingBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val baseRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
+        strokeCap = Paint.Cap.BUTT
     }
     private val baseSelectRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -948,9 +948,11 @@ class CanvasRenderer {
         }
 
         // 10. Bases (rendered on top of everything, including drag tethers)
-        baseRingBgPaint.strokeWidth = 2.2f * s
-        baseRingBgPaint.color = Color.argb(38, 255, 255, 255)
-        baseRingPaint.strokeWidth = 2.4f * s
+        val capRingStrokeW = GameConfig.BASE_CAP_RING_BG_STROKE_WIDTH * s
+        baseRingBgPaint.strokeWidth = capRingStrokeW
+        baseRingBgPaint.color = GameConfig.COLOR_BASE_CAP_RING_BG
+        baseRingBgPaint.alpha = GameConfig.BASE_CAP_RING_BG_ALPHA.coerceIn(0, 255)
+        baseRingPaint.strokeWidth = GameConfig.BASE_CAP_RING_STROKE_WIDTH * s
 
         for (base in engine.bases) {
             val bx = toScreenX(base.position.x + base.hitShakeOffsetX)
@@ -961,17 +963,17 @@ class CanvasRenderer {
             baseFillPaint.color = faction.primaryColor
             canvas.drawCircle(bx, by, br, baseFillPaint)
 
-            baseFillPaint.color = faction.darkColor
-            //canvas.drawCircle(bx, by, br * 0.72f, baseFillPaint)
-
-            val ringRadius = br + 3.5f * s
+            // Inner capacity ring: inset from outer base edge by exactly capRingStrokeW
+            val ringRadius = (br + capRingStrokeW * 1.5f).coerceAtLeast(1f)
             canvas.drawCircle(bx, by, ringRadius, baseRingBgPaint)
 
             val capFraction = (base.unitCount.toFloat() / base.maxUnits.toFloat()).coerceIn(0f, 1f)
             val sweepAngle = capFraction * 360f
-            arcRect.set(bx - ringRadius, by - ringRadius, bx + ringRadius, by + ringRadius)
-            baseRingPaint.color = if (capFraction >= 1f) GameConfig.COLOR_GOLD else faction.glowColor
-            canvas.drawArc(arcRect, -90f, sweepAngle, false, baseRingPaint)
+            if (sweepAngle > 0f) {
+                baseRingPaint.color = faction.primaryColor
+                arcRect.set(bx - ringRadius, by - ringRadius, bx + ringRadius, by + ringRadius)
+                canvas.drawArc(arcRect, -90f, sweepAngle, false, baseRingPaint)
+            }
 
             if (engine.dragState.startBases.contains(base)) {
                 val pulse = (sin(now / 120.0) * 2f).toFloat() * s
@@ -983,14 +985,14 @@ class CanvasRenderer {
                 val pulse = (sin(now / 80.0) * 3f).toFloat() * s
                 baseSelectRingPaint.strokeWidth = 3f * s
                 baseSelectRingPaint.color = Color.parseColor("#FFD700")
-                canvas.drawCircle(bx, by, ringRadius + 6f * s + pulse, baseSelectRingPaint)
+                canvas.drawCircle(bx, by, br + 8f * s + pulse, baseSelectRingPaint)
                 baseSelectRingPaint.color = Color.WHITE
             }
 
             textPaint.textSize = 11f * s
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.color = Color.WHITE
-            textPaint.setShadowLayer(1f * s, 0f, 1f * s, Color.argb(180, 0, 0, 0))
+            textPaint.setShadowLayer(2f * s, 0f, 1f * s, Color.argb(180, 0, 0, 0))
             val textY = by - (textPaint.descent() + textPaint.ascent()) / 2
             canvas.drawText("${base.unitCount}", bx, textY, textPaint)
             textPaint.clearShadowLayer()
