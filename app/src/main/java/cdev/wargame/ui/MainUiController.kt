@@ -50,6 +50,7 @@ fun WarGameRootScreen(
     var isSettingsOpen by remember { mutableStateOf(false) }
     var powerCounts by remember { mutableStateOf(engine.getFactionPowerCounts()) }
     var levelElapsedMs by remember { mutableLongStateOf(engine.levelElapsedMs) }
+    var levelMovesCount by remember { mutableIntStateOf(engine.levelMovesCount) }
 
     // Periodic sync with GameEngine state
     LaunchedEffect(uiTickTrigger) {
@@ -60,6 +61,7 @@ fun WarGameRootScreen(
             if (screenState == ScreenState.PLAYING) {
                 powerCounts = engine.getFactionPowerCounts()
                 levelElapsedMs = engine.levelElapsedMs
+                levelMovesCount = engine.levelMovesCount
             }
             delay(80L)
         }
@@ -187,6 +189,7 @@ fun WarGameRootScreen(
                 isPaused = isPaused,
                 powerCounts = powerCounts,
                 levelElapsedMs = levelElapsedMs,
+                levelMovesCount = levelMovesCount,
                 onHome = {
                     hostView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     engine.soundManager.playDragSelect()

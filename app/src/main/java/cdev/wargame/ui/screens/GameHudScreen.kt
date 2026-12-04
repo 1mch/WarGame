@@ -65,6 +65,7 @@ fun GameHudScreen(
     isPaused: Boolean,
     powerCounts: Map<Int, Int>,
     levelElapsedMs: Long,
+    levelMovesCount: Int,
     onHome: () -> Unit,
     onRestart: () -> Unit,
     onTogglePause: () -> Unit,
@@ -100,7 +101,7 @@ fun GameHudScreen(
             ) {
                 LevelTimerBadge(
                     elapsedText = campaignManager.formatTimeMs(levelElapsedMs),
-                    bestText = bestTimeMs?.let { campaignManager.formatTimeMs(it) }
+                    movesCount = levelMovesCount
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -317,7 +318,7 @@ fun GameHudScreen(
 @Composable
 private fun LevelTimerBadge(
     elapsedText: String,
-    bestText: String?,
+    movesCount: Int,
     modifier: Modifier = Modifier
 ) {
     // No pointerInput / clickable modifiers so all touch events pass straight through to the game surface
@@ -325,12 +326,20 @@ private fun LevelTimerBadge(
         modifier = modifier,
         horizontalAlignment = Alignment.Start
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(6.dp))
                 .background(Color(0xFF000000).copy(alpha = GameConfig.HUD_TIMER_BG_ALPHA))
-                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_clock),
+                contentDescription = null,
+                tint = WarGameColors.Gold,
+                modifier = Modifier.size(13.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = elapsedText,
                 color = Color.White,
@@ -341,24 +350,30 @@ private fun LevelTimerBadge(
                 letterSpacing = 0.4.sp
             )
         }
-        if (bestText != null) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color(0xFF000000).copy(alpha = GameConfig.HUD_TIMER_BG_ALPHA))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = "#$bestText",
-                    color = WarGameColors.Gold,
-                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-                    fontSize = GameConfig.HUD_TIMER_RECORD_FONT_SIZE_SP.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    lineHeight = 1.em,
-                    letterSpacing = 0.2.sp
-                )
-            }
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(Color(0xFF000000).copy(alpha = GameConfig.HUD_TIMER_BG_ALPHA))
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_pointer),
+                contentDescription = null,
+                tint = WarGameColors.Gold,
+                modifier = Modifier.size(13.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = "$movesCount",
+                color = Color.White,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                fontSize = GameConfig.HUD_TIMER_FONT_SIZE_SP.sp,
+                fontWeight = FontWeight.Black,
+                lineHeight = 1.em,
+                letterSpacing = 0.4.sp
+            )
         }
     }
 }
