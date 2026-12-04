@@ -1,14 +1,22 @@
 package cdev.wargame.effects
 
+import cdev.wargame.core.GameConfig
 import cdev.wargame.core.Vector2
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+/**
+ * Standalone manager for rotating square [Particle] effects only.
+ */
 class ParticleSystem {
     val particles = mutableListOf<Particle>()
-    val ripples = mutableListOf<Ripple>()
+
+    fun spawn(particle: Particle) {
+        if (particles.size >= GameConfig.PARTICLE_MAX_COUNT) return
+        particles.add(particle)
+    }
 
     fun update(dtMs: Float) {
         val pIter = particles.iterator()
@@ -17,72 +25,33 @@ class ParticleSystem {
             p.update(dtMs)
             if (p.isDead) pIter.remove()
         }
-
-        val rIter = ripples.iterator()
-        while (rIter.hasNext()) {
-            val r = rIter.next()
-            r.update(dtMs)
-            if (r.isDead) rIter.remove()
-        }
     }
 
-    fun spawnClashSparks(pos: Vector2, color1: Int, color2: Int, count: Int = 8) {
+    fun spawnBlockHitBurst(pos: Vector2, blockColor: Int, unitColor: Int) {
+        val count = GameConfig.BLOCK_HIT_PARTICLE_COUNT
+        val minSpd = GameConfig.BLOCK_HIT_PARTICLE_SPEED_MIN
+        val maxSpd = GameConfig.BLOCK_HIT_PARTICLE_SPEED_MAX.coerceAtLeast(minSpd)
+        val minSize = GameConfig.BLOCK_HIT_PARTICLE_SIZE_MIN
+        val maxSize = GameConfig.BLOCK_HIT_PARTICLE_SIZE_MAX.coerceAtLeast(minSize)
+        val minLife = GameConfig.BLOCK_HIT_PARTICLE_LIFE_MIN_MS
+        val maxLife = GameConfig.BLOCK_HIT_PARTICLE_LIFE_MAX_MS.coerceAtLeast(minLife)
+        val minRot = GameConfig.BLOCK_HIT_PARTICLE_ROT_SPEED_MIN_DEG
+        val maxRot = GameConfig.BLOCK_HIT_PARTICLE_ROT_SPEED_MAX_DEG.coerceAtLeast(minRot)
+
         for (i in 0 until count) {
+            if (particles.size >= GameConfig.PARTICLE_MAX_COUNT) return
             val angle = Random.nextFloat() * 2f * PI.toFloat()
-            val speed = 35f + Random.nextFloat() * 70f
-            val vel = Vector2(cos(angle) * speed, sin(angle) * speed)
-            val color = if (i % 2 == 0) color1 else color2
+            val speed = minSpd + Random.nextFloat() * (maxSpd - minSpd)
+            val color = if (i % 3 == 0) unitColor else blockColor
             particles.add(
                 Particle(
-                    position = pos.copy(),
-                    velocity = vel,
+                    position = Vector2(pos.x, pos.y),
+                    velocity = Vector2(cos(angle) * speed, sin(angle) * speed),
                     color = color,
-                    maxLifeMs = 250f + Random.nextFloat() * 200f,
-                    size = 1.2f + Random.nextFloat() * 0.9f
-                )
-            )
-        }
-    }
-
-    fun spawnCaptureRipple(pos: Vector2, color: Int, baseRadius: Float) {
-        ripples.add(
-            Ripple(
-                position = pos.copy(),
-                color = color,
-                initialRadius = baseRadius * 0.8f,
-                targetRadius = baseRadius * 2.2f,
-                durationMs = 500f
-            )
-        )
-        // Also add small burst of particles
-        for (i in 0 until 14) {
-            val angle = Random.nextFloat() * 2f * PI.toFloat()
-            val speed = 26f + Random.nextFloat() * 61f
-            val vel = Vector2(cos(angle) * speed, sin(angle) * speed)
-            particles.add(
-                Particle(
-                    position = pos.copy(),
-                    velocity = vel,
-                    color = color,
-                    maxLifeMs = 350f + Random.nextFloat() * 250f,
-                    size = 1.4f
-                )
-            )
-        }
-    }
-
-    fun spawnBaseHit(pos: Vector2, color: Int) {
-        for (i in 0 until 4) {
-            val angle = Random.nextFloat() * 2f * PI.toFloat()
-            val speed = 18f + Random.nextFloat() * 35f
-            val vel = Vector2(cos(angle) * speed, sin(angle) * speed)
-            particles.add(
-                Particle(
-                    position = pos.copy(),
-                    velocity = vel,
-                    color = color,
-                    maxLifeMs = 200f,
-                    size = 1.1f
+                    maxLifeMs = minLife + Random.nextFloat() * (maxLife - minLife),
+                    size = minSize + Random.nextFloat() * (maxSize - minSize),
+                    angleDeg = Random.nextFloat() * 360f,
+                    rotationSpeedDeg = minRot + Random.nextFloat() * (maxRot - minRot)
                 )
             )
         }
@@ -90,6 +59,5 @@ class ParticleSystem {
 
     fun clear() {
         particles.clear()
-        ripples.clear()
     }
 }

@@ -108,7 +108,6 @@ class CanvasRenderer {
     private val particlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val residualPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val feedbackRingPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rockFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = GameConfig.COLOR_OBSTACLE_FILL
@@ -688,18 +687,6 @@ class CanvasRenderer {
         // 2.8 Feedback Rings (UNDER_BASES layer)
         renderFeedbackRings(canvas, engine, FeedbackRingLayer.UNDER_BASES)
 
-        // 4. Ripples
-        for (ripple in engine.particleSystem.ripples) {
-            val rx = toScreenX(ripple.position.x)
-            val ry = toScreenY(ripple.position.y)
-            val rr = toScreenRadius(ripple.currentRadius)
-            val alpha = (ripple.alphaFraction * 255).toInt().coerceIn(0, 255)
-            ripplePaint.color = ripple.color
-            ripplePaint.alpha = alpha
-            ripplePaint.strokeWidth = 3f * s * ripple.alphaFraction
-            canvas.drawCircle(rx, ry, rr, ripplePaint)
-        }
-
         // 5. Obstacles (clean dark circular background + rotating diagonal hatch)
         if (engine.obstacles.isNotEmpty()) {
             rockFillPaint.color = GameConfig.COLOR_OBSTACLE_FILL
@@ -781,6 +768,38 @@ class CanvasRenderer {
             }
         }
 
+        // 6.5 Particles (rotating squares rendered UNDER units so trails stay cleanly behind units)
+        if (engine.particleSystem.particles.isNotEmpty()) {
+            val degToRad = (Math.PI / 180.0).toFloat()
+            for (particle in engine.particleSystem.particles) {
+                val alpha = (particle.alphaFraction * 255).toInt().coerceIn(0, 255)
+                if (alpha <= 0) continue
+                val px = toScreenX(particle.position.x)
+                val py = toScreenY(particle.position.y)
+                val hs = toScreenRadius(particle.size * 0.5f) * particle.alphaFraction
+                if (hs <= 0.1f) continue
+
+                val rad = particle.angleDeg * degToRad
+                val c = cos(rad) * hs
+                val sn = sin(rad) * hs
+                val dx1 = c - sn
+                val dy1 = sn + c
+                val dx2 = c + sn
+                val dy2 = sn - c
+
+                path.reset()
+                path.moveTo(px - dx1, py - dy1)
+                path.lineTo(px + dx2, py + dy2)
+                path.lineTo(px + dx1, py + dy1)
+                path.lineTo(px - dx2, py - dy2)
+                path.close()
+
+                particlePaint.color = particle.color
+                particlePaint.alpha = alpha
+                canvas.drawPath(path, particlePaint)
+            }
+        }
+
         // 7. Units
         val unitBaseR = toScreenRadius(GameConfig.UNIT_RADIUS * GameConfig.UNIT_SHAPE_SIZE_MULTIPLIER)
         val unitList = engine.units
@@ -830,17 +849,6 @@ class CanvasRenderer {
                     }
                 }
             }
-        }
-
-        // 8. Particles
-        for (particle in engine.particleSystem.particles) {
-            val px = toScreenX(particle.position.x)
-            val py = toScreenY(particle.position.y)
-            val pSize = toScreenRadius(particle.size) * particle.alphaFraction
-            val alpha = (particle.alphaFraction * 255).toInt().coerceIn(0, 255)
-            particlePaint.color = particle.color
-            particlePaint.alpha = alpha
-            canvas.drawCircle(px, py, pSize, particlePaint)
         }
 
         // 8.5 Feedback Rings (OVERLAY layer)

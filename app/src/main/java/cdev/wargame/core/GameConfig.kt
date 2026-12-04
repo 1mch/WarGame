@@ -246,6 +246,19 @@ object GameConfig {
     const val BG_PARTICLE_MIN_ROT_SPEED_DEG = 25f
     const val BG_PARTICLE_MAX_ROT_SPEED_DEG = 95f
 
+    // Rotating square particle system & destructible block hit burst parameters
+    const val PARTICLE_DEFAULT_DRAG = 2.8f
+    const val PARTICLE_MAX_COUNT = 450
+    const val BLOCK_HIT_PARTICLE_COUNT = 5
+    const val BLOCK_HIT_PARTICLE_SPEED_MIN = 25f
+    const val BLOCK_HIT_PARTICLE_SPEED_MAX = 85f
+    const val BLOCK_HIT_PARTICLE_SIZE_MIN = 1.8f
+    const val BLOCK_HIT_PARTICLE_SIZE_MAX = 3.4f
+    const val BLOCK_HIT_PARTICLE_LIFE_MIN_MS = 200f
+    const val BLOCK_HIT_PARTICLE_LIFE_MAX_MS = 400f
+    const val BLOCK_HIT_PARTICLE_ROT_SPEED_MIN_DEG = -180f
+    const val BLOCK_HIT_PARTICLE_ROT_SPEED_MAX_DEG = 180f
+
     // Unit clash residuals (small colored squares that spray out on unit death and stay on the battlefield)
     const val RESIDUALS_ENABLED = true
     const val RESIDUAL_COUNT_MIN = 1

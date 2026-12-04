@@ -84,11 +84,10 @@ class CollisionSystem(
                         if (!unit.isDead && !block.isDestroyed && block.intersectsCircle(unit.position, unitRadius)) {
                             unit.isDead = true
                             if (block.takeHit()) anyBlockDestroyed = true
-                            val unitFaction = GameConfig.getFaction(unit.ownerId)
-                            particleSystem.spawnClashSparks(
+                            particleSystem.spawnBlockHitBurst(
                                 block.position,
-                                unitFaction.primaryColor,
-                                GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL
+                                GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL,
+                                GameConfig.getFaction(unit.ownerId).primaryColor
                             )
                             soundManager.playUnitClash()
                         }
@@ -104,11 +103,10 @@ class CollisionSystem(
                         if (block.intersectsCircle(unit.position, unitRadius)) {
                             unit.isDead = true
                             if (block.takeHit()) anyBlockDestroyed = true
-                            val unitFaction = GameConfig.getFaction(unit.ownerId)
-                            particleSystem.spawnClashSparks(
+                            particleSystem.spawnBlockHitBurst(
                                 block.position,
-                                unitFaction.primaryColor,
-                                GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL
+                                GameConfig.COLOR_DESTRUCTIBLE_BLOCK_FILL,
+                                GameConfig.getFaction(unit.ownerId).primaryColor
                             )
                             soundManager.playUnitClash()
                             break
@@ -158,7 +156,6 @@ class CollisionSystem(
                     // Reinforcing friendly base
                     target.unitCount++
                     soundManager.playBaseReinforce()
-                    particleSystem.spawnBaseHit(unit.position, GameConfig.getFaction(target.ownerId).glowColor)
                 } else {
                     // Attacking foreign / neutral base:
                     // Garrison goes all the way down to 0 first;
@@ -173,7 +170,6 @@ class CollisionSystem(
                         target.resetRegenTimer()
 
                         val newFaction = GameConfig.getFaction(target.ownerId)
-                        particleSystem.spawnCaptureRipple(target.position, newFaction.primaryColor, target.radius)
 
                         if (GameConfig.BASE_CAPTURE_EFFECT_ENABLED) {
                             target.triggerCaptureAnimation()
@@ -190,8 +186,6 @@ class CollisionSystem(
 
                         onBaseCaptured?.invoke(target, prevOwner, unit.ownerId)
                     } else {
-                        val hitFaction = GameConfig.getFaction(target.ownerId)
-                        particleSystem.spawnBaseHit(unit.position, hitFaction.primaryColor)
                         soundManager.playBaseHit()
                     }
                 }
@@ -211,7 +205,6 @@ class CollisionSystem(
         val f1 = GameConfig.getFaction(u1.ownerId)
         val f2 = GameConfig.getFaction(u2.ownerId)
 
-        particleSystem.spawnClashSparks(midPoint, f1.primaryColor, f2.primaryColor)
         soundManager.playUnitClash()
 
         if (Random.nextFloat() < GameConfig.CLASH_DESTROY_CHANCE) {
