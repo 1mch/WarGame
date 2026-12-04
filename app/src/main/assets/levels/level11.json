@@ -1,6 +1,11 @@
 {
   "name": "Novy",
   "weight": 100,
+  "starTime2Sec": 45,
+  "starTime3Sec": 25,
+  "shieldMoves1": 24,
+  "shieldMoves2": 16,
+  "shieldMoves3": 8,
   "bases": [
     {
       "id": "b1",

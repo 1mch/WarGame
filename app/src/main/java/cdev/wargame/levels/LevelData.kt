@@ -51,6 +51,11 @@ data class DestructibleRegionDef(
 data class LevelData(
     val name: String = "Operation",
     val weight: Int = GameConfig.DEFAULT_LEVEL_WEIGHT,
+    val starTime2Sec: Float = GameConfig.DEFAULT_STAR_TIME_2_SEC,
+    val starTime3Sec: Float = GameConfig.DEFAULT_STAR_TIME_3_SEC,
+    val shieldMoves1: Int = GameConfig.DEFAULT_SHIELD_MOVES_1,
+    val shieldMoves2: Int = GameConfig.DEFAULT_SHIELD_MOVES_2,
+    val shieldMoves3: Int = GameConfig.DEFAULT_SHIELD_MOVES_3,
     val bases: List<BaseDef>,
     val obstacles: List<ObstacleDef> = emptyList(),
     val blockedRegions: List<BlockedRegionDef> = emptyList(),

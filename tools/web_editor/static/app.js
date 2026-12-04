@@ -690,6 +690,11 @@
     state.updatingUI = true;
     $("inpLevelName").value = state.levelData.name || "";
     steppers.levelWeight.setValue(state.levelData.weight ?? state.config?.defaultLevelWeight ?? 100, true);
+    steppers.starTime2.setValue(state.levelData.starTime2Sec ?? state.config?.defaultStarTime2Sec ?? 60, true);
+    steppers.starTime3.setValue(state.levelData.starTime3Sec ?? state.config?.defaultStarTime3Sec ?? 35, true);
+    steppers.shieldMoves1.setValue(state.levelData.shieldMoves1 ?? state.config?.defaultShieldMoves1 ?? 28, true);
+    steppers.shieldMoves2.setValue(state.levelData.shieldMoves2 ?? state.config?.defaultShieldMoves2 ?? 18, true);
+    steppers.shieldMoves3.setValue(state.levelData.shieldMoves3 ?? state.config?.defaultShieldMoves3 ?? 10, true);
     state.updatingUI = false;
     syncInspectorAndOutliner();
   }
@@ -841,6 +846,26 @@
       min: 0, max: 10000, step: 10, decimals: 0, value: 100,
       onChange: (v) => { if (!state.updatingUI) { state.levelData.weight = v; setDirty(true); } },
     });
+    steppers.starTime2 = new NumStepper($("numStarTime2"), {
+      min: 1, max: 600, step: 5, decimals: 0, value: 60,
+      onChange: (v) => { if (!state.updatingUI) { state.levelData.starTime2Sec = v; setDirty(true); } },
+    });
+    steppers.starTime3 = new NumStepper($("numStarTime3"), {
+      min: 1, max: 600, step: 5, decimals: 0, value: 35,
+      onChange: (v) => { if (!state.updatingUI) { state.levelData.starTime3Sec = v; setDirty(true); } },
+    });
+    steppers.shieldMoves1 = new NumStepper($("numShieldMoves1"), {
+      min: 1, max: 300, step: 1, decimals: 0, value: 28,
+      onChange: (v) => { if (!state.updatingUI) { state.levelData.shieldMoves1 = v; setDirty(true); } },
+    });
+    steppers.shieldMoves2 = new NumStepper($("numShieldMoves2"), {
+      min: 1, max: 200, step: 1, decimals: 0, value: 18,
+      onChange: (v) => { if (!state.updatingUI) { state.levelData.shieldMoves2 = v; setDirty(true); } },
+    });
+    steppers.shieldMoves3 = new NumStepper($("numShieldMoves3"), {
+      min: 1, max: 200, step: 1, decimals: 0, value: 10,
+      onChange: (v) => { if (!state.updatingUI) { state.levelData.shieldMoves3 = v; setDirty(true); } },
+    });
     steppers.snapStep = new NumStepper($("numSnapStep"), {
       min: 1, max: 50, step: 5, decimals: 0, value: 5,
       onChange: (v) => { canvas.snapStep = v; },
@@ -870,6 +895,8 @@
     // Blender/Unity-style horizontal drag-scrubbing on labels!
     const idToStepper = {
       numLevelWeight: steppers.levelWeight,
+      numStarTime2: steppers.starTime2, numStarTime3: steppers.starTime3,
+      numShieldMoves1: steppers.shieldMoves1, numShieldMoves2: steppers.shieldMoves2, numShieldMoves3: steppers.shieldMoves3,
       numBaseX: steppers.baseX, numBaseY: steppers.baseY, numBaseUnits: steppers.baseUnits,
       numBaseNgonSides: steppers.baseNgonSides, numBaseNgonRad: steppers.baseNgonRad,
       numObsRadius: steppers.obsRadius, numObsX: steppers.obsX, numObsY: steppers.obsY,

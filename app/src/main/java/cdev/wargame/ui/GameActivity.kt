@@ -34,11 +34,21 @@ class GameActivity : AppCompatActivity() {
         gameSurfaceView.engine.campaignManager = campaignManager
 
         gameSurfaceView.engine.onLevelCompleted = { levelIndex ->
-            val elapsedMs = gameSurfaceView.engine.levelElapsedMs
-            val moves = gameSurfaceView.engine.levelMovesCount
-            val isNewRecord = campaignManager.completeLevel(levelIndex, elapsedMs, moves)
-            gameSurfaceView.engine.lastRunWasNewRecord = isNewRecord
-            gameSurfaceView.engine.lastRunWasMovesRecord = campaignManager.lastCompletionWasMovesRecord
+            val eng = gameSurfaceView.engine
+            val isNewRecord = campaignManager.completeLevel(
+                levelIndex = levelIndex,
+                elapsedMs = eng.levelElapsedMs,
+                moves = eng.levelMovesCount,
+                starTime2Sec = eng.currentStarTime2Sec,
+                starTime3Sec = eng.currentStarTime3Sec,
+                shieldMoves1 = eng.currentShieldMoves1,
+                shieldMoves2 = eng.currentShieldMoves2,
+                shieldMoves3 = eng.currentShieldMoves3
+            )
+            eng.lastRunWasNewRecord = isNewRecord
+            eng.lastRunWasMovesRecord = campaignManager.lastCompletionWasMovesRecord
+            eng.lastEarnedStars = campaignManager.lastEarnedStars
+            eng.lastEarnedShields = campaignManager.lastEarnedShields
             runOnUiThread {
                 uiTickTrigger++
             }

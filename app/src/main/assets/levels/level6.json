@@ -1,6 +1,11 @@
 {
   "name": "Binary Star",
   "weight": 100,
+  "starTime2Sec": 57,
+  "starTime3Sec": 31,
+  "shieldMoves1": 33,
+  "shieldMoves2": 22,
+  "shieldMoves3": 11,
   "bases": [
     {
       "id": "b1",

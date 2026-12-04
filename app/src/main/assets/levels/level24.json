@@ -1,6 +1,11 @@
 {
   "name": "Twin Gauntlet",
   "weight": 100,
+  "starTime2Sec": 69,
+  "starTime3Sec": 37,
+  "shieldMoves1": 42,
+  "shieldMoves2": 28,
+  "shieldMoves3": 14,
   "bases": [
     {
       "id": "b1",

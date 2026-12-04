@@ -82,6 +82,11 @@ object LevelLoader {
         // Strip any "Mission X:" prefix if present
         val cleanName = rawName.replace(Regex("^Mission\\s+\\d+\\s*:\\s*", RegexOption.IGNORE_CASE), "").trim()
         val weight = root.optInt("weight", GameConfig.DEFAULT_LEVEL_WEIGHT).coerceAtLeast(0)
+        val starTime2Sec = root.optDouble("starTime2Sec", GameConfig.DEFAULT_STAR_TIME_2_SEC.toDouble()).toFloat().coerceAtLeast(1f)
+        val starTime3Sec = root.optDouble("starTime3Sec", GameConfig.DEFAULT_STAR_TIME_3_SEC.toDouble()).toFloat().coerceIn(1f, starTime2Sec)
+        val shieldMoves1 = root.optInt("shieldMoves1", GameConfig.DEFAULT_SHIELD_MOVES_1).coerceAtLeast(1)
+        val shieldMoves2 = root.optInt("shieldMoves2", GameConfig.DEFAULT_SHIELD_MOVES_2).coerceIn(1, shieldMoves1)
+        val shieldMoves3 = root.optInt("shieldMoves3", GameConfig.DEFAULT_SHIELD_MOVES_3).coerceIn(1, shieldMoves2)
 
         val basesList = mutableListOf<BaseDef>()
         val basesArray = root.optJSONArray("bases")
@@ -175,7 +180,19 @@ object LevelLoader {
             }
         }
 
-        return LevelData(cleanName, weight, basesList, obsList, blockedList, destructibleList)
+        return LevelData(
+            name = cleanName,
+            weight = weight,
+            starTime2Sec = starTime2Sec,
+            starTime3Sec = starTime3Sec,
+            shieldMoves1 = shieldMoves1,
+            shieldMoves2 = shieldMoves2,
+            shieldMoves3 = shieldMoves3,
+            bases = basesList,
+            obstacles = obsList,
+            blockedRegions = blockedList,
+            destructibleRegions = destructibleList
+        )
     }
 
     private fun parseRegion(regionArray: JSONArray?): List<Vector2> {

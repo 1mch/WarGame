@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +36,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -169,14 +173,34 @@ fun GameHudScreen(
                     textAlign = TextAlign.Center
                 )
                 if (isWin) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    val earnedStars = engine.lastEarnedStars.coerceIn(1, 3)
+                    val earnedShields = engine.lastEarnedShields.coerceIn(0, 3)
+                    val dimIconColor = Color(0xFF343840)
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Stars (time rating) + Time readout
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        for (i in 1..3) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_star_filled),
+                                contentDescription = null,
+                                tint = if (i <= earnedStars) WarGameColors.Gold else dimIconColor,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
                     val timeStr = campaignManager.formatTimeMs(levelElapsedMs)
                     val isRecord = engine.lastRunWasNewRecord
                     Text(
                         text = if (isRecord) "$timeStr  •  NEW RECORD" else timeStr,
                         color = if (isRecord) WarGameColors.Gold else Color.White,
                         style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-                        fontSize = 14.sp,
+                        fontSize = 13.5.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
@@ -185,13 +209,29 @@ fun GameHudScreen(
                             text = "BEST ${campaignManager.formatTimeMs(bestTimeMs)}",
                             color = WarGameColors.Gold.copy(alpha = 0.85f),
                             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-                            fontSize = 11.sp,
+                            fontSize = 10.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Shields (moves rating) + Moves readout
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        for (i in 1..3) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_shield_filled),
+                                contentDescription = null,
+                                tint = if (i <= earnedShields) WarGameColors.Gold else dimIconColor,
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
                     val moves = engine.levelMovesCount
                     val isMovesRecord = engine.lastRunWasMovesRecord
                     val bestMoves = campaignManager.getBestMoves(engine.currentLevelIndex)
@@ -208,7 +248,7 @@ fun GameHudScreen(
                             text = "BEST $bestMoves MOVES",
                             color = WarGameColors.Gold.copy(alpha = 0.85f),
                             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-                            fontSize = 11.sp,
+                            fontSize = 10.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center
                         )

@@ -691,7 +691,10 @@ private fun LevelSelectSection(
                         val bestMs = campaignManager.getBestTimeMs(lvlIdx)
                         val bestMoves = campaignManager.getBestMoves(lvlIdx)
                         val plays = campaignManager.getLevelPlays(lvlIdx)
-                        val isWon = campaignManager.getLevelWins(lvlIdx) > 0 || bestMs != null
+                        val stars = campaignManager.getLevelStars(lvlIdx)
+                        val shields = campaignManager.getLevelShields(lvlIdx)
+                        val isWon = campaignManager.getLevelWins(lvlIdx) > 0 || bestMs != null || stars > 0
+                        val dimBadgeColor = Color(0xFF282C33)
                         val winRate = campaignManager.getLevelWinRatePercent(lvlIdx)
                         val rateColor = when {
                             winRate == null -> WarGameColors.TextMuted
@@ -742,7 +745,31 @@ private fun LevelSelectSection(
                                     overflow = TextOverflow.Ellipsis,
                                     textAlign = TextAlign.Center
                                 )
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(5.dp))
+                                // Stars (time) & Shields (moves) badges
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    for (sIdx in 1..3) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_star_filled),
+                                            contentDescription = null,
+                                            tint = if (sIdx <= stars) WarGameColors.Gold else dimBadgeColor,
+                                            modifier = Modifier.size(11.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    for (shIdx in 1..3) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_shield_filled),
+                                            contentDescription = null,
+                                            tint = if (shIdx <= shields) WarGameColors.Gold else dimBadgeColor,
+                                            modifier = Modifier.size(10.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(5.dp))
                                 Text(
                                     text = bestMs?.let { campaignManager.formatTimeMs(it) } ?: "--:--.-",
                                     color = if (bestMs != null) WarGameColors.Gold else WarGameColors.TextMuted,

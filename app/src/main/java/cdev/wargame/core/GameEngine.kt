@@ -105,6 +105,13 @@ class GameEngine(
     @Volatile var lastRunWasNewRecord: Boolean = false
     @Volatile var levelMovesCount: Int = 0
     @Volatile var lastRunWasMovesRecord: Boolean = false
+    @Volatile var currentStarTime2Sec: Float = GameConfig.DEFAULT_STAR_TIME_2_SEC
+    @Volatile var currentStarTime3Sec: Float = GameConfig.DEFAULT_STAR_TIME_3_SEC
+    @Volatile var currentShieldMoves1: Int = GameConfig.DEFAULT_SHIELD_MOVES_1
+    @Volatile var currentShieldMoves2: Int = GameConfig.DEFAULT_SHIELD_MOVES_2
+    @Volatile var currentShieldMoves3: Int = GameConfig.DEFAULT_SHIELD_MOVES_3
+    @Volatile var lastEarnedStars: Int = 0
+    @Volatile var lastEarnedShields: Int = 0
     private var levelElapsedFloatMs: Float = 0f
     @Volatile var debugFps: Int = 0
     @Volatile var debugAvgFps1s: Int = 0
@@ -146,6 +153,13 @@ class GameEngine(
             currentLevelIndex = levelIndex
             levelGeneration++
             levelName = levelData.name
+            currentStarTime2Sec = levelData.starTime2Sec
+            currentStarTime3Sec = levelData.starTime3Sec
+            currentShieldMoves1 = levelData.shieldMoves1
+            currentShieldMoves2 = levelData.shieldMoves2
+            currentShieldMoves3 = levelData.shieldMoves3
+            lastEarnedStars = 0
+            lastEarnedShields = 0
 
             bases.clear()
             units.clear()

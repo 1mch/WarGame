@@ -1,6 +1,11 @@
 {
   "name": "Serpent Labyrinth",
   "weight": 100,
+  "starTime2Sec": 73,
+  "starTime3Sec": 39,
+  "shieldMoves1": 45,
+  "shieldMoves2": 30,
+  "shieldMoves3": 15,
   "bases": [
     {
       "id": "b1",

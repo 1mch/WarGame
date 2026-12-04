@@ -100,6 +100,11 @@ object GameConfig {
 
     // Level selection & UI timing parameters
     const val DEFAULT_LEVEL_WEIGHT = 100
+    const val DEFAULT_STAR_TIME_2_SEC = 60f // <= seconds for 2 stars (1 star = win)
+    const val DEFAULT_STAR_TIME_3_SEC = 35f // <= seconds for 3 stars
+    const val DEFAULT_SHIELD_MOVES_1 = 28 // <= moves for 1 shield (0 shields if > shieldMoves1)
+    const val DEFAULT_SHIELD_MOVES_2 = 18 // <= moves for 2 shields
+    const val DEFAULT_SHIELD_MOVES_3 = 10 // <= moves for 3 shields
     const val LEVEL_SELECT_COLUMNS = 3
     const val LEVEL_SELECT_GRID_GAP_DP = 8f
     const val LEVEL_SELECT_HORIZONTAL_PADDING_DP = 12f

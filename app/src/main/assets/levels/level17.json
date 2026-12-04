@@ -1,6 +1,11 @@
 {
   "name": "Armored Vault",
   "weight": 100,
+  "starTime2Sec": 69,
+  "starTime3Sec": 39,
+  "shieldMoves1": 30,
+  "shieldMoves2": 20,
+  "shieldMoves3": 10,
   "bases": [
     {
       "id": "b1",

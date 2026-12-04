@@ -1,6 +1,11 @@
 {
   "name": "Offbeat Outposts",
   "weight": 100,
+  "starTime2Sec": 61,
+  "starTime3Sec": 33,
+  "shieldMoves1": 36,
+  "shieldMoves2": 24,
+  "shieldMoves3": 12,
   "bases": [
     {
       "id": "b1",

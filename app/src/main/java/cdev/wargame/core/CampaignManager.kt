@@ -98,10 +98,40 @@ class CampaignManager(context: Context) {
         private set
     var lastCompletionWasMovesRecord: Boolean = false
         private set
+    var lastEarnedStars: Int = 0
+        private set
+    var lastEarnedShields: Int = 0
+        private set
 
     fun getBestTimeMs(levelIndex: Int): Long? {
         val v = prefs.getLong("best_time_level_$levelIndex", -1L)
         return if (v > 0L) v else null
+    }
+
+    fun getLevelStars(levelIndex: Int): Int {
+        return prefs.getInt("level_stars_$levelIndex", 0).coerceIn(0, 3)
+    }
+
+    fun getLevelShields(levelIndex: Int): Int {
+        return prefs.getInt("level_shields_$levelIndex", 0).coerceIn(0, 3)
+    }
+
+    fun calculateStars(elapsedMs: Long, starTime2Sec: Float, starTime3Sec: Float): Int {
+        val sec = elapsedMs / 1000f
+        return when {
+            sec <= starTime3Sec -> 3
+            sec <= starTime2Sec -> 2
+            else -> 1
+        }
+    }
+
+    fun calculateShields(moves: Int, shieldMoves1: Int, shieldMoves2: Int, shieldMoves3: Int): Int {
+        return when {
+            moves <= shieldMoves3 -> 3
+            moves <= shieldMoves2 -> 2
+            moves <= shieldMoves1 -> 1
+            else -> 0
+        }
     }
 
     fun getBestMoves(levelIndex: Int): Int? {
@@ -168,7 +198,16 @@ class CampaignManager(context: Context) {
         return String.format(Locale.US, "%02d:%02d.%d", minutes, seconds, tenths)
     }
 
-    fun completeLevel(levelIndex: Int, elapsedMs: Long = 0L, moves: Int = 0): Boolean {
+    fun completeLevel(
+        levelIndex: Int,
+        elapsedMs: Long = 0L,
+        moves: Int = 0,
+        starTime2Sec: Float = GameConfig.DEFAULT_STAR_TIME_2_SEC,
+        starTime3Sec: Float = GameConfig.DEFAULT_STAR_TIME_3_SEC,
+        shieldMoves1: Int = GameConfig.DEFAULT_SHIELD_MOVES_1,
+        shieldMoves2: Int = GameConfig.DEFAULT_SHIELD_MOVES_2,
+        shieldMoves3: Int = GameConfig.DEFAULT_SHIELD_MOVES_3
+    ): Boolean {
         winsCount++
         totalMatches++
         winStreak++
@@ -190,6 +229,18 @@ class CampaignManager(context: Context) {
         lastCompletionWasRecord = recordLevelTime(levelIndex, elapsedMs)
         lastCompletionMoves = moves
         lastCompletionWasMovesRecord = recordLevelMoves(levelIndex, moves)
+        lastEarnedStars = calculateStars(elapsedMs, starTime2Sec, starTime3Sec)
+        lastEarnedShields = calculateShields(moves, shieldMoves1, shieldMoves2, shieldMoves3)
+
+        val prevStars = getLevelStars(levelIndex)
+        val prevShields = getLevelShields(levelIndex)
+        if (lastEarnedStars > prevStars || lastEarnedShields > prevShields) {
+            prefs.edit()
+                .putInt("level_stars_$levelIndex", maxOf(prevStars, lastEarnedStars))
+                .putInt("level_shields_$levelIndex", maxOf(prevShields, lastEarnedShields))
+                .apply()
+        }
+
         incrementLevelStats(levelIndex, won = true)
 
         if (levelIndex >= unlockedLevel && unlockedLevel < maxCampaignLevels) {

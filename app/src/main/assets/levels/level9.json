@@ -1,6 +1,11 @@
 {
   "name": "Vortex Ring",
   "weight": 100,
+  "starTime2Sec": 65,
+  "starTime3Sec": 35,
+  "shieldMoves1": 39,
+  "shieldMoves2": 26,
+  "shieldMoves3": 13,
   "bases": [
     {
       "id": "b1",
