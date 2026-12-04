@@ -49,8 +49,6 @@ import cdev.wargame.core.GameEngine
 import cdev.wargame.core.GameStatus
 import cdev.wargame.ui.components.HudIconButton
 import cdev.wargame.ui.components.ModalPillButton
-import cdev.wargame.ui.components.PrimaryGlowPillButton
-import cdev.wargame.ui.components.SecondaryButton
 import cdev.wargame.ui.components.WarGameModal
 import cdev.wargame.ui.components.rememberSafeNotchInsets
 import cdev.wargame.ui.theme.WarGameColors
@@ -275,36 +273,30 @@ fun GameHudScreen(
                 Spacer(modifier = Modifier.height(18.dp))
 
                 if (isWin) {
-                    PrimaryGlowPillButton(
+                    ModalPillButton(
                         text = res.getString(R.string.next_mission),
                         iconRes = R.drawable.ic_play,
                         onClick = onNextMission,
-                        modifier = Modifier.fillMaxWidth(),
-                        height = 46.dp,
-                        fontSize = 14.sp,
-                        iconSize = 14.dp,
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    SecondaryButton(
+                    ModalPillButton(
                         text = res.getString(R.string.restart_level),
                         iconRes = R.drawable.ic_rotate_ccw,
                         onClick = onRestart,
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
-                    SecondaryButton(
+                    ModalPillButton(
                         text = res.getString(R.string.retry_mission),
                         iconRes = R.drawable.ic_rotate_ccw,
-                        textColor = Color.White,
-                        backgroundColor = Color(0xFFE11D48),
-                        borderColor = WarGameColors.Danger,
                         onClick = onRestart,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-                SecondaryButton(
+                ModalPillButton(
                     text = res.getString(R.string.main_menu_btn),
                     iconRes = R.drawable.ic_home,
                     onClick = onHome,
