@@ -46,7 +46,6 @@ fun CurrencyPill(
             .height(34.dp)
             .clip(CircleShape)
             .background(WarGameColors.PillBg, CircleShape)
-            .border(1.dp, WarGameColors.CardBorder, CircleShape)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

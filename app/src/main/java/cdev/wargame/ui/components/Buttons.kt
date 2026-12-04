@@ -254,7 +254,6 @@ fun IconCircleButton(
             .size(size)
             .clip(CircleShape)
             .background(WarGameColors.PillBg, CircleShape)
-            .border(1.dp, WarGameColors.CardBorder, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

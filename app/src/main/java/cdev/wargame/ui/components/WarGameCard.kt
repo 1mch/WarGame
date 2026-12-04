@@ -39,8 +39,7 @@ fun WarGameCard(
             .clip(shape)
             .then(clickMod),
         shape = shape,
-        color = backgroundColor,
-        border = BorderStroke(borderWidth, borderColor)
+        color = backgroundColor
     ) {
         Column(
             modifier = Modifier.padding(contentPadding),
