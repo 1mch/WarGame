@@ -294,11 +294,16 @@ object GameConfig {
     // Base Capture visual effect parameters (double shockwave ring + flash + pop bounce + subtle shake)
     const val BASE_CAP_RING_BG_STROKE_WIDTH = 3.0f // Inner capacity ring thickness (also inset gap from outer base edge)
     const val BASE_CAP_RING_STROKE_WIDTH = 3.0f // Inner capacity ring thickness (also inset gap from outer base edge)
-    const val BASE_CAP_RING_BG_ALPHA = 60 // Black track alpha (0..255) inside base
+    const val BASE_CAP_RING_BG_ALPHA = 0 // Black track alpha (0..255) inside base
     val COLOR_BASE_CAP_RING_BG = Color.BLACK
     const val BASE_GLOW_ENABLED = true // Subtle radial glow behind owned (non-neutral) bases
     const val BASE_GLOW_RADIUS_MULT = 2.5f // Glow radius as multiple of base.radius
     const val BASE_GLOW_ALPHA = 52 // Peak center alpha (0..255) fading smoothly to transparent
+    const val BASE_SELECTED_HIGHLIGHT_RADIUS_MULT = 2.0f // Selected base background fill circle radius as multiple of base.radius
+    const val BASE_SELECTED_HIGHLIGHT_ALPHA = 40 // Selected base background fill circle alpha (0..255)
+    const val BASE_SELECTED_HIGHLIGHT_PULSE_RADIUS_AMP = 0.22f // Pulse radius amplitude as multiple of base.radius
+    const val BASE_SELECTED_HIGHLIGHT_PULSE_ALPHA_AMP = 15 // Pulse alpha amplitude (+/- around BASE_SELECTED_HIGHLIGHT_ALPHA)
+    const val BASE_SELECTED_HIGHLIGHT_PULSE_SPEED_MS = 160.0 // Pulse speed divisor for sin(now / speed)
     const val BASE_CAPTURE_EFFECT_ENABLED = true
     const val BASE_CAPTURE_POP_DURATION_MS = 320f
     const val BASE_CAPTURE_POP_SCALE = 0.22f

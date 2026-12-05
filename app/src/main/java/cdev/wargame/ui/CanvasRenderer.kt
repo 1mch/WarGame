@@ -98,6 +98,9 @@ class CanvasRenderer {
         style = Paint.Style.STROKE
         color = Color.WHITE
     }
+    private val baseSelectedFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
@@ -996,22 +999,60 @@ class CanvasRenderer {
         // 8.5 Feedback Rings (OVERLAY layer)
         renderFeedbackRings(canvas, engine, FeedbackRingLayer.OVERLAY)
 
+        // 8.8 Selected Base Highlight (pulsing semi-transparent filled circle rendered behind selected bases)
+        if (engine.dragState.startBases.isNotEmpty()) {
+            val pulseWave = sin(now / GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_SPEED_MS).toFloat()
+            val selectAlpha = (GameConfig.BASE_SELECTED_HIGHLIGHT_ALPHA +
+                pulseWave * GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_ALPHA_AMP).toInt().coerceIn(0, 255)
+            val radiusMult = (GameConfig.BASE_SELECTED_HIGHLIGHT_RADIUS_MULT +
+                pulseWave * GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_RADIUS_AMP).coerceAtLeast(0f)
+            if (selectAlpha > 0 && radiusMult > 0f) {
+                for (base in engine.dragState.startBases) {
+                    val bx = toScreenX(base.position.x + base.hitShakeOffsetX)
+                    val by = toScreenY(base.position.y + base.hitShakeOffsetY)
+                    val br = toScreenRadius(base.radius * base.getCaptureScale())
+                    baseSelectedFillPaint.color = GameConfig.getFaction(base.ownerId).primaryColor
+                    baseSelectedFillPaint.alpha = selectAlpha
+                    canvas.drawCircle(bx, by, br * radiusMult, baseSelectedFillPaint)
+                }
+            }
+        }
+
+        val capRingStrokeW = GameConfig.BASE_CAP_RING_BG_STROKE_WIDTH * s
+
         // 9. Solid Thick Drag Tethers (rendered above everything except bases)
         if (engine.screenState == ScreenState.PLAYING && engine.dragState.active && engine.dragState.startBases.isNotEmpty()) {
-            val targetLogical = if (engine.dragState.hoverBase != null) {
-                engine.dragState.hoverBase!!.position
+            val hoverBase = engine.dragState.hoverBase
+            val targetLogical = hoverBase?.position ?: Vector2(engine.dragState.pointerX, engine.dragState.pointerY)
+            val targetScreenX = if (hoverBase != null) {
+                toScreenX(hoverBase.position.x + hoverBase.hitShakeOffsetX)
             } else {
-                Vector2(engine.dragState.pointerX, engine.dragState.pointerY)
+                toScreenX(targetLogical.x)
             }
-            val targetScreenX = toScreenX(targetLogical.x)
-            val targetScreenY = toScreenY(targetLogical.y)
+            val targetScreenY = if (hoverBase != null) {
+                toScreenY(hoverBase.position.y + hoverBase.hitShakeOffsetY)
+            } else {
+                toScreenY(targetLogical.y)
+            }
+
+            // Outer radius of target base's capacity bg ring (so tether lines terminate cleanly on its outer edge)
+            val targetOuterR = if (hoverBase != null) {
+                val hoverBr = toScreenRadius(hoverBase.radius * hoverBase.getCaptureScale())
+                val hoverRingRadius = (hoverBr + capRingStrokeW * 1.5f).coerceAtLeast(1f)
+                hoverRingRadius + capRingStrokeW * 0.5f
+            } else {
+                0f
+            }
 
             tetherPaint.strokeWidth = GameConfig.TETHER_STROKE_WIDTH * s
             tetherPaint.pathEffect = null
+            val tetherHalfW = tetherPaint.strokeWidth * 0.5f
+            val arrowSize = 10f * s
 
-            val hoverBase = engine.dragState.hoverBase
             val tetherAlpha = GameConfig.TETHER_ALPHA.coerceIn(0, 255)
             for (startBase in engine.dragState.startBases) {
+                if (hoverBase != null && startBase === hoverBase) continue
+
                 val isBlocked = if (hoverBase != null) {
                     engine.isBaseConnectionBlocked(startBase, hoverBase)
                 } else {
@@ -1023,25 +1064,54 @@ class CanvasRenderer {
                 tetherArrowPaint.color = tetherColor
                 tetherArrowPaint.alpha = tetherAlpha
 
-                val startX = toScreenX(startBase.position.x)
-                val startY = toScreenY(startBase.position.y)
-                canvas.drawLine(startX, startY, targetScreenX, targetScreenY, tetherPaint)
-
+                val startX = toScreenX(startBase.position.x + startBase.hitShakeOffsetX)
+                val startY = toScreenY(startBase.position.y + startBase.hitShakeOffsetY)
                 val dx = targetScreenX - startX
                 val dy = targetScreenY - startY
                 val dist = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat()
-                if (dist > 25f * s) {
-                    val angle = atan2(dy, dx)
-                    val arrowDist = dist - (if (engine.dragState.hoverBase != null) toScreenRadius(engine.dragState.hoverBase!!.radius) else 0f)
-                    val ax = startX + cos(angle) * arrowDist
-                    val ay = startY + sin(angle) * arrowDist
-                    drawArrowhead(canvas, ax, ay, angle)
+
+                if (hoverBase != null) {
+                    if (dist > targetOuterR) {
+                        val angle = atan2(dy, dx)
+                        val cosA = cos(angle)
+                        val sinA = sin(angle)
+                        if (dist > targetOuterR + arrowSize) {
+                            val lineEndDist = (dist - targetOuterR - arrowSize * 1.8f).coerceAtLeast(0f)
+                            if (lineEndDist > 0f) {
+                                canvas.drawLine(
+                                    startX,
+                                    startY,
+                                    startX + cosA * lineEndDist,
+                                    startY + sinA * lineEndDist,
+                                    tetherPaint
+                                )
+                            }
+                            val arrowDist = dist - targetOuterR - arrowSize
+                            drawArrowhead(canvas, startX + cosA * arrowDist, startY + sinA * arrowDist, angle)
+                        } else {
+                            val lineEndDist = (dist - targetOuterR - tetherHalfW).coerceAtLeast(0f)
+                            if (lineEndDist > 0f) {
+                                canvas.drawLine(
+                                    startX,
+                                    startY,
+                                    startX + cosA * lineEndDist,
+                                    startY + sinA * lineEndDist,
+                                    tetherPaint
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    canvas.drawLine(startX, startY, targetScreenX, targetScreenY, tetherPaint)
+                    if (dist > 25f * s) {
+                        val angle = atan2(dy, dx)
+                        drawArrowhead(canvas, targetScreenX, targetScreenY, angle)
+                    }
                 }
             }
         }
 
         // 10. Bases (rendered on top of everything, including drag tethers)
-        val capRingStrokeW = GameConfig.BASE_CAP_RING_BG_STROKE_WIDTH * s
         baseRingBgPaint.strokeWidth = capRingStrokeW
         baseRingBgPaint.color = GameConfig.COLOR_BASE_CAP_RING_BG
         baseRingBgPaint.alpha = GameConfig.BASE_CAP_RING_BG_ALPHA.coerceIn(0, 255)
@@ -1066,12 +1136,6 @@ class CanvasRenderer {
                 baseRingPaint.color = faction.primaryColor
                 arcRect.set(bx - ringRadius, by - ringRadius, bx + ringRadius, by + ringRadius)
                 canvas.drawArc(arcRect, -90f, sweepAngle, false, baseRingPaint)
-            }
-
-            if (engine.dragState.startBases.contains(base)) {
-                val pulse = (sin(now / 120.0) * 2f).toFloat() * s
-                baseSelectRingPaint.strokeWidth = 2.2f * s
-                canvas.drawCircle(bx, by, br + 7f * s + pulse, baseSelectRingPaint)
             }
 
             if (engine.dragState.hoverBase == base) {
