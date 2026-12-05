@@ -108,7 +108,7 @@ class CanvasRenderer {
     }
     private val tetherPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
+        strokeCap = Paint.Cap.BUTT
         color = GameConfig.COLOR_TETHER_VALID
     }
     private val tetherArrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1046,8 +1046,8 @@ class CanvasRenderer {
 
             tetherPaint.strokeWidth = GameConfig.TETHER_STROKE_WIDTH * s
             tetherPaint.pathEffect = null
-            val tetherHalfW = tetherPaint.strokeWidth * 0.5f
             val arrowSize = 10f * s
+            val arrowBackOffset = -cos(2.5f) * arrowSize // Exact distance from arrowhead center to its flat back edge
 
             val tetherAlpha = GameConfig.TETHER_ALPHA.coerceIn(0, 255)
             for (startBase in engine.dragState.startBases) {
@@ -1076,7 +1076,8 @@ class CanvasRenderer {
                         val cosA = cos(angle)
                         val sinA = sin(angle)
                         if (dist > targetOuterR + arrowSize) {
-                            val lineEndDist = (dist - targetOuterR - arrowSize * 1.8f).coerceAtLeast(0f)
+                            val arrowDist = dist - targetOuterR - arrowSize
+                            val lineEndDist = (arrowDist - arrowBackOffset).coerceAtLeast(0f)
                             if (lineEndDist > 0f) {
                                 canvas.drawLine(
                                     startX,
@@ -1086,10 +1087,9 @@ class CanvasRenderer {
                                     tetherPaint
                                 )
                             }
-                            val arrowDist = dist - targetOuterR - arrowSize
                             drawArrowhead(canvas, startX + cosA * arrowDist, startY + sinA * arrowDist, angle)
                         } else {
-                            val lineEndDist = (dist - targetOuterR - tetherHalfW).coerceAtLeast(0f)
+                            val lineEndDist = (dist - targetOuterR).coerceAtLeast(0f)
                             if (lineEndDist > 0f) {
                                 canvas.drawLine(
                                     startX,
@@ -1102,10 +1102,23 @@ class CanvasRenderer {
                         }
                     }
                 } else {
-                    canvas.drawLine(startX, startY, targetScreenX, targetScreenY, tetherPaint)
                     if (dist > 25f * s) {
                         val angle = atan2(dy, dx)
+                        val cosA = cos(angle)
+                        val sinA = sin(angle)
+                        val lineEndDist = (dist - arrowBackOffset).coerceAtLeast(0f)
+                        if (lineEndDist > 0f) {
+                            canvas.drawLine(
+                                startX,
+                                startY,
+                                startX + cosA * lineEndDist,
+                                startY + sinA * lineEndDist,
+                                tetherPaint
+                            )
+                        }
                         drawArrowhead(canvas, targetScreenX, targetScreenY, angle)
+                    } else {
+                        canvas.drawLine(startX, startY, targetScreenX, targetScreenY, tetherPaint)
                     }
                 }
             }
