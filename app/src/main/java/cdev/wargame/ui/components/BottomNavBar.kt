@@ -140,15 +140,7 @@ fun BottomNavBar(
                                 val topY = (1f - activeProgress) * protrudePx
                                 val rPx = topRadius.toPx()
 
-                                // 1. Soft golden glow ('0 4px 15px rgba(255, 198, 41, 0.3)') rendered on GPU
-                                drawRoundRect(
-                                    color = WarGameColors.Gold.copy(alpha = 0.26f * pClamped),
-                                    topLeft = Offset(-2.dp.toPx(), topY - 3.dp.toPx()),
-                                    size = Size(size.width + 4.dp.toPx(), size.height - topY + rPx + 6.dp.toPx()),
-                                    cornerRadius = CornerRadius(rPx + 4.dp.toPx(), rPx + 4.dp.toPx())
-                                )
-
-                                // 2. Crisp rising tab background with rounded top corners (10dp) and flat bottom
+                                // Crisp rising tab background with rounded top corners (10dp) and flat bottom
                                 drawRoundRect(
                                     color = WarGameColors.Gold.copy(alpha = pClamped),
                                     topLeft = Offset(0f, topY),
