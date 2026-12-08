@@ -68,6 +68,11 @@ object GameConfig {
     const val SOUND_REPEAT_COOLDOWN_MS = 55L
     const val SOUND_MASTER_VOLUME = 0.38f
 
+    // Records export to Downloads (.txt)
+    const val RECORDS_EXPORT_ENABLED = true
+    const val RECORDS_EXPORT_FILE_PREFIX = "wargame_records"
+    const val RECORDS_EXPORT_INSTALL_ID_LENGTH = 9
+
     // Rendering & Refresh Rate parameters
     const val USE_HARDWARE_CANVAS = true
     const val TARGET_MAX_FPS = 120f

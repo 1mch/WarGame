@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import cdev.wargame.core.CampaignManager
 import cdev.wargame.core.GameConfig
+import cdev.wargame.core.RecordsExporter
 import cdev.wargame.ui.theme.WarGameTheme
 
 class GameActivity : AppCompatActivity() {
@@ -49,6 +50,7 @@ class GameActivity : AppCompatActivity() {
             eng.lastRunWasMovesRecord = campaignManager.lastCompletionWasMovesRecord
             eng.lastEarnedStars = campaignManager.lastEarnedStars
             eng.lastEarnedShields = campaignManager.lastEarnedShields
+            RecordsExporter.exportAsync(applicationContext, campaignManager)
             runOnUiThread {
                 uiTickTrigger++
             }

@@ -4,12 +4,35 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.StringRes
 import cdev.wargame.R
+import java.security.SecureRandom
 import java.text.NumberFormat
 import java.util.Locale
 
 class CampaignManager(context: Context) {
 
     private val prefs: SharedPreferences = context.getSharedPreferences("wargame_campaign", Context.MODE_PRIVATE)
+
+    val installId: String
+        get() = ensureInstallId()
+
+    init {
+        ensureInstallId()
+    }
+
+    private fun ensureInstallId(): String {
+        val existing = prefs.getString("install_export_id", null)
+        if (!existing.isNullOrBlank()) return existing
+        val chars = "abcdefghijklmnopqrstuvwxyz0123456789"
+        val len = GameConfig.RECORDS_EXPORT_INSTALL_ID_LENGTH.coerceAtLeast(4)
+        val rng = SecureRandom()
+        val sb = StringBuilder(len)
+        for (i in 0 until len) {
+            sb.append(chars[rng.nextInt(chars.length)])
+        }
+        val generated = sb.toString()
+        prefs.edit().putString("install_export_id", generated).apply()
+        return generated
+    }
 
     var currentLevel: Int
         get() = prefs.getInt("current_level", 1)
@@ -301,5 +324,6 @@ class CampaignManager(context: Context) {
         techShieldLevel = 1
         techCapacityLevel = 1
         selectedSkinIndex = 0
+        ensureInstallId()
     }
 }
