@@ -18,6 +18,9 @@ GRID_STEP = LOGICAL_WIDTH / GRID_DIVISIONS_X  # 350 / 7 = 50.0
 
 BASE_AVOIDANCE_RADIUS = 35.0
 OBSTACLE_AVOIDANCE_RADIUS = 30.0
+ATTRACTOR_INFLUENCE_RADIUS = 45.0
+OBSTACLE_RING_SPACING = 5.5
+OBSTACLE_RING_STROKE_WIDTH = 2.0
 REGION_ENEMY_SPEED_MULTIPLIER = 0.5
 DEFAULT_LEVEL_WEIGHT = 100
 DEFAULT_STAR_TIME_2_SEC = 60.0
@@ -60,7 +63,9 @@ FACTIONS: Dict[int, Tuple[str, str, str, str]] = {
 
 def sync_constants_from_game_config() -> None:
     """Reads base properties, avoidance radii, region speed multiplier, default level weight, and destructible block metrics from GameConfig.kt."""
-    global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, REGION_ENEMY_SPEED_MULTIPLIER, DEFAULT_LEVEL_WEIGHT
+    global BASE_AVOIDANCE_RADIUS, OBSTACLE_AVOIDANCE_RADIUS, ATTRACTOR_INFLUENCE_RADIUS
+    global OBSTACLE_RING_SPACING, OBSTACLE_RING_STROKE_WIDTH
+    global REGION_ENEMY_SPEED_MULTIPLIER, DEFAULT_LEVEL_WEIGHT
     global DEFAULT_STAR_TIME_2_SEC, DEFAULT_STAR_TIME_3_SEC, DEFAULT_SHIELD_MOVES_1, DEFAULT_SHIELD_MOVES_2, DEFAULT_SHIELD_MOVES_3
     global DESTRUCTIBLE_BLOCK_SIZE, DESTRUCTIBLE_BLOCK_GAP, DESTRUCTIBLE_BLOCK_DEFAULT_HP
     global DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_X, DESTRUCTIBLE_BLOCK_DEFAULT_ALIGN_Y, DESTRUCTIBLE_BLOCK_DEFAULT_ORIGIN_MODE
@@ -77,6 +82,15 @@ def sync_constants_from_game_config() -> None:
         m_obs = re.search(r"OBSTACLE_AVOIDANCE_RADIUS\s*=\s*([0-9.]+)f?", text)
         if m_obs:
             OBSTACLE_AVOIDANCE_RADIUS = float(m_obs.group(1))
+        m_att = re.search(r"ATTRACTOR_INFLUENCE_RADIUS\s*=\s*([0-9.]+)f?", text)
+        if m_att:
+            ATTRACTOR_INFLUENCE_RADIUS = float(m_att.group(1))
+        m_ors = re.search(r"OBSTACLE_RING_SPACING\s*=\s*([0-9.]+)f?", text)
+        if m_ors:
+            OBSTACLE_RING_SPACING = float(m_ors.group(1))
+        m_orw = re.search(r"OBSTACLE_RING_STROKE_WIDTH\s*=\s*([0-9.]+)f?", text)
+        if m_orw:
+            OBSTACLE_RING_STROKE_WIDTH = float(m_orw.group(1))
         m_reg = re.search(r"REGION_ENEMY_SPEED_MULTIPLIER\s*=\s*([0-9.]+)f?", text)
         if m_reg:
             REGION_ENEMY_SPEED_MULTIPLIER = float(m_reg.group(1))

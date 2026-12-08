@@ -270,16 +270,25 @@
               <span class="field-lbl">ID</span>
               <input id="inpObsId" type="text" class="text-input mono" />
             </label>
+            <label class="field flex-1">
+              <span class="field-lbl">Typ</span>
+              <select id="selObsType" class="select-input">
+                <option value="rock">Odpudzuje (Červená)</option>
+                <option value="attractor">Priťahuje (Zelená)</option>
+              </select>
+            </label>
+          </div>
+          <div class="row-2">
             <div class="field flex-1">
               <span class="field-lbl scrub-lbl" data-for="numObsRadius">Polomer (R)</span>
               <div id="numObsRadius" class="num-stepper"></div>
             </div>
-          </div>
-          <div class="row-2">
             <div class="field flex-1">
               <span class="field-lbl scrub-lbl" data-for="numObsX">X</span>
               <div id="numObsX" class="num-stepper"></div>
             </div>
+          </div>
+          <div class="row-2">
             <div class="field flex-1">
               <span class="field-lbl scrub-lbl" data-for="numObsY">Y</span>
               <div id="numObsY" class="num-stepper"></div>

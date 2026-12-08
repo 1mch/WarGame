@@ -51,7 +51,22 @@
       "type": "large"
     }
   ],
-  "obstacles": [],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 40,
+      "y": 165,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": 0,
+      "y": -105,
+      "radius": 14,
+      "type": "attractor"
+    }
+  ],
   "blockedRegions": [
     {
       "id": "blk1",

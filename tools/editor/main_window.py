@@ -416,6 +416,10 @@ class LevelEditorWindow(QMainWindow):
 
         self.ed_obs_id = QLineEdit()
         self.ed_obs_id.textEdited.connect(self._apply_inspector_to_selected)
+        self.cmb_obs_type = QComboBox()
+        self.cmb_obs_type.addItem("Odpudzuje (Červená)", "rock")
+        self.cmb_obs_type.addItem("Priťahuje (Zelená)", "attractor")
+        self.cmb_obs_type.currentIndexChanged.connect(self._apply_inspector_to_selected)
         self.spn_obs_radius = QDoubleSpinBox()
         self.spn_obs_radius.setRange(6.0, 120.0)
         self.spn_obs_radius.setDecimals(1)
@@ -439,10 +443,13 @@ class LevelEditorWindow(QMainWindow):
         obs_grid.addWidget(QLabel("R:"), 0, 2)
         obs_grid.addWidget(self.spn_obs_radius, 0, 3)
 
-        obs_grid.addWidget(QLabel("X:"), 1, 0)
-        obs_grid.addWidget(self.spn_obs_x, 1, 1)
-        obs_grid.addWidget(QLabel("Y:"), 1, 2)
-        obs_grid.addWidget(self.spn_obs_y, 1, 3)
+        obs_grid.addWidget(QLabel("Typ:"), 1, 0)
+        obs_grid.addWidget(self.cmb_obs_type, 1, 1, 1, 3)
+
+        obs_grid.addWidget(QLabel("X:"), 2, 0)
+        obs_grid.addWidget(self.spn_obs_x, 2, 1)
+        obs_grid.addWidget(QLabel("Y:"), 2, 2)
+        obs_grid.addWidget(self.spn_obs_y, 2, 3)
         right_layout.addWidget(self.grp_obs)
 
         # 4.5 Blocked Region Inspector Group (compact 2-row layout)
@@ -990,6 +997,10 @@ class LevelEditorWindow(QMainWindow):
             self.grp_blocked.setVisible(False)
             self.grp_destructible.setVisible(False)
             self.ed_obs_id.setText(str(item.get("id", "")))
+            obs_type = "attractor" if str(item.get("type", "rock")).lower() == "attractor" else "rock"
+            t_idx = self.cmb_obs_type.findData(obs_type)
+            if t_idx >= 0:
+                self.cmb_obs_type.setCurrentIndex(t_idx)
             self.spn_obs_x.setValue(float(item.get("x", 0.0)))
             self.spn_obs_y.setValue(float(item.get("y", 0.0)))
             self.spn_obs_radius.setValue(float(item.get("radius", 13.0)))
@@ -1046,6 +1057,7 @@ class LevelEditorWindow(QMainWindow):
                     pt["y"] = round(float(pt["y"]) + dy, 1)
         elif self.canvas.selected_kind == "obstacle":
             item["id"] = self.ed_obs_id.text().strip() or "obs"
+            item["type"] = str(self.cmb_obs_type.currentData() or "rock")
             item["x"] = round(self.spn_obs_x.value(), 1)
             item["y"] = round(self.spn_obs_y.value(), 1)
             item["radius"] = round(self.spn_obs_radius.value(), 1)

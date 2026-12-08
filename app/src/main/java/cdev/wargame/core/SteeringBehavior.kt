@@ -137,7 +137,7 @@ object SteeringBehavior {
             }
         }
 
-        // 3. Repulsion and tangential flow around obstacles
+        // 3. Repulsion around repulsor obstacles & smooth pull toward pass-through attractor obstacles
         var obsRepelX = 0f
         var obsRepelY = 0f
         val obsCount = obstacles.size
@@ -146,24 +146,39 @@ object SteeringBehavior {
             val toObsX = obs.position.x - ux
             val toObsY = obs.position.y - uy
             val dSq = toObsX * toObsX + toObsY * toObsY
-            val minDist = obs.radius + unit.radius
-            val avoidDist = minDist + GameConfig.OBSTACLE_AVOIDANCE_RADIUS
-            if (dSq > 0.0000001f && dSq < avoidDist * avoidDist) {
-                val d = sqrt(dSq)
-                val invD = 1f / d
-                val fromX = -toObsX * invD
-                val fromY = -toObsY * invD
-                val ratio = max(0f, (avoidDist - d) / (avoidDist - minDist))
-                val intensity = ratio * ratio
+            if (obs.isAttractor) {
+                val influenceDist = obs.radius + GameConfig.ATTRACTOR_INFLUENCE_RADIUS
+                if (dSq > 0.0001f && dSq < influenceDist * influenceDist) {
+                    val d = sqrt(dSq)
+                    val invD = 1f / d
+                    val towardX = toObsX * invD
+                    val towardY = toObsY * invD
+                    val outerFalloff = ((influenceDist - d) / influenceDist).coerceIn(0f, 1f)
+                    val centerTaper = (d / (obs.radius * 0.6f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    val pullW = outerFalloff * centerTaper * GameConfig.ATTRACTOR_PULL_WEIGHT
+                    obsRepelX += towardX * pullW
+                    obsRepelY += towardY * pullW
+                }
+            } else {
+                val minDist = obs.radius + unit.radius
+                val avoidDist = minDist + GameConfig.OBSTACLE_AVOIDANCE_RADIUS
+                if (dSq > 0.0000001f && dSq < avoidDist * avoidDist) {
+                    val d = sqrt(dSq)
+                    val invD = 1f / d
+                    val fromX = -toObsX * invD
+                    val fromY = -toObsY * invD
+                    val ratio = max(0f, (avoidDist - d) / (avoidDist - minDist))
+                    val intensity = ratio * ratio
 
-                val radW = intensity * GameConfig.OBSTACLE_REPEL_WEIGHT
-                val tanW = intensity * GameConfig.OBSTACLE_TANGENT_WEIGHT
-                val cross = vx * toObsY - vy * toObsX
-                val tanX = if (cross >= 0f) -fromY else fromY
-                val tanY = if (cross >= 0f) fromX else -fromX
+                    val radW = intensity * GameConfig.OBSTACLE_REPEL_WEIGHT
+                    val tanW = intensity * GameConfig.OBSTACLE_TANGENT_WEIGHT
+                    val cross = vx * toObsY - vy * toObsX
+                    val tanX = if (cross >= 0f) -fromY else fromY
+                    val tanY = if (cross >= 0f) fromX else -fromX
 
-                obsRepelX += fromX * radW + tanX * tanW
-                obsRepelY += fromY * radW + tanY * tanW
+                    obsRepelX += fromX * radW + tanX * tanW
+                    obsRepelY += fromY * radW + tanY * tanW
+                }
             }
         }
 
@@ -251,9 +266,10 @@ object SteeringBehavior {
             }
         }
 
-        // Hard boundary collision correction for obstacles
+        // Hard boundary collision correction for solid (repulsor) obstacles; attractors are pass-through
         for (i in 0 until obsCount) {
             val obs = obstacles[i]
+            if (obs.isAttractor) continue
             val dx = curX - obs.position.x
             val dy = curY - obs.position.y
             val minDist = obs.radius + unit.radius

@@ -832,38 +832,54 @@ class CanvasRenderer {
         // 2.8 Feedback Rings (UNDER_BASES layer)
         renderFeedbackRings(canvas, engine, FeedbackRingLayer.UNDER_BASES)
 
-        // 5. Obstacles (clean dark circular background + rotating diagonal hatch)
+        // 5. Obstacles (dark circular background + clipped animated concentric rings with smooth edge/center alpha fade:
+        //    red expanding outward = repulsor, green shrinking inward = attractor)
         if (engine.obstacles.isNotEmpty()) {
             rockFillPaint.color = GameConfig.COLOR_OBSTACLE_FILL
-
-            rockInnerStrokePaint.color = GameConfig.COLOR_OBSTACLE_HATCH
-            rockInnerStrokePaint.alpha = GameConfig.OBSTACLE_HATCH_ALPHA.coerceIn(0, 255)
-            rockInnerStrokePaint.strokeWidth = GameConfig.OBSTACLE_HATCH_STROKE_WIDTH * s
-
-            val hatchStep = (GameConfig.OBSTACLE_HATCH_SPACING * s).coerceAtLeast(3f)
+            val ringStrokePx = GameConfig.OBSTACLE_RING_STROKE_WIDTH * s
+            rockInnerStrokePaint.strokeWidth = ringStrokePx
+            val ringSpacingPx = (GameConfig.OBSTACLE_RING_SPACING * s).coerceAtLeast(3f)
+            val maxAlpha = GameConfig.OBSTACLE_RING_ALPHA.coerceIn(0, 255)
+            val edgeFadeBand = ringSpacingPx
+            val centerFadeBand = ringSpacingPx * 0.6f
 
             for (obs in engine.obstacles) {
                 val ox = toScreenX(obs.position.x)
                 val oy = toScreenY(obs.position.y)
                 val r = toScreenRadius(obs.radius)
-                val innerR = r * GameConfig.OBSTACLE_INNER_CLIP_RATIO
+                val clipR = (r * GameConfig.OBSTACLE_INNER_CLIP_RATIO).coerceAtLeast(1f)
+                val maxDrawR = clipR + ringStrokePx * 0.5f
 
                 // 1. Deep dark circular background
                 canvas.drawCircle(ox, oy, r, rockFillPaint)
 
-                // 2. Clipped rotating hatch centered symmetrically on the obstacle center (offset = 0)
+                // 2. Clipped concentric rings with smooth alpha fade near center & outer edge
+                rockInnerStrokePaint.color = if (obs.isAttractor) {
+                    GameConfig.COLOR_OBSTACLE_ATTRACTOR
+                } else {
+                    GameConfig.COLOR_OBSTACLE_HATCH
+                }
+
                 path.reset()
-                path.addCircle(ox, oy, innerR, Path.Direction.CW)
+                path.addCircle(ox, oy, clipR, Path.Direction.CW)
                 canvas.save()
                 canvas.clipPath(path)
-                canvas.rotate(obs.rotationDeg, ox, oy)
-                canvas.drawLine(ox, oy - innerR, ox, oy + innerR, rockInnerStrokePaint)
-                var offset = hatchStep
-                while (offset <= innerR) {
-                    canvas.drawLine(ox + offset, oy - innerR, ox + offset, oy + innerR, rockInnerStrokePaint)
-                    canvas.drawLine(ox - offset, oy - innerR, ox - offset, oy + innerR, rockInnerStrokePaint)
-                    offset += hatchStep
+
+                val phase = if (obs.isAttractor) (1f - obs.ringPhase) else obs.ringPhase
+                var ringR = phase * ringSpacingPx
+                while (ringR <= maxDrawR) {
+                    if (ringR > 0.5f) {
+                        val edgeFactor = ((maxDrawR - ringR) / edgeFadeBand).coerceIn(0f, 1f)
+                        val centerFactor = (ringR / centerFadeBand).coerceIn(0f, 1f)
+                        val alpha = (maxAlpha * edgeFactor * centerFactor).toInt().coerceIn(0, 255)
+                        if (alpha > 0) {
+                            rockInnerStrokePaint.alpha = alpha
+                            canvas.drawCircle(ox, oy, ringR, rockInnerStrokePaint)
+                        }
+                    }
+                    ringR += ringSpacingPx
                 }
+
                 canvas.restore()
             }
         }

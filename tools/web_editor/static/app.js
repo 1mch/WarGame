@@ -616,14 +616,15 @@
     if (gObs) {
       obs.forEach((o, i) => {
         const isSel = canvas.selectedKind === "obstacle" && canvas.selectedIndex === i;
+        const isAttr = String(o.type || "rock").toLowerCase() === "attractor";
         appendExpandableRow(
           gObs,
           `obs:${i}`,
           false,
           isSel,
-          "#E2E8F0",
+          isAttr ? "#22C55E" : "#FF3366",
           o.id || `obs${i + 1}`,
-          `r=${o.radius ?? 13}`,
+          `${isAttr ? "attr" : "rep"} r=${o.radius ?? 13}`,
           `${Math.round(o.x)},${Math.round(o.y)}`,
           () => canvas.select("obstacle", i, -1),
           [],
@@ -721,6 +722,7 @@
       $("badgeBaseRegPts").textContent = `${(item.region || []).length}b`;
     } else if (kind === "obstacle" && item) {
       $("inpObsId").value = item.id || "";
+      $("selObsType").value = String(item.type || "rock").toLowerCase() === "attractor" ? "attractor" : "rock";
       steppers.obsRadius.setValue(item.radius ?? 13, true);
       steppers.obsX.setValue(item.x ?? 0, true);
       steppers.obsY.setValue(item.y ?? 0, true);
@@ -787,6 +789,7 @@
       }
     } else if (kind === "obstacle") {
       item.id = $("inpObsId").value.trim() || "obs";
+      item.type = $("selObsType").value || "rock";
       item.radius = steppers.obsRadius.value;
       item.x = steppers.obsX.value;
       item.y = steppers.obsY.value;
@@ -976,7 +979,7 @@
     $("inpLevelName").addEventListener("input", (e) => {
       if (!state.updatingUI) { state.levelData.name = e.target.value; setDirty(true); }
     });
-    ["inpBaseId", "selBaseType", "selBaseOwner", "inpObsId", "inpBlkId", "inpDstId", "selDstOriginMode", "selDstAlignX", "selDstAlignY", "selDstStaggerAxis", "selDstStaggerParity"].forEach((id) => {
+    ["inpBaseId", "selBaseType", "selBaseOwner", "inpObsId", "selObsType", "inpBlkId", "inpDstId", "selDstOriginMode", "selDstAlignX", "selDstAlignY", "selDstStaggerAxis", "selDstStaggerParity"].forEach((id) => {
       $(id).addEventListener("input", applyInspectorChanges);
       $(id).addEventListener("change", applyInspectorChanges);
     });

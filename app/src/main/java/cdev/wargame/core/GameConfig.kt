@@ -92,6 +92,8 @@ object GameConfig {
     const val OBSTACLE_AVOIDANCE_RADIUS = 30f
     const val OBSTACLE_REPEL_WEIGHT = 11.0f
     const val OBSTACLE_TANGENT_WEIGHT = 2.2f
+    const val ATTRACTOR_INFLUENCE_RADIUS = 45f // Extra logical pull range beyond attractor obstacle radius
+    const val ATTRACTOR_PULL_WEIGHT = 3.6f     // Must stay below SEEK_WEIGHT so units curve without getting trapped
 
     // Camera parameters (Intro zoom-in at level start, Outro zoom-out at level end)
     const val CAMERA_START_ZOOM = 0.80f
@@ -197,21 +199,22 @@ object GameConfig {
     val COLOR_TETHER_VALID = Color.parseColor("#FFC629")
     val COLOR_TETHER_BLOCKED = Color.parseColor("#B85C66")
 
-    // Obstacles visual & rotation parameters (tactical circular repulsor with rotating hatch + counter-rotating arcs)
+    // Obstacles visual & animation parameters (concentric rings: red expanding outward = repulsor, green shrinking inward = attractor)
+    const val OBSTACLE_TYPE_ATTRACTOR = "attractor"
     const val OBSTACLE_SIDES = 6
     const val OBSTACLE_ROTATION_ENABLED = true
     const val OBSTACLE_ROT_SPEED_MIN_DEG = 8f
     const val OBSTACLE_ROT_SPEED_MAX_DEG = 16f
-    const val OBSTACLE_HATCH_SPACING = 4f
-    const val OBSTACLE_HATCH_STROKE_WIDTH = 2.0f
-    const val OBSTACLE_HATCH_ALPHA = 72
+    const val OBSTACLE_RING_ANIM_ENABLED = true
+    const val OBSTACLE_RING_SPACING = 5.5f         // Equal logical spacing between concentric circles
+    const val OBSTACLE_RING_STROKE_WIDTH = 2.0f    // Equal logical stroke width for all concentric circles
+    const val OBSTACLE_RING_ALPHA = 125            // Peak alpha (0..255) for concentric circles
+    const val OBSTACLE_RING_SPEED = 0.55f          // Cycles per second (1.0 = shifts by 1 spacing per second)
     const val OBSTACLE_INNER_CLIP_RATIO = 1f
-    const val OBSTACLE_ARC_COUNT = 3
-    const val OBSTACLE_ARC_SWEEP_DEG = 46f
-    const val OBSTACLE_ARC_STROKE_WIDTH = 1.6f
     val COLOR_OBSTACLE_FILL = Color.parseColor("#0A0A0A")
     val COLOR_OBSTACLE_RING = Color.parseColor("#2A2E36")
     val COLOR_OBSTACLE_HATCH = COLOR_BLOCKED_REGION
+    val COLOR_OBSTACLE_ATTRACTOR = Color.parseColor("#22C55E")
     val COLOR_OBSTACLE_ARCS = Color.argb(145, 130, 140, 155)
 
     // Destructible Block Regions (grid of breakable squares spawned inside polygon; polygon itself is hidden)

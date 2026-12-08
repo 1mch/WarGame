@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from .config import (
+    ATTRACTOR_INFLUENCE_RADIUS,
     BASE_AVOIDANCE_RADIUS,
     BASE_RADII,
     DESTRUCTIBLE_BLOCK_GAP,
@@ -33,6 +34,8 @@ from .config import (
     LOGICAL_HEIGHT,
     LOGICAL_WIDTH,
     OBSTACLE_AVOIDANCE_RADIUS,
+    OBSTACLE_RING_SPACING,
+    OBSTACLE_RING_STROKE_WIDTH,
     point_to_segment_dist,
 )
 
@@ -873,44 +876,47 @@ class BattlefieldCanvas(QWidget):
         painter.drawText(QPointF(cx + 4, field_rect.top() + 12), "Y = -300")
         painter.drawText(QPointF(cx + 4, field_rect.bottom() - 6), "Y = +300")
 
-        # 5. Draw Obstacles
+        # 5. Draw Obstacles (concentric rings: red = repulsor, green = attractor)
         obstacles = self.level_data.get("obstacles", [])
+        ring_spacing_px = max(3.0, OBSTACLE_RING_SPACING * scale)
+        ring_stroke_px = max(1.0, OBSTACLE_RING_STROKE_WIDTH * scale)
         for i, obs in enumerate(obstacles):
             ox = float(obs.get("x", 0.0))
             oy = float(obs.get("y", 0.0))
             orad = float(obs.get("radius", 13.0))
+            is_attr = str(obs.get("type", "rock")).lower() == "attractor"
             sp = self.to_screen(ox, oy)
             srad = orad * scale
             is_sel = self.selected_kind == "obstacle" and self.selected_index == i
 
             if self.show_avoidance:
-                av_rad = (orad + OBSTACLE_AVOIDANCE_RADIUS) * scale
-                painter.setPen(QPen(QColor(244, 63, 94, 65), 1.1, Qt.PenStyle.DotLine))
+                extra = ATTRACTOR_INFLUENCE_RADIUS if is_attr else OBSTACLE_AVOIDANCE_RADIUS
+                av_rad = (orad + extra) * scale
+                av_col = QColor(34, 197, 94, 80) if is_attr else QColor(244, 63, 94, 65)
+                painter.setPen(QPen(av_col, 1.1, Qt.PenStyle.DotLine))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawEllipse(sp, av_rad, av_rad)
 
-            poly = QPolygonF()
-            for k in range(8):
-                ang = k * math.pi / 4.0
-                mod = 0.88 if k % 2 == 0 else 1.0
-                poly.append(
-                    QPointF(
-                        sp.x() + math.cos(ang) * srad * mod,
-                        sp.y() + math.sin(ang) * srad * mod,
-                    )
-                )
-            painter.setBrush(QBrush(QColor("#1E293B")))
-            painter.setPen(
-                QPen(
-                    QColor("#FFC629") if is_sel else QColor("#475569"),
-                    2.4 if is_sel else 1.8,
-                )
-            )
-            painter.drawPolygon(poly)
+            painter.setBrush(QBrush(QColor("#0A0A0A")))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.drawEllipse(sp, srad, srad)
+
+            inner_r = max(1.0, srad - ring_stroke_px * 0.5)
+            ring_col = QColor(34, 197, 94, 140) if is_attr else QColor(255, 51, 102, 140)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(ring_col, ring_stroke_px))
+            rr = ring_spacing_px * 0.6
+            while rr <= inner_r:
+                painter.drawEllipse(sp, rr, rr)
+                rr += ring_spacing_px
+
+            border_col = QColor("#FFC629") if is_sel else (QColor(34, 197, 94, 165) if is_attr else QColor(255, 51, 102, 140))
+            painter.setPen(QPen(border_col, 2.4 if is_sel else 1.2))
+            painter.drawEllipse(sp, srad, srad)
 
             if self.show_coords_on_nodes:
                 painter.setFont(QFont("Consolas", 8))
-                painter.setPen(QColor("#94A3B8"))
+                painter.setPen(QColor("#86EFAC") if is_attr else QColor("#94A3B8"))
                 painter.drawText(
                     QPointF(sp.x() - 24, sp.y() + srad + 12),
                     f"{obs.get('id', '')} ({ox:.0f},{oy:.0f})",

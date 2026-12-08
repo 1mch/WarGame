@@ -884,11 +884,14 @@
       ctx.textBaseline = "bottom";
       ctx.fillText("Y = +300", cx + 4, br.y - 4);
 
-      // 5. Obstacles
+      // 5. Obstacles (concentric rings: red = repulsor, green = attractor)
       const obs = this.levelData.obstacles || [];
+      const ringSpacingPx = Math.max(3, (this.config.obstacleRingSpacing ?? 5.5) * scale);
+      const ringStrokePx = Math.max(1, (this.config.obstacleRingStrokeWidth ?? 2.0) * scale);
       obs.forEach((o, i) => {
         const ox = Number(o.x || 0), oy = Number(o.y || 0);
         const orad = Number(o.radius || 13);
+        const isAttr = String(o.type || "rock").toLowerCase() === "attractor";
         const sp = this.toScreen(ox, oy);
         const srad = orad * scale;
         const isSel = this.selectedKind === "obstacle" && this.selectedIndex === i;
@@ -896,32 +899,40 @@
         if (this.showAvoidance) {
           ctx.save();
           ctx.setLineDash([3, 3]);
-          ctx.strokeStyle = "rgba(244, 63, 94, 0.35)";
+          ctx.strokeStyle = isAttr ? "rgba(34, 197, 94, 0.40)" : "rgba(244, 63, 94, 0.35)";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.arc(sp.x, sp.y, (orad + this.config.obstacleAvoidanceRadius) * scale, 0, Math.PI * 2);
+          const extra = isAttr ? (this.config.attractorInfluenceRadius ?? 45) : this.config.obstacleAvoidanceRadius;
+          ctx.arc(sp.x, sp.y, (orad + extra) * scale, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
+        // Dark circular background
         ctx.beginPath();
-        for (let k = 0; k < 8; k++) {
-          const a = (k * Math.PI) / 4;
-          const mod = k % 2 === 0 ? 0.88 : 1.0;
-          const px = sp.x + Math.cos(a) * srad * mod;
-          const py = sp.y + Math.sin(a) * srad * mod;
-          if (k === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fillStyle = "#1E293B";
+        ctx.arc(sp.x, sp.y, srad, 0, Math.PI * 2);
+        ctx.fillStyle = "#0A0A0A";
         ctx.fill();
-        ctx.strokeStyle = isSel ? "#FFC629" : "#475569";
-        ctx.lineWidth = isSel ? 2.4 : 1.8;
+
+        // Concentric rings
+        const innerR = Math.max(1, srad - ringStrokePx * 0.5);
+        ctx.strokeStyle = isAttr ? "rgba(34, 197, 94, 0.55)" : "rgba(255, 51, 102, 0.55)";
+        ctx.lineWidth = ringStrokePx;
+        for (let rr = ringSpacingPx * 0.6; rr <= innerR; rr += ringSpacingPx) {
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, rr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Outer border / selection ring
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, srad, 0, Math.PI * 2);
+        ctx.strokeStyle = isSel ? "#FFC629" : (isAttr ? "rgba(34, 197, 94, 0.65)" : "rgba(255, 51, 102, 0.55)");
+        ctx.lineWidth = isSel ? 2.4 : 1.2;
         ctx.stroke();
 
         if (this.showCoords) {
-          ctx.fillStyle = "#94A3B8";
+          ctx.fillStyle = isAttr ? "#86EFAC" : "#94A3B8";
           ctx.font = "10px Consolas, monospace";
           ctx.textAlign = "center"; ctx.textBaseline = "top";
           ctx.fillText(`${o.id || ""} (${Math.round(ox)},${Math.round(oy)})`, sp.x, sp.y + srad + 4);
