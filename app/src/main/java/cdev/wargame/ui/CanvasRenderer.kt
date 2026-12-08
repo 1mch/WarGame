@@ -945,7 +945,54 @@ class CanvasRenderer {
             }
         }
 
-        // 7. Units
+        val capRingStrokeW = GameConfig.BASE_CAP_RING_BG_STROKE_WIDTH * s
+
+        // 7. Selected Base Highlight (pulsing semi-transparent filled circle rendered first, under capacity arcs, units & bases)
+        if (engine.dragState.startBases.isNotEmpty()) {
+            val pulseWave = sin(now / GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_SPEED_MS).toFloat()
+            val selectAlpha = (GameConfig.BASE_SELECTED_HIGHLIGHT_ALPHA +
+                pulseWave * GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_ALPHA_AMP).toInt().coerceIn(0, 255)
+            val radiusMult = (GameConfig.BASE_SELECTED_HIGHLIGHT_RADIUS_MULT +
+                pulseWave * GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_RADIUS_AMP).coerceAtLeast(0f)
+            if (selectAlpha > 0 && radiusMult > 0f) {
+                for (base in engine.dragState.startBases) {
+                    val bx = toScreenX(base.position.x + base.hitShakeOffsetX)
+                    val by = toScreenY(base.position.y + base.hitShakeOffsetY)
+                    val br = toScreenRadius(base.radius * base.getCaptureScale())
+                    baseSelectedFillPaint.color = GameConfig.getFaction(base.ownerId).primaryColor
+                    baseSelectedFillPaint.alpha = selectAlpha
+                    canvas.drawCircle(bx, by, br * radiusMult, baseSelectedFillPaint)
+                }
+            }
+        }
+
+        // 7.5 Base Capacity Ring & Unit-Count Arc (rendered above selected highlight, under units & base body)
+        baseRingBgPaint.strokeWidth = capRingStrokeW
+        baseRingBgPaint.color = GameConfig.COLOR_BASE_CAP_RING_BG
+        baseRingBgPaint.alpha = GameConfig.BASE_CAP_RING_BG_ALPHA.coerceIn(0, 255)
+        baseRingPaint.strokeWidth = GameConfig.BASE_CAP_RING_STROKE_WIDTH * s
+
+        for (base in engine.bases) {
+            val bx = toScreenX(base.position.x + base.hitShakeOffsetX)
+            val by = toScreenY(base.position.y + base.hitShakeOffsetY)
+            val br = toScreenRadius(base.radius * base.getCaptureScale())
+            val faction = GameConfig.getFaction(base.ownerId)
+
+            val ringRadius = (br + capRingStrokeW * 1.5f).coerceAtLeast(1f)
+            if (baseRingBgPaint.alpha > 0) {
+                canvas.drawCircle(bx, by, ringRadius, baseRingBgPaint)
+            }
+
+            val capFraction = (base.unitCount.toFloat() / base.maxUnits.toFloat()).coerceIn(0f, 1f)
+            val sweepAngle = capFraction * 360f
+            if (sweepAngle > 0f) {
+                baseRingPaint.color = faction.primaryColor
+                arcRect.set(bx - ringRadius, by - ringRadius, bx + ringRadius, by + ringRadius)
+                canvas.drawArc(arcRect, -90f, sweepAngle, false, baseRingPaint)
+            }
+        }
+
+        // 8. Units (rendered above selected highlight & capacity arcs, under base body)
         val unitBaseR = toScreenRadius(GameConfig.UNIT_RADIUS * GameConfig.UNIT_SHAPE_SIZE_MULTIPLIER)
         val unitList = engine.units
         if (unitList.isNotEmpty()) {
@@ -999,28 +1046,7 @@ class CanvasRenderer {
         // 8.5 Feedback Rings (OVERLAY layer)
         renderFeedbackRings(canvas, engine, FeedbackRingLayer.OVERLAY)
 
-        // 8.8 Selected Base Highlight (pulsing semi-transparent filled circle rendered behind selected bases)
-        if (engine.dragState.startBases.isNotEmpty()) {
-            val pulseWave = sin(now / GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_SPEED_MS).toFloat()
-            val selectAlpha = (GameConfig.BASE_SELECTED_HIGHLIGHT_ALPHA +
-                pulseWave * GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_ALPHA_AMP).toInt().coerceIn(0, 255)
-            val radiusMult = (GameConfig.BASE_SELECTED_HIGHLIGHT_RADIUS_MULT +
-                pulseWave * GameConfig.BASE_SELECTED_HIGHLIGHT_PULSE_RADIUS_AMP).coerceAtLeast(0f)
-            if (selectAlpha > 0 && radiusMult > 0f) {
-                for (base in engine.dragState.startBases) {
-                    val bx = toScreenX(base.position.x + base.hitShakeOffsetX)
-                    val by = toScreenY(base.position.y + base.hitShakeOffsetY)
-                    val br = toScreenRadius(base.radius * base.getCaptureScale())
-                    baseSelectedFillPaint.color = GameConfig.getFaction(base.ownerId).primaryColor
-                    baseSelectedFillPaint.alpha = selectAlpha
-                    canvas.drawCircle(bx, by, br * radiusMult, baseSelectedFillPaint)
-                }
-            }
-        }
-
-        val capRingStrokeW = GameConfig.BASE_CAP_RING_BG_STROKE_WIDTH * s
-
-        // 9. Solid Thick Drag Tethers (rendered above everything except bases)
+        // 9. Solid Thick Drag Tethers (rendered above everything except base bodies)
         if (engine.screenState == ScreenState.PLAYING && engine.dragState.active && engine.dragState.startBases.isNotEmpty()) {
             val hoverBase = engine.dragState.hoverBase
             val targetLogical = hoverBase?.position ?: Vector2(engine.dragState.pointerX, engine.dragState.pointerY)
@@ -1124,12 +1150,7 @@ class CanvasRenderer {
             }
         }
 
-        // 10. Bases (rendered on top of everything, including drag tethers)
-        baseRingBgPaint.strokeWidth = capRingStrokeW
-        baseRingBgPaint.color = GameConfig.COLOR_BASE_CAP_RING_BG
-        baseRingBgPaint.alpha = GameConfig.BASE_CAP_RING_BG_ALPHA.coerceIn(0, 255)
-        baseRingPaint.strokeWidth = GameConfig.BASE_CAP_RING_STROKE_WIDTH * s
-
+        // 10. Base Bodies & Labels (rendered on top of highlight, capacity arcs, units & drag tethers)
         for (base in engine.bases) {
             val bx = toScreenX(base.position.x + base.hitShakeOffsetX)
             val by = toScreenY(base.position.y + base.hitShakeOffsetY)
@@ -1138,18 +1159,6 @@ class CanvasRenderer {
 
             baseFillPaint.color = faction.primaryColor
             canvas.drawCircle(bx, by, br, baseFillPaint)
-
-            // Inner capacity ring: inset from outer base edge by exactly capRingStrokeW
-            val ringRadius = (br + capRingStrokeW * 1.5f).coerceAtLeast(1f)
-            canvas.drawCircle(bx, by, ringRadius, baseRingBgPaint)
-
-            val capFraction = (base.unitCount.toFloat() / base.maxUnits.toFloat()).coerceIn(0f, 1f)
-            val sweepAngle = capFraction * 360f
-            if (sweepAngle > 0f) {
-                baseRingPaint.color = faction.primaryColor
-                arcRect.set(bx - ringRadius, by - ringRadius, bx + ringRadius, by + ringRadius)
-                canvas.drawArc(arcRect, -90f, sweepAngle, false, baseRingPaint)
-            }
 
             if (engine.dragState.hoverBase == base) {
                 val pulse = (sin(now / 80.0) * 3f).toFloat() * s
