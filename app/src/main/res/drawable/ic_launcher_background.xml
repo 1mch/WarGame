@@ -1,170 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Game battlefield dark background (#101010) -->
     <path
-        android:fillColor="#3DDC84"
+        android:fillColor="#101010"
         android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Subtle WarGame square dot-grid across battlefield -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M9,0L9,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
+        android:fillColor="#16FFFFFF"
+        android:pathData="M9,9h1.6v1.6h-1.6z M21,9h1.6v1.6h-1.6z M33,9h1.6v1.6h-1.6z M45,9h1.6v1.6h-1.6z M57,9h1.6v1.6h-1.6z M69,9h1.6v1.6h-1.6z M81,9h1.6v1.6h-1.6z M93,9h1.6v1.6h-1.6z
+                          M9,21h1.6v1.6h-1.6z M21,21h1.6v1.6h-1.6z M57,21h1.6v1.6h-1.6z M69,21h1.6v1.6h-1.6z M81,21h1.6v1.6h-1.6z M93,21h1.6v1.6h-1.6z
+                          M9,33h1.6v1.6h-1.6z M57,33h1.6v1.6h-1.6z M69,33h1.6v1.6h-1.6z M81,33h1.6v1.6h-1.6z M93,33h1.6v1.6h-1.6z
+                          M9,45h1.6v1.6h-1.6z M21,45h1.6v1.6h-1.6z M57,45h1.6v1.6h-1.6z M69,45h1.6v1.6h-1.6z M81,45h1.6v1.6h-1.6z M93,45h1.6v1.6h-1.6z
+                          M9,57h1.6v1.6h-1.6z M21,57h1.6v1.6h-1.6z M33,57h1.6v1.6h-1.6z M45,57h1.6v1.6h-1.6z M93,57h1.6v1.6h-1.6z
+                          M9,69h1.6v1.6h-1.6z M21,69h1.6v1.6h-1.6z M33,69h1.6v1.6h-1.6z M45,69h1.6v1.6h-1.6z M93,69h1.6v1.6h-1.6z
+                          M9,81h1.6v1.6h-1.6z M21,81h1.6v1.6h-1.6z M33,81h1.6v1.6h-1.6z M45,81h1.6v1.6h-1.6z M57,81h1.6v1.6h-1.6z M93,81h1.6v1.6h-1.6z
+                          M9,93h1.6v1.6h-1.6z M21,93h1.6v1.6h-1.6z M33,93h1.6v1.6h-1.6z M45,93h1.6v1.6h-1.6z M57,93h1.6v1.6h-1.6z M69,93h1.6v1.6h-1.6z M81,93h1.6v1.6h-1.6z M93,93h1.6v1.6h-1.6z" />
+
+    <!-- Tinted dots near top-left enemy red base -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M19,0L19,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
+        android:fillColor="#44FF3366"
+        android:pathData="M21,21h2v2h-2z M45,21h2v2h-2z M21,45h2v2h-2z M33,57h1.8v1.8h-1.8z M57,33h1.8v1.8h-1.8z" />
+
+    <!-- Tinted dots near bottom-right player gold base -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M29,0L29,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M39,0L39,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M49,0L49,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M59,0L59,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M69,0L69,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M79,0L79,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M89,0L89,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M99,0L99,108"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,9L108,9"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,19L108,19"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,29L108,29"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,39L108,39"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,49L108,49"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,59L108,59"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,69L108,69"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,79L108,79"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,89L108,89"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M0,99L108,99"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M19,29L89,29"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M19,39L89,39"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M19,49L89,49"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M19,59L89,59"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M19,69L89,69"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M19,79L89,79"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M29,19L29,89"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M39,19L39,89"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M49,19L49,89"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M59,19L59,89"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M69,19L69,89"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M79,19L79,89"
-        android:strokeWidth="0.8"
-        android:strokeColor="#33FFFFFF" />
+        android:fillColor="#44FFC629"
+        android:pathData="M81,81h2v2h-2z M57,81h2v2h-2z M81,57h2v2h-2z M69,45h1.8v1.8h-1.8z M45,69h1.8v1.8h-1.8z" />
+
+    <!-- Ambient radial glow behind top-left Enemy Red Base (35, 35) -->
+    <path android:pathData="M35,35m-32,0a32,32 0,1 1,64 0a32,32 0,1 1,-64 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="35"
+                android:centerY="35"
+                android:gradientRadius="32"
+                android:type="radial">
+                <item android:color="#4DFF3366" android:offset="0.0" />
+                <item android:color="#24FF3366" android:offset="0.45" />
+                <item android:color="#00FF3366" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Ambient radial glow behind bottom-right Player Gold Base (73, 73) -->
+    <path android:pathData="M73,73m-32,0a32,32 0,1 1,64 0a32,32 0,1 1,-64 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="73"
+                android:centerY="73"
+                android:gradientRadius="32"
+                android:type="radial">
+                <item android:color="#54FFC629" android:offset="0.0" />
+                <item android:color="#28FFC629" android:offset="0.45" />
+                <item android:color="#00FFC629" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

@@ -49,6 +49,14 @@
       "ownerId": 3,
       "initialUnits": 25,
       "type": "large"
+    },
+    {
+      "id": "b7",
+      "x": -125,
+      "y": 125,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
     }
   ],
   "obstacles": [
