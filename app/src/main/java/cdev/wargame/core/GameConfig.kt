@@ -72,6 +72,8 @@ object GameConfig {
     const val USE_HARDWARE_CANVAS = true
     const val TARGET_MAX_FPS = 120f
     const val MAX_DELTA_TIME_MS = 50f
+    const val PAUSE_SURFACE_RENDER_IN_MENU = true
+    const val SURFACE_MENU_IDLE_SLEEP_MS = 32L
 
     // Debug overlay parameters
     const val SHOW_DEBUG_FPS = true

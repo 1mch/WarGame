@@ -8,6 +8,7 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import cdev.wargame.core.GameConfig
 import cdev.wargame.core.GameEngine
+import cdev.wargame.core.ScreenState
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -79,6 +80,20 @@ class GameSurfaceView @JvmOverloads constructor(
         val avgWindowNs = GameConfig.DEBUG_FPS_AVG_WINDOW_MS * 1_000_000L
 
         while (isRunning) {
+            if (GameConfig.PAUSE_SURFACE_RENDER_IN_MENU && engine.screenState != ScreenState.PLAYING) {
+                if (frameTimestampsNs.isNotEmpty()) {
+                    frameTimestampsNs.clear()
+                }
+                fpsFrames = 0
+                fpsElapsedMs = 0f
+                try {
+                    Thread.sleep(GameConfig.SURFACE_MENU_IDLE_SLEEP_MS)
+                } catch (_: InterruptedException) {
+                }
+                lastTime = System.nanoTime()
+                continue
+            }
+
             val now = System.nanoTime()
             val rawDtMs = (now - lastTime) / 1_000_000f
             lastTime = now

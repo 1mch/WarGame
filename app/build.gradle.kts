@@ -4,6 +4,22 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        getByName("debug") {
+            storeFile =
+                file("C:\\Users\\tvnov\\Dropbox\\_ANDROID_KEYS\\cdev-aab-keys\\keystore-for-aab.jks")
+            storePassword = "kdk??lgh+1475KNR-KEKQEm_vne984"
+            keyAlias = "cdev-aab-keys"
+            keyPassword = "?.9417fjembvHUKIOSQW(><df"
+        }
+        create("release") {
+            storeFile =
+                file("C:\\Users\\tvnov\\Dropbox\\_ANDROID_KEYS\\cdev-aab-keys\\keystore-for-aab.jks")
+            keyPassword = "?.9417fjembvHUKIOSQW(><df"
+            storePassword = "kdk??lgh+1475KNR-KEKQEm_vne984"
+            keyAlias = "cdev-aab-keys"
+        }
+    }
     namespace = "cdev.wargame"
     compileSdk {
         version = release(36) {
@@ -28,6 +44,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            
         }
     }
     compileOptions {

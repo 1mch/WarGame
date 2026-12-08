@@ -169,14 +169,14 @@ fun BottomNavBar(
                             painter = painterResource(icons[i]),
                             contentDescription = titles.getOrElse(i) { "" },
                             tint = contentTint,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.height(iconTextGap))
                         Text(
                             text = titles.getOrElse(i) { "" },
                             color = contentTint,
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Black,
                             letterSpacing = 0.8.sp
                         )
                     }
