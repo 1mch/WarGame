@@ -323,6 +323,15 @@ object GameConfig {
     const val UNIT_BASE_ENTRY_RING_START_STROKE = 2.0f
     const val UNIT_BASE_ENTRY_RING_END_STROKE = 0.3f
 
+    // Attractor-ejects-unit FeedbackRing parameters (unit faction color ring at fling point)
+    const val ATTRACTOR_EJECT_RING_START_RADIUS = 2.0f
+    const val ATTRACTOR_EJECT_RING_END_RADIUS = 13.0f
+    const val ATTRACTOR_EJECT_RING_DURATION_MS = 280f
+    const val ATTRACTOR_EJECT_RING_START_ALPHA = 0.90f
+    const val ATTRACTOR_EJECT_RING_END_ALPHA = 0f
+    const val ATTRACTOR_EJECT_RING_START_STROKE = 2.2f
+    const val ATTRACTOR_EJECT_RING_END_STROKE = 0.3f
+
     // Base Capture visual effect parameters (double shockwave ring + flash + pop bounce + subtle shake)
     const val BASE_CAP_RING_BG_STROKE_WIDTH = 3.0f // Inner capacity ring thickness (also inset gap from outer base edge)
     const val BASE_CAP_RING_STROKE_WIDTH = 3.0f // Inner capacity ring thickness (also inset gap from outer base edge)

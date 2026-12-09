@@ -1,5 +1,10 @@
 package cdev.wargame.core
 
+import cdev.wargame.effects.FeedbackRing
+import cdev.wargame.effects.FeedbackRingLayer
+import cdev.wargame.effects.FeedbackRingStyle
+import cdev.wargame.effects.FeedbackRingSystem
+import cdev.wargame.effects.RingEasing
 import cdev.wargame.entities.Base
 import cdev.wargame.entities.BlockedRegion
 import cdev.wargame.entities.Obstacle
@@ -46,7 +51,8 @@ object SteeringBehavior {
         obstacles: List<Obstacle>,
         blockedRegions: List<BlockedRegion> = emptyList(),
         dtSeconds: Float,
-        unitGrid: SpatialGrid<Unit>? = null
+        unitGrid: SpatialGrid<Unit>? = null,
+        feedbackRings: FeedbackRingSystem? = null
     ) {
         val ux = unit.position.x
         val uy = unit.position.y
@@ -160,6 +166,27 @@ object SteeringBehavior {
                         unit.velocity = Vector2(cos(angle) * flingSpeed, sin(angle) * flingSpeed)
                         unit.ejectTimerSec = GameConfig.ATTRACTOR_EJECT_DURATION_SEC
                         unit.ejectCooldownSec = GameConfig.ATTRACTOR_EJECT_COOLDOWN_SEC
+                        val unitColor = GameConfig.getFaction(unit.ownerId).primaryColor
+                        feedbackRings?.spawn(
+                            FeedbackRing(
+                                startX = ux,
+                                startY = uy,
+                                startRadius = GameConfig.ATTRACTOR_EJECT_RING_START_RADIUS,
+                                endRadius = GameConfig.ATTRACTOR_EJECT_RING_END_RADIUS,
+                                durationMs = GameConfig.ATTRACTOR_EJECT_RING_DURATION_MS,
+                                startAlpha = GameConfig.ATTRACTOR_EJECT_RING_START_ALPHA,
+                                endAlpha = GameConfig.ATTRACTOR_EJECT_RING_END_ALPHA,
+                                startColor = unitColor,
+                                endColor = unitColor,
+                                radiusEasing = RingEasing.EASE_OUT_CUBIC,
+                                alphaEasing = RingEasing.EASE_OUT_QUAD,
+                                strokeWidthEasing = RingEasing.EASE_OUT_QUAD,
+                                style = FeedbackRingStyle.STROKE,
+                                startStrokeWidth = GameConfig.ATTRACTOR_EJECT_RING_START_STROKE,
+                                endStrokeWidth = GameConfig.ATTRACTOR_EJECT_RING_END_STROKE,
+                                layer = FeedbackRingLayer.OVERLAY
+                            )
+                        )
                         justEjected = true
                         continue
                     }

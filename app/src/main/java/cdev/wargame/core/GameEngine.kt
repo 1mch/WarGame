@@ -389,7 +389,7 @@ class GameEngine(
             for (i in 0 until units.size) {
                 val unit = units[i]
                 if (!unit.isDead) {
-                    SteeringBehavior.applySteering(unit, units, bases, obstacles, blockedRegions, dtSec, unitGrid)
+                    SteeringBehavior.applySteering(unit, units, bases, obstacles, blockedRegions, dtSec, unitGrid, feedbackRings)
                     unit.updatePosition(dtSec)
                 }
             }
