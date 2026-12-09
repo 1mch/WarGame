@@ -97,8 +97,12 @@ object GameConfig {
     const val OBSTACLE_AVOIDANCE_RADIUS = 30f
     const val OBSTACLE_REPEL_WEIGHT = 11.0f
     const val OBSTACLE_TANGENT_WEIGHT = 2.2f
-    const val ATTRACTOR_INFLUENCE_RADIUS = 45f // Extra logical pull range beyond attractor obstacle radius
-    const val ATTRACTOR_PULL_WEIGHT = 3.6f     // Must stay below SEEK_WEIGHT so units curve without getting trapped
+    const val ATTRACTOR_INFLUENCE_RADIUS = 55f // Extra logical pull range beyond attractor obstacle radius
+    const val ATTRACTOR_PULL_WEIGHT = 4.6f     // Must stay below SEEK_WEIGHT so units curve without getting trapped
+    const val ATTRACTOR_EJECT_RADIUS_RATIO = 0.95f // Fraction of attractor radius inside which a unit gets flung
+    const val ATTRACTOR_EJECT_SPEED_MULT = 3.6f    // Burst velocity multiplier when flung in a random direction
+    const val ATTRACTOR_EJECT_DURATION_SEC = 0.45f // Duration over which flung burst velocity decays back to normal
+    const val ATTRACTOR_EJECT_COOLDOWN_SEC = 0.90f // Per-unit immunity to attractor pull/fling right after being flung
 
     // Camera parameters (Intro zoom-in at level start, Outro zoom-out at level end)
     const val CAMERA_START_ZOOM = 0.80f

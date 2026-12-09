@@ -20,9 +20,17 @@ class Unit(
 
     var isDead: Boolean = false
     var hasLeftSourceBase: Boolean = false
+    var ejectTimerSec: Float = 0f
+    var ejectCooldownSec: Float = 0f
 
     fun updatePosition(dtSeconds: Float) {
         if (isDead) return
+        if (ejectTimerSec > 0f) {
+            ejectTimerSec = (ejectTimerSec - dtSeconds).coerceAtLeast(0f)
+        }
+        if (ejectCooldownSec > 0f) {
+            ejectCooldownSec = (ejectCooldownSec - dtSeconds).coerceAtLeast(0f)
+        }
         position = position.add(velocity.mul(dtSeconds))
 
         if (!hasLeftSourceBase && sourceBase != null) {

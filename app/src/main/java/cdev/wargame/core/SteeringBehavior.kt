@@ -5,9 +5,13 @@ import cdev.wargame.entities.BlockedRegion
 import cdev.wargame.entities.Obstacle
 import cdev.wargame.entities.Unit
 import cdev.wargame.physics.SpatialGrid
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlin.random.Random
 
 object SteeringBehavior {
 
@@ -137,9 +141,10 @@ object SteeringBehavior {
             }
         }
 
-        // 3. Repulsion around repulsor obstacles & smooth pull toward pass-through attractor obstacles
+        // 3. Repulsion around repulsor obstacles & smooth pull / close-range random fling for attractor obstacles
         var obsRepelX = 0f
         var obsRepelY = 0f
+        var justEjected = false
         val obsCount = obstacles.size
         for (i in 0 until obsCount) {
             val obs = obstacles[i]
@@ -147,17 +152,29 @@ object SteeringBehavior {
             val toObsY = obs.position.y - uy
             val dSq = toObsX * toObsX + toObsY * toObsY
             if (obs.isAttractor) {
-                val influenceDist = obs.radius + GameConfig.ATTRACTOR_INFLUENCE_RADIUS
-                if (dSq > 0.0001f && dSq < influenceDist * influenceDist) {
-                    val d = sqrt(dSq)
-                    val invD = 1f / d
-                    val towardX = toObsX * invD
-                    val towardY = toObsY * invD
-                    val outerFalloff = ((influenceDist - d) / influenceDist).coerceIn(0f, 1f)
-                    val centerTaper = (d / (obs.radius * 0.6f).coerceAtLeast(1f)).coerceIn(0f, 1f)
-                    val pullW = outerFalloff * centerTaper * GameConfig.ATTRACTOR_PULL_WEIGHT
-                    obsRepelX += towardX * pullW
-                    obsRepelY += towardY * pullW
+                if (unit.ejectCooldownSec <= 0f) {
+                    val ejectDist = (obs.radius * GameConfig.ATTRACTOR_EJECT_RADIUS_RATIO).coerceAtLeast(unit.radius + 1f)
+                    if (dSq <= ejectDist * ejectDist) {
+                        val angle = Random.nextFloat() * 2f * PI.toFloat()
+                        val flingSpeed = unit.speed * GameConfig.ATTRACTOR_EJECT_SPEED_MULT
+                        unit.velocity = Vector2(cos(angle) * flingSpeed, sin(angle) * flingSpeed)
+                        unit.ejectTimerSec = GameConfig.ATTRACTOR_EJECT_DURATION_SEC
+                        unit.ejectCooldownSec = GameConfig.ATTRACTOR_EJECT_COOLDOWN_SEC
+                        justEjected = true
+                        continue
+                    }
+                    val influenceDist = obs.radius + GameConfig.ATTRACTOR_INFLUENCE_RADIUS
+                    if (dSq > 0.0001f && dSq < influenceDist * influenceDist) {
+                        val d = sqrt(dSq)
+                        val invD = 1f / d
+                        val towardX = toObsX * invD
+                        val towardY = toObsY * invD
+                        val outerFalloff = ((influenceDist - d) / influenceDist).coerceIn(0f, 1f)
+                        val centerTaper = (d / (obs.radius * 0.6f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        val pullW = outerFalloff * centerTaper * GameConfig.ATTRACTOR_PULL_WEIGHT
+                        obsRepelX += towardX * pullW
+                        obsRepelY += towardY * pullW
+                    }
                 }
             } else {
                 val minDist = obs.radius + unit.radius
@@ -235,14 +252,30 @@ object SteeringBehavior {
             desY *= invDes
         }
 
-        val effectiveSpeed = getEffectiveSpeed(unit, bases)
-        val blend = min(1f, dtSeconds * 16f)
-        val newVx = vx + (desX * effectiveSpeed - vx) * blend
-        val newVy = vy + (desY * effectiveSpeed - vy) * blend
-        val newMagSq = newVx * newVx + newVy * newVy
-        if (newMagSq > 0.000001f) {
-            val invNew = effectiveSpeed / sqrt(newMagSq)
-            unit.velocity = Vector2(newVx * invNew, newVy * invNew)
+        if (!justEjected) {
+            val effectiveSpeed = getEffectiveSpeed(unit, bases)
+            if (unit.ejectTimerSec > 0f) {
+                val dur = GameConfig.ATTRACTOR_EJECT_DURATION_SEC.coerceAtLeast(0.05f)
+                val remainFrac = (unit.ejectTimerSec / dur).coerceIn(0f, 1f)
+                val targetSpeed = effectiveSpeed * (1f + (GameConfig.ATTRACTOR_EJECT_SPEED_MULT - 1f) * remainFrac)
+                val steerBlend = min(1f, dtSeconds * 3.5f * (1f - remainFrac * 0.75f))
+                val newVx = vx + (desX * targetSpeed - vx) * steerBlend
+                val newVy = vy + (desY * targetSpeed - vy) * steerBlend
+                val newMagSq = newVx * newVx + newVy * newVy
+                if (newMagSq > 0.000001f) {
+                    val invNew = targetSpeed / sqrt(newMagSq)
+                    unit.velocity = Vector2(newVx * invNew, newVy * invNew)
+                }
+            } else {
+                val blend = min(1f, dtSeconds * 16f)
+                val newVx = vx + (desX * effectiveSpeed - vx) * blend
+                val newVy = vy + (desY * effectiveSpeed - vy) * blend
+                val newMagSq = newVx * newVx + newVy * newVy
+                if (newMagSq > 0.000001f) {
+                    val invNew = effectiveSpeed / sqrt(newMagSq)
+                    unit.velocity = Vector2(newVx * invNew, newVy * invNew)
+                }
+            }
         }
 
         // Hard boundary collision correction for non-target bases
