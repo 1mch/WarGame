@@ -30,6 +30,16 @@ class DestructibleBlock(
     private var introElapsedMs: Float = 0f
     var introDone: Boolean = !GameConfig.DESTRUCTIBLE_INTRO_ENABLED
 
+    // Occasional idle shrink-and-return animation state
+    private var idleAnimating: Boolean = false
+    private var idleElapsedMs: Float = 0f
+    private var idleDurationMs: Float = 0f
+    var idleScaleMult: Float = 1f
+        private set
+
+    val isIdleAnimating: Boolean
+        get() = idleAnimating
+
     private val angleRad: Float = (angleDeg * PI / 180.0).toFloat()
     private val cosA: Float = cos(angleRad)
     private val sinA: Float = sin(angleRad)
@@ -63,10 +73,47 @@ class DestructibleBlock(
         }
 
     val renderScale: Float
-        get() = currentScale * introScale
+        get() = currentScale * introScale * idleScaleMult
 
     val renderHalfSize: Float
         get() = halfSize * renderScale
+
+    fun startShrinkPulse() {
+        idleAnimating = true
+        idleElapsedMs = 0f
+        idleDurationMs = GameConfig.DESTRUCTIBLE_SHRINK_DURATION_MS.coerceAtLeast(100f)
+    }
+
+    fun updateIdleAnim(dtMs: Float) {
+        if (!idleAnimating) return
+        idleElapsedMs += dtMs
+        val t = (idleElapsedMs / idleDurationMs).coerceIn(0f, 1f)
+        if (t >= 1f) {
+            idleAnimating = false
+            idleScaleMult = 1f
+            return
+        }
+        val minScale = GameConfig.DESTRUCTIBLE_SHRINK_MIN_SCALE.coerceIn(0.1f, 0.99f)
+        idleScaleMult = if (t < 0.45f) {
+            // Smooth easeInOutCubic shrink down
+            val p = t / 0.45f
+            val ease = if (p < 0.5f) {
+                4f * p * p * p
+            } else {
+                val u = -2f * p + 2f
+                1f - (u * u * u) * 0.5f
+            }
+            1f - (1f - minScale) * ease
+        } else {
+            // Smooth easeOutBack return to full scale
+            val p = (t - 0.45f) / 0.55f
+            val c1 = 1.2f
+            val c3 = c1 + 1f
+            val u = p - 1f
+            val ease = 1f + c3 * u * u * u + c1 * u * u
+            minScale + (1f - minScale) * ease
+        }
+    }
 
     fun updateIntro(dtMs: Float): Boolean {
         if (introDone) return true

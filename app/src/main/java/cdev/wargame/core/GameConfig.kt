@@ -260,6 +260,13 @@ object GameConfig {
     const val DESTRUCTIBLE_INTRO_POP_DURATION_MIN_MS = 280f // Per-block pop-in duration min
     const val DESTRUCTIBLE_INTRO_POP_DURATION_MAX_MS = 950f // Per-block pop-in duration max
 
+    // Destructible blocks idle pulse (occasional random block smoothly shrinks and returns)
+    const val DESTRUCTIBLE_IDLE_ANIM_ENABLED = true
+    const val DESTRUCTIBLE_IDLE_ANIM_INTERVAL_MIN_MS = 1000f // Min ms between random block shrink pulses
+    const val DESTRUCTIBLE_IDLE_ANIM_INTERVAL_MAX_MS = 9000f // Max ms between random block shrink pulses
+    const val DESTRUCTIBLE_SHRINK_MIN_SCALE = 0.20f // Minimum scale at peak shrink (0..1)
+    const val DESTRUCTIBLE_SHRINK_DURATION_MS = 1500f // Total shrink + return duration in ms
+
     // Living background particle parameters
     const val BG_PARTICLE_COUNT = 35
     const val BG_PARTICLE_MIN_SIZE = 1.4f

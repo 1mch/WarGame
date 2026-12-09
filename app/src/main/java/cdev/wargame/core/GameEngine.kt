@@ -102,6 +102,7 @@ class GameEngine(
     @Volatile var blockedHatchPhase: Float = 0f
     val destructibleBlocks = mutableListOf<DestructibleBlock>()
     val destructibleRegionPolygons = mutableListOf<BlockedRegion>() // World-space polygons kept for 1x background dot masking
+    private var nextDestructibleIdleAnimMs: Float = 600f
     val aiAgents = mutableListOf<AiAgent>()
 
     // Precomputed base-to-base visibility/reachability affected by static blockedRegions (computed once per level load)
@@ -421,6 +422,30 @@ class GameEngine(
                 }
                 if (allDone) {
                     destructibleIntroActive = false
+                }
+            }
+            if (GameConfig.DESTRUCTIBLE_IDLE_ANIM_ENABLED && destructibleBlocks.isNotEmpty()) {
+                for (i in 0 until destructibleBlocks.size) {
+                    val blk = destructibleBlocks[i]
+                    if (blk.isIdleAnimating) {
+                        blk.updateIdleAnim(dtMs)
+                    }
+                }
+                if (!destructibleIntroActive) {
+                    nextDestructibleIdleAnimMs -= dtMs
+                    if (nextDestructibleIdleAnimMs <= 0f) {
+                        val minMs = GameConfig.DESTRUCTIBLE_IDLE_ANIM_INTERVAL_MIN_MS.coerceAtLeast(50f)
+                        val maxMs = GameConfig.DESTRUCTIBLE_IDLE_ANIM_INTERVAL_MAX_MS.coerceAtLeast(minMs)
+                        nextDestructibleIdleAnimMs = minMs + kotlin.random.Random.nextFloat() * (maxMs - minMs)
+                        val count = destructibleBlocks.size
+                        for (attempt in 0 until 6) {
+                            val candidate = destructibleBlocks[kotlin.random.Random.nextInt(count)]
+                            if (!candidate.isDestroyed && candidate.introDone && !candidate.isIdleAnimating) {
+                                candidate.startShrinkPulse()
+                                break
+                            }
+                        }
+                    }
                 }
             }
 
