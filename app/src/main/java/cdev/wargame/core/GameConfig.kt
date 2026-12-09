@@ -117,8 +117,17 @@ object GameConfig {
     const val LEVEL_SELECT_COLUMNS = 3
     const val LEVEL_SELECT_GRID_GAP_DP = 8f
     const val LEVEL_SELECT_HORIZONTAL_PADDING_DP = 12f
+    const val LEVEL_SELECT_STAR_ICON_SIZE_DP = 23f
+    const val LEVEL_SELECT_SHIELD_ICON_SIZE_DP = 21f
+    const val LEVEL_SELECT_BADGE_SPACING_DP = 4f
+    const val LEVEL_SELECT_BADGE_VALUE_GAP_DP = 1f
+    const val LEVEL_SELECT_CALLOUT_CORNER_DP = 4.5f
+    const val LEVEL_SELECT_CALLOUT_ARROW_SIZE_DP = 3.5f
+    const val LEVEL_SELECT_RATE_BOX_VPAD_DP = 0.5f
     const val LEVEL_SELECT_WON_GLOW_ALPHA = 0.20f
     val COLOR_LEVEL_SELECT_CARD_BG = Color.parseColor("#141414")
+    val COLOR_LEVEL_SELECT_CALLOUT_BG = Color.parseColor("#FFC629")
+    val COLOR_LEVEL_SELECT_CALLOUT_EMPTY_BG = Color.parseColor("#282C33")
     const val POWER_BAR_HEIGHT_DP = 12f
     const val POWER_BAR_BORDER_WIDTH_LOGICAL = 2.0f
     const val POWER_BAR_SEGMENT_GAP_LOGICAL = 2.0f

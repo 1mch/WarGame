@@ -27,14 +27,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cdev.wargame.R
@@ -64,9 +70,16 @@ internal fun LevelSelectSection(
     val pointerPainter = painterResource(R.drawable.ic_pointer)
     val tnumStyle = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
     val cardShape = remember { RoundedCornerShape(10.dp) }
-    val subBoxShape = remember { RoundedCornerShape(6.dp) }
-    val subBoxBg = Color(0xFF14161A)
     val dimBadgeColor = Color(0xFF282C33)
+    val calloutEmptyBg = Color(GameConfig.COLOR_LEVEL_SELECT_CALLOUT_EMPTY_BG)
+    val emptyCalloutText = Color(0xFF7C8492)
+    val starSize = GameConfig.LEVEL_SELECT_STAR_ICON_SIZE_DP.dp
+    val shieldSize = GameConfig.LEVEL_SELECT_SHIELD_ICON_SIZE_DP.dp
+    val badgeSpacing = GameConfig.LEVEL_SELECT_BADGE_SPACING_DP.dp
+    val badgeValueGap = GameConfig.LEVEL_SELECT_BADGE_VALUE_GAP_DP.dp
+    val calloutCorner = GameConfig.LEVEL_SELECT_CALLOUT_CORNER_DP.dp
+    val calloutArrowSize = GameConfig.LEVEL_SELECT_CALLOUT_ARROW_SIZE_DP.dp
+    val rateBoxVPad = GameConfig.LEVEL_SELECT_RATE_BOX_VPAD_DP.dp
 
     Column(
         modifier = Modifier
@@ -108,11 +121,17 @@ internal fun LevelSelectSection(
                         val isWon = campaignManager.getLevelWins(lvlIdx) > 0 || bestMs != null || stars > 0
                         val isMastered = stars >= 3 && shields >= 3
                         val winRate = campaignManager.getLevelWinRatePercent(lvlIdx)
-                        val rateColor = when {
-                            winRate == null -> WarGameColors.TextMuted
+
+                        val rateBoxBg = when {
+                            winRate == null -> calloutEmptyBg
                             winRate >= 60 -> WarGameColors.Green
                             winRate >= 30 -> WarGameColors.Gold
                             else -> WarGameColors.Danger
+                        }
+                        val rateBoxFg = when {
+                            winRate == null -> emptyCalloutText
+                            winRate >= 30 -> WarGameColors.GoldDarkText
+                            else -> Color.White
                         }
 
                         Box(
@@ -157,123 +176,107 @@ internal fun LevelSelectSection(
                                     overflow = TextOverflow.Ellipsis,
                                     textAlign = TextAlign.Center
                                 )
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                // Time + Stars rounded sub-box
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(subBoxShape)
-                                        .background(subBoxBg)
-                                        .padding(horizontal = 5.dp, vertical = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        Icon(
-                                            painter = clockPainter,
-                                            contentDescription = null,
-                                            tint = if (bestMs != null) WarGameColors.Gold else WarGameColors.TextMuted,
-                                            modifier = Modifier.size(9.5.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(3.dp))
-                                        Text(
-                                            text = bestMs?.let { campaignManager.formatTimeMs(it) } ?: "--:--.-",
-                                            color = if (bestMs != null) Color.White else WarGameColors.TextMuted,
-                                            fontSize = 9.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            style = tnumStyle,
-                                            maxLines = 1
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(3.dp))
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        for (sIdx in 1..3) {
-                                            Icon(
-                                                painter = starPainter,
-                                                contentDescription = null,
-                                                tint = if (sIdx <= stars) WarGameColors.Gold else dimBadgeColor,
-                                                modifier = Modifier.size(10.5.dp)
-                                            )
-                                        }
-                                    }
-                                }
-
                                 Spacer(modifier = Modifier.height(4.dp))
 
-                                // Moves + Shields rounded sub-box
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(subBoxShape)
-                                        .background(subBoxBg)
-                                        .padding(horizontal = 5.dp, vertical = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                                // Stars row (larger) + compact Time row with clock icon directly below
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(badgeSpacing),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
+                                    for (sIdx in 1..3) {
                                         Icon(
-                                            painter = pointerPainter,
+                                            painter = starPainter,
                                             contentDescription = null,
-                                            tint = if (bestMoves != null) WarGameColors.Gold else WarGameColors.TextMuted,
-                                            modifier = Modifier.size(9.5.dp)
+                                            tint = if (sIdx <= stars) WarGameColors.Gold else dimBadgeColor,
+                                            modifier = Modifier.size(starSize)
                                         )
-                                        Spacer(modifier = Modifier.width(3.dp))
-                                        Text(
-                                            text = bestMoves?.toString() ?: "--",
-                                            color = if (bestMoves != null) Color.White else WarGameColors.TextMuted,
-                                            fontSize = 9.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            style = tnumStyle,
-                                            maxLines = 1
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(3.dp))
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        for (shIdx in 1..3) {
-                                            Icon(
-                                                painter = shieldPainter,
-                                                contentDescription = null,
-                                                tint = if (shIdx <= shields) WarGameColors.Gold else dimBadgeColor,
-                                                modifier = Modifier.size(10.dp)
-                                            )
-                                        }
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(badgeValueGap))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        painter = clockPainter,
+                                        contentDescription = null,
+                                        tint = if (bestMs != null) WarGameColors.Gold else WarGameColors.TextMuted,
+                                        modifier = Modifier.size(9.5.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    Text(
+                                        text = bestMs?.let { campaignManager.formatTimeMs(it) } ?: "--:--.-",
+                                        color = if (bestMs != null) Color.White else WarGameColors.TextMuted,
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        style = tnumStyle,
+                                        maxLines = 1
+                                    )
+                                }
 
-                                Spacer(modifier = Modifier.height(5.dp))
+                                Spacer(modifier = Modifier.height(7.dp))
+
+                                // Shields row (larger) + compact Moves row with pointer icon directly below
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(badgeSpacing),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    for (shIdx in 1..3) {
+                                        Icon(
+                                            painter = shieldPainter,
+                                            contentDescription = null,
+                                            tint = if (shIdx <= shields) WarGameColors.Gold else dimBadgeColor,
+                                            modifier = Modifier.size(shieldSize)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(badgeValueGap))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        painter = pointerPainter,
+                                        contentDescription = null,
+                                        tint = if (bestMoves != null) WarGameColors.Gold else WarGameColors.TextMuted,
+                                        modifier = Modifier.size(9.5.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    Text(
+                                        text = bestMoves?.let { "$it moves" } ?: "-- moves",
+                                        color = if (bestMoves != null) Color.White else WarGameColors.TextMuted,
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        style = tnumStyle,
+                                        maxLines = 1
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(7.dp))
+
+                                // Plays count on the left + compact Win-rate percentage box with left arrow on the right
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
                                 ) {
                                     Text(
                                         text = "${plays}×",
-                                        color = WarGameColors.TextSecondary,
-                                        fontSize = 9.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        style = tnumStyle
-                                    )
-                                    Text(
-                                        text = " · ",
-                                        color = WarGameColors.TextMuted,
-                                        fontSize = 9.5.sp
-                                    )
-                                    Text(
-                                        text = winRate?.let { "$it%" } ?: "—",
-                                        color = rateColor,
-                                        fontSize = 9.5.sp,
+                                        color = if (plays > 0) Color.White else WarGameColors.TextSecondary,
+                                        fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        style = tnumStyle
+                                        style = tnumStyle,
+                                        maxLines = 1
+                                    )
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    LeftArrowCalloutPill(
+                                        text = winRate?.let { "$it%" } ?: "—",
+                                        backgroundColor = rateBoxBg,
+                                        textColor = rateBoxFg,
+                                        cornerRadius = calloutCorner,
+                                        arrowSize = calloutArrowSize,
+                                        verticalPadding = rateBoxVPad,
+                                        fontSize = 9.sp,
+                                        textStyle = tnumStyle
                                     )
                                 }
                             }
@@ -294,6 +297,57 @@ internal fun LevelSelectSection(
             textColor = WarGameColors.Gold,
             onClick = onBackToMenu,
             modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun LeftArrowCalloutPill(
+    text: String,
+    backgroundColor: Color,
+    textColor: Color,
+    cornerRadius: Dp,
+    arrowSize: Dp,
+    verticalPadding: Dp,
+    fontSize: TextUnit,
+    textStyle: TextStyle
+) {
+    val arrowPath = remember { Path() }
+    Box(
+        modifier = Modifier
+            .drawBehind {
+                val arrowPx = arrowSize.toPx()
+                val rPx = cornerRadius.toPx()
+                val rectLeft = arrowPx
+                val rectW = (size.width - rectLeft).coerceAtLeast(0f)
+
+                drawRoundRect(
+                    color = backgroundColor,
+                    topLeft = Offset(rectLeft, 0f),
+                    size = Size(rectW, size.height),
+                    cornerRadius = CornerRadius(rPx, rPx)
+                )
+
+                val cy = size.height * 0.5f
+                arrowPath.reset()
+                arrowPath.moveTo(0f, cy)
+                arrowPath.lineTo(rectLeft + 0.75f, cy - arrowPx)
+                arrowPath.lineTo(rectLeft + 0.75f, cy + arrowPx)
+                arrowPath.close()
+                drawPath(path = arrowPath, color = backgroundColor)
+            }
+            .padding(start = arrowSize)
+            .padding(horizontal = 5.dp, vertical = verticalPadding),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = textColor,
+            fontSize = fontSize,
+            fontWeight = FontWeight.Black,
+            style = textStyle,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
