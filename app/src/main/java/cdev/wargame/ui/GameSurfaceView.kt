@@ -27,6 +27,7 @@ class GameSurfaceView @JvmOverloads constructor(
         holder.addCallback(this)
         holder.setFormat(PixelFormat.RGBA_8888)
         renderer.setTypeface(AppFonts.bold(context))
+        renderer.setCaptureArcTypeface(AppFonts.black(context))
         setOnTouchListener(GameInputHandler(engine, renderer))
     }
 

@@ -368,6 +368,32 @@ object GameConfig {
     const val BASE_CAPTURE_SHAKE_INTENSITY = 2.2f
     const val BASE_CAPTURE_SHAKE_DURATION_MS = 180f
 
+    // Base Capture perimeter arc-text animation (Inter Black: right tangent -> 12 o'clock -> wrap CCW to 9 o'clock -> slide down exit)
+    const val CAPTURE_ARC_TEXT_ENABLED = true
+    const val CAPTURE_ARC_TEXT_ONLY_ENEMY = true         // Trigger CAPTURED only when player captures an enemy (non-neutral) base
+    const val CAPTURE_ARC_TEXT_LOST_ENABLED = true       // Also trigger LOST when an enemy captures a player base
+    const val CAPTURE_ARC_TEXT_LOST_USE_ENEMY_COLOR = true // Use the capturing enemy faction's color for LOST (false = COLOR_CAPTURE_ARC_TEXT_LOST)
+    const val CAPTURE_ARC_TEXT_LABEL = "CAPTURED"
+    const val CAPTURE_ARC_TEXT_LOST_LABEL = "LOST"
+    const val CAPTURE_ARC_TEXT_RADIUS_OFFSET = 11.0f     // Extra logical radius beyond base.radius (clears outer capacity ring)
+    const val CAPTURE_ARC_TEXT_ENTRY_DIST = 52f          // Logical distance right of 12 o'clock where letters enter
+    const val CAPTURE_ARC_TEXT_EXIT_DIST = 46f           // Logical distance below 9 o'clock where letters slide off on exit
+    const val CAPTURE_ARC_TEXT_SPAN_DEG = 90f            // Perimeter arc span from 12 o'clock (-90°) to 9 o'clock (-180°)
+    const val CAPTURE_ARC_TEXT_SIZE = 7.4f               // Logical font size for each letter (Inter Black)
+    const val CAPTURE_ARC_TEXT_LETTER_SPACING = 1.1f     // Extra logical kerning gap between consecutive letters
+    const val CAPTURE_ARC_TEXT_LETTER_STAGGER_MS = 42f   // Enter delay between consecutive letters
+    const val CAPTURE_ARC_TEXT_LETTER_TRAVEL_MS = 430f   // Enter travel duration per letter (with easeOutBack)
+    const val CAPTURE_ARC_TEXT_OVERSHOOT = 1.5f         // easeOutBack overshoot strength (0 = no overshoot)
+    const val CAPTURE_ARC_TEXT_HOLD_MS = 920f            // Hold duration after last letter settles
+    const val CAPTURE_ARC_TEXT_HOLD_DRIFT_DEG = 10f      // Subtle CCW angular drift during hold so text stays alive
+    const val CAPTURE_ARC_TEXT_GLINT_DURATION_MS = 340f  // White glint sweep duration right after word completes
+    const val CAPTURE_ARC_TEXT_EXIT_STAGGER_MS = 32f     // Exit delay between consecutive letters sliding off 9 o'clock
+    const val CAPTURE_ARC_TEXT_EXIT_DURATION_MS = 380f   // Exit slide-off duration per letter
+    const val CAPTURE_ARC_TEXT_BG_ALPHA = 150            // Subtle dark backing arc alpha behind letters (0 = off)
+    val COLOR_CAPTURE_ARC_TEXT = Color.parseColor("#FFC629")
+    val COLOR_CAPTURE_ARC_TEXT_LOST = Color.parseColor("#ef587e")
+    val COLOR_CAPTURE_ARC_TEXT_BG = Color.parseColor("#101010")
+
     // Base hit shake parameters (subtle local jolt when a unit enters a base)
     const val BASE_HIT_SHAKE_ENABLED = true
     const val BASE_HIT_SHAKE_HOSTILE_INTENSITY = 2.0f

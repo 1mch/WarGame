@@ -4,6 +4,7 @@ import android.content.Context
 import cdev.wargame.ai.AiAgent
 import cdev.wargame.ai.AiTactic
 import cdev.wargame.audio.SoundManager
+import cdev.wargame.effects.CaptureArcTextSystem
 import cdev.wargame.effects.FeedbackRingSystem
 import cdev.wargame.effects.NotificationSystem
 import cdev.wargame.effects.ParticleSystem
@@ -52,7 +53,8 @@ class GameEngine(
     val particleSystem: ParticleSystem = ParticleSystem(),
     val residuals: Residuals = Residuals(),
     val feedbackRings: FeedbackRingSystem = FeedbackRingSystem(),
-    val notifications: NotificationSystem = NotificationSystem()
+    val notifications: NotificationSystem = NotificationSystem(),
+    val captureArcTexts: CaptureArcTextSystem = CaptureArcTextSystem()
 ) {
     val stateLock = Any()
     val collisionSystem = CollisionSystem(
@@ -82,6 +84,26 @@ class GameEngine(
                     intensity = GameConfig.BASE_CAPTURE_SHAKE_INTENSITY * mult,
                     durationMs = GameConfig.BASE_CAPTURE_SHAKE_DURATION_MS
                 )
+            }
+            if (GameConfig.CAPTURE_ARC_TEXT_ENABLED) {
+                if (newOwnerId == 1 && (!GameConfig.CAPTURE_ARC_TEXT_ONLY_ENEMY || prevOwnerId > 1)) {
+                    captureArcTexts.spawn(
+                        base = capturedBase,
+                        text = GameConfig.CAPTURE_ARC_TEXT_LABEL,
+                        color = GameConfig.COLOR_CAPTURE_ARC_TEXT
+                    )
+                } else if (GameConfig.CAPTURE_ARC_TEXT_LOST_ENABLED && prevOwnerId == 1 && newOwnerId != 1) {
+                    val lostColor = if (GameConfig.CAPTURE_ARC_TEXT_LOST_USE_ENEMY_COLOR) {
+                        GameConfig.getFaction(newOwnerId).primaryColor
+                    } else {
+                        GameConfig.COLOR_CAPTURE_ARC_TEXT_LOST
+                    }
+                    captureArcTexts.spawn(
+                        base = capturedBase,
+                        text = GameConfig.CAPTURE_ARC_TEXT_LOST_LABEL,
+                        color = lostColor
+                    )
+                }
             }
         }
     )
@@ -208,6 +230,7 @@ class GameEngine(
             residuals.clear()
             feedbackRings.clear()
             notifications.clear()
+            captureArcTexts.clear()
             for (i in dotShockwaveStartMs.indices) {
                 dotShockwaveStartMs[i] = 0L
             }
@@ -405,6 +428,7 @@ class GameEngine(
             residuals.update(dtMs)
             feedbackRings.update(dtMs)
             notifications.update(dtMs)
+            captureArcTexts.update(dtMs)
             for (i in 0 until obstacles.size) {
                 obstacles[i].update(dtSec)
             }

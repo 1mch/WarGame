@@ -187,6 +187,17 @@ class CanvasRenderer {
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         textAlign = Paint.Align.CENTER
     }
+    private val captureArcTextPaint = Paint(
+        Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG
+    ).apply {
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+    }
+    private val captureArcBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val captureLetterWidths = FloatArray(32)
 
     private val arcRect = RectF()
     private val path = Path()
@@ -196,6 +207,10 @@ class CanvasRenderer {
     fun setTypeface(typeface: Typeface) {
         textPaint.typeface = typeface
         notifTextPaint.typeface = typeface
+    }
+
+    fun setCaptureArcTypeface(typeface: Typeface) {
+        captureArcTextPaint.typeface = typeface
     }
 
     fun resize(w: Int, h: Int) {
@@ -1198,8 +1213,207 @@ class CanvasRenderer {
             textPaint.clearShadowLayer()
         }
 
+        // 10.5 Capture Perimeter Arc Text (letters sliding from right -> 12 o'clock -> wrapping CCW to 9 o'clock)
+        renderCaptureArcTexts(canvas, engine)
+
         // 11. Floating In-Game Notifications (rendered above everything including bases)
         renderNotifications(canvas, engine)
+    }
+
+    private fun renderCaptureArcTexts(canvas: Canvas, engine: GameEngine) {
+        if (!GameConfig.CAPTURE_ARC_TEXT_ENABLED || engine.captureArcTexts.items.isEmpty()) return
+        val exitSpanRad = (GameConfig.CAPTURE_ARC_TEXT_SPAN_DEG * Math.PI / 180.0).toFloat()
+        val driftMaxRad = (GameConfig.CAPTURE_ARC_TEXT_HOLD_DRIFT_DEG * Math.PI / 180.0).toFloat()
+        val entryDist = GameConfig.CAPTURE_ARC_TEXT_ENTRY_DIST
+        val exitDist = GameConfig.CAPTURE_ARC_TEXT_EXIT_DIST
+        val letterSpacing = GameConfig.CAPTURE_ARC_TEXT_LETTER_SPACING
+        val overshootC1 = GameConfig.CAPTURE_ARC_TEXT_OVERSHOOT.coerceAtLeast(0f)
+        val overshootC3 = overshootC1 + 1f
+        val radToDeg = (180.0 / Math.PI).toFloat()
+        val bgMaxAlpha = GameConfig.CAPTURE_ARC_TEXT_BG_ALPHA.coerceIn(0, 255)
+
+        val textSizePx = (GameConfig.CAPTURE_ARC_TEXT_SIZE * s).coerceAtLeast(1f)
+        val refMeasureSize = 100f
+        val logicalPerRefPx = GameConfig.CAPTURE_ARC_TEXT_SIZE / refMeasureSize
+
+        for (item in engine.captureArcTexts.items) {
+            val n = min(item.letterCount, captureLetterWidths.size)
+            if (n <= 0) continue
+
+            val base = item.base
+            val bx = base.position.x
+            val by = base.position.y
+            val radius = (base.radius + GameConfig.CAPTURE_ARC_TEXT_RADIUS_OFFSET).coerceAtLeast(1f)
+            val exitArcLen = exitSpanRad * radius
+
+            // 1. Measure zoom-invariant logical glyph widths at fixed reference size (prevents pixel-hinting jitter during camera zoom)
+            captureArcTextPaint.textSize = refMeasureSize
+            var totalWordLen = 0f
+            for (i in 0 until n) {
+                val w = captureArcTextPaint.measureText(item.text, i, i + 1) * logicalPerRefPx
+                captureLetterWidths[i] = w
+                totalWordLen += w
+                if (i < n - 1) totalWordLen += letterSpacing
+            }
+
+            // Switch to actual zoomed screen size with subpixel linear rendering
+            captureArcTextPaint.textSize = textSizePx
+            captureArcTextPaint.setShadowLayer(2.2f * s, 0f, 1.0f * s, Color.argb(210, 0, 0, 0))
+            val fm = captureArcTextPaint.fontMetrics
+            val baselineOffset = -(fm.descent + fm.ascent) * 0.5f
+
+            // Center word along the 9..12 o'clock arc (shifted slightly so drift finishes cleanly inside the arc)
+            val driftArcTotal = driftMaxRad * radius
+            val wordCenterS = (exitArcLen * 0.5f - driftArcTotal * 0.35f).coerceAtLeast(totalWordLen * 0.5f)
+            val driftOffsetS = item.getHoldDriftFraction() * driftArcTotal
+            val glintPos = item.getGlintProgress()
+
+            val rCol = Color.red(item.color)
+            val gCol = Color.green(item.color)
+            val bCol = Color.blue(item.color)
+
+            // 2. Track active arc range on the circle for the subtle dark backing strip (readability over units)
+            var minOnCircleTheta = Float.MAX_VALUE
+            var maxOnCircleTheta = -Float.MAX_VALUE
+            var maxVisibleAlpha = 0f
+
+            // Pre-pass or compute letter positions? Compute backing arc bounds from letters currently on circle
+            var accumBefore = 0f
+            for (i in 0 until n) {
+                val w = captureLetterWidths[i]
+                val sRest = wordCenterS + totalWordLen * 0.5f - (accumBefore + w * 0.5f)
+                accumBefore += w + letterSpacing
+
+                val letterEnterElapsed = item.elapsedMs - i * item.enterStaggerMs
+                if (letterEnterElapsed <= 0f) continue
+                val letterExitStart = item.exitBaseStartMs + i * item.exitStaggerMs
+                val sPos: Float
+                val alphaFrac: Float
+                if (item.elapsedMs < letterExitStart) {
+                    val t = (letterEnterElapsed / item.enterTravelMs).coerceIn(0f, 1f)
+                    val u = t - 1f
+                    val ease = 1f + overshootC3 * u * u * u + overshootC1 * u * u
+                    sPos = -entryDist + (sRest + entryDist) * ease + driftOffsetS
+                    alphaFrac = (t / 0.22f).coerceIn(0f, 1f)
+                } else {
+                    val p = ((item.elapsedMs - letterExitStart) / item.exitDurationMs).coerceIn(0f, 1f)
+                    val easeExit = p * p * p
+                    val sExitStart = sRest + driftArcTotal
+                    val sExitEnd = exitArcLen + exitDist
+                    sPos = sExitStart + (sExitEnd - sExitStart) * easeExit
+                    alphaFrac = if (p <= 0.30f) 1f else (1f - ((p - 0.30f) / 0.70f)).coerceIn(0f, 1f)
+                }
+
+                if (alphaFrac > 0.01f && sPos > 0f && sPos < exitArcLen) {
+                    val theta = sPos / radius
+                    if (theta < minOnCircleTheta) minOnCircleTheta = theta
+                    if (theta > maxOnCircleTheta) maxOnCircleTheta = theta
+                    if (alphaFrac > maxVisibleAlpha) maxVisibleAlpha = alphaFrac
+                }
+            }
+
+            if (bgMaxAlpha > 0 && maxVisibleAlpha > 0.01f && maxOnCircleTheta > minOnCircleTheta) {
+                val padRad = (GameConfig.CAPTURE_ARC_TEXT_SIZE * 0.55f) / radius
+                val startTheta = (minOnCircleTheta - padRad).coerceAtLeast(0f)
+                val endTheta = (maxOnCircleTheta + padRad).coerceAtMost(exitSpanRad)
+                val sweepDeg = (endTheta - startTheta) * radToDeg
+                if (sweepDeg > 1f) {
+                    val rPx = toScreenRadius(radius)
+                    val sx = toScreenX(bx)
+                    val sy = toScreenY(by)
+                    arcRect.set(sx - rPx, sy - rPx, sx + rPx, sy + rPx)
+                    captureArcBgPaint.color = GameConfig.COLOR_CAPTURE_ARC_TEXT_BG
+                    captureArcBgPaint.alpha = (bgMaxAlpha * maxVisibleAlpha).toInt().coerceIn(0, 255)
+                    captureArcBgPaint.strokeWidth = (GameConfig.CAPTURE_ARC_TEXT_SIZE * 1.28f * s).coerceAtLeast(2f)
+                    val startAngleDeg = -90f - endTheta * radToDeg
+                    canvas.drawArc(arcRect, startAngleDeg, sweepDeg, false, captureArcBgPaint)
+                }
+            }
+
+            // 3. Draw every letter along the 3-segment C1-continuous ribbon:
+            //    right tangent (s <= 0) -> CCW perimeter arc (0 < s <= exitArcLen) -> left down tangent (s > exitArcLen)
+            accumBefore = 0f
+            for (i in 0 until n) {
+                val w = captureLetterWidths[i]
+                val sRest = wordCenterS + totalWordLen * 0.5f - (accumBefore + w * 0.5f)
+                accumBefore += w + letterSpacing
+
+                val letterEnterElapsed = item.elapsedMs - i * item.enterStaggerMs
+                if (letterEnterElapsed <= 0f) continue
+
+                val letterExitStart = item.exitBaseStartMs + i * item.exitStaggerMs
+                val sPos: Float
+                val alphaFrac: Float
+                if (item.elapsedMs < letterExitStart) {
+                    val t = (letterEnterElapsed / item.enterTravelMs).coerceIn(0f, 1f)
+                    val u = t - 1f
+                    val ease = 1f + overshootC3 * u * u * u + overshootC1 * u * u
+                    sPos = -entryDist + (sRest + entryDist) * ease + driftOffsetS
+                    alphaFrac = (t / 0.22f).coerceIn(0f, 1f)
+                } else {
+                    val p = ((item.elapsedMs - letterExitStart) / item.exitDurationMs).coerceIn(0f, 1f)
+                    val easeExit = p * p * p
+                    val sExitStart = sRest + driftArcTotal
+                    val sExitEnd = exitArcLen + exitDist
+                    sPos = sExitStart + (sExitEnd - sExitStart) * easeExit
+                    alphaFrac = if (p <= 0.30f) 1f else (1f - ((p - 0.30f) / 0.70f)).coerceIn(0f, 1f)
+                }
+
+                val alpha = (255f * alphaFrac).toInt().coerceIn(0, 255)
+                if (alpha <= 0) continue
+
+                val lx: Float
+                val ly: Float
+                val rotDeg: Float
+                when {
+                    sPos <= 0f -> {
+                        // Incoming horizontal tangent from right to 12 o'clock
+                        lx = bx - sPos
+                        ly = by - radius
+                        rotDeg = 0f
+                    }
+                    sPos <= exitArcLen -> {
+                        // Wrapping counter-clockwise from 12 o'clock (-90°) to 9 o'clock (-180°)
+                        val theta = sPos / radius
+                        lx = bx - sin(theta) * radius
+                        ly = by - cos(theta) * radius
+                        rotDeg = -(theta * radToDeg)
+                    }
+                    else -> {
+                        // Outgoing vertical tangent sliding straight down from 9 o'clock
+                        val d = sPos - exitArcLen
+                        lx = bx - radius
+                        ly = by + d
+                        rotDeg = -90f
+                    }
+                }
+
+                // White glint sweep highlight across letters right after completion
+                var glintBlend = 0f
+                if (glintPos >= 0f) {
+                    val normIdx = if (n > 1) i.toFloat() / (n - 1f) else 0.5f
+                    val dist = abs(normIdx - glintPos)
+                    val band = 0.28f
+                    if (dist < band) {
+                        val g = 1f - dist / band
+                        glintBlend = g * g
+                    }
+                }
+                val cr = (rCol + (255 - rCol) * glintBlend).toInt().coerceIn(0, 255)
+                val cg = (gCol + (255 - gCol) * glintBlend).toInt().coerceIn(0, 255)
+                val cb = (bCol + (255 - bCol) * glintBlend).toInt().coerceIn(0, 255)
+
+                captureArcTextPaint.color = Color.argb(alpha, cr, cg, cb)
+                canvas.save()
+                canvas.translate(toScreenX(lx), toScreenY(ly))
+                if (rotDeg != 0f) {
+                    canvas.rotate(rotDeg)
+                }
+                canvas.drawText(item.text, i, i + 1, 0f, baselineOffset, captureArcTextPaint)
+                canvas.restore()
+            }
+        }
+        captureArcTextPaint.clearShadowLayer()
     }
 
     private fun renderNotifications(canvas: Canvas, engine: GameEngine) {
