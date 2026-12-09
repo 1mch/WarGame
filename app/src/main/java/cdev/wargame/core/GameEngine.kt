@@ -99,6 +99,7 @@ class GameEngine(
     val units = mutableListOf<Unit>()
     val obstacles = mutableListOf<Obstacle>()
     val blockedRegions = mutableListOf<BlockedRegion>()
+    @Volatile var blockedHatchPhase: Float = 0f
     val destructibleBlocks = mutableListOf<DestructibleBlock>()
     val destructibleRegionPolygons = mutableListOf<BlockedRegion>() // World-space polygons kept for 1x background dot masking
     val aiAgents = mutableListOf<AiAgent>()
@@ -405,6 +406,11 @@ class GameEngine(
             notifications.update(dtMs)
             for (i in 0 until obstacles.size) {
                 obstacles[i].update(dtSec)
+            }
+            if (GameConfig.BLOCKED_REGION_HATCH_ANIM_ENABLED && blockedRegions.isNotEmpty()) {
+                var nextPhase = (blockedHatchPhase + GameConfig.BLOCKED_REGION_HATCH_SCROLL_SPEED * dtSec) % 1f
+                if (nextPhase < 0f) nextPhase += 1f
+                blockedHatchPhase = nextPhase
             }
             if (destructibleIntroActive) {
                 var allDone = true

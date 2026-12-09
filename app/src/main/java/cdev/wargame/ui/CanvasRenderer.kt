@@ -741,6 +741,11 @@ class CanvasRenderer {
         blockedHatchPaint.alpha = GameConfig.BLOCKED_REGION_HATCH_ALPHA
         blockedHatchPaint.strokeWidth = GameConfig.BLOCKED_REGION_HATCH_STROKE_WIDTH * s
         val hatchStep = (GameConfig.BLOCKED_REGION_HATCH_SPACING * 1.41421356f).coerceAtLeast(2f)
+        val hatchOffset = if (GameConfig.BLOCKED_REGION_HATCH_ANIM_ENABLED) {
+            engine.blockedHatchPhase * hatchStep
+        } else {
+            0f
+        }
 
         for (blocked in engine.blockedRegions) {
             val pts = blocked.points
@@ -773,7 +778,7 @@ class CanvasRenderer {
                 canvas.clipPath(path)
                 val cMin = minX + minY
                 val cMax = maxX + maxY
-                var c = floor(cMin / hatchStep) * hatchStep
+                var c = floor((cMin - hatchOffset) / hatchStep) * hatchStep + hatchOffset
                 val yTopScreen = toScreenY(minY)
                 val yBotScreen = toScreenY(maxY)
                 while (c <= cMax) {

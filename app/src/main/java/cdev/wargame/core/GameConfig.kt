@@ -207,6 +207,8 @@ object GameConfig {
     const val BLOCKED_REGION_HATCH_SPACING = 7.0f
     const val BLOCKED_REGION_HATCH_STROKE_WIDTH = 4.0f
     const val BLOCKED_REGION_HATCH_ALPHA = 80
+    const val BLOCKED_REGION_HATCH_ANIM_ENABLED = true
+    const val BLOCKED_REGION_HATCH_SCROLL_SPEED = 0.10f // Hatch cycles per second (1.0 = shifts by 1 spacing per second)
     val COLOR_BLOCKED_REGION = Color.parseColor("#FF3366")
     const val TETHER_STROKE_WIDTH = 10.0f
     const val TETHER_ALPHA = 200
