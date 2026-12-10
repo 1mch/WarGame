@@ -5,29 +5,23 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Subtle selected highlight circle behind bottom-right Player Base (73, 73) -->
-    <path
-        android:fillColor="#26FFC629"
-        android:pathData="M73,73m-16.5,0a16.5,16.5 0,1 1,33 0a16.5,16.5 0,1 1,-33 0" />
-
-    <!-- Outer capacity arc for top-left Enemy Red Base (35, 35), r=12.5 -->
+    <!-- Outer capacity arc for top-left Enemy Red Base (36, 36), r=15.2 -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M35,22.5 A12.5,12.5 0 1,1 22.5,35"
-        android:strokeWidth="2.1"
+        android:pathData="M36,20.8 A15.2,15.2 0 1,1 20.8,36"
+        android:strokeWidth="2.4"
         android:strokeColor="#FF3366"
         android:strokeLineCap="butt" />
 
-    <!-- Outer capacity arc for bottom-right Player Gold Base (73, 73), r=12.5 -->
+    <!-- Outer capacity arc for bottom-right Player Gold Base (72, 72), r=15.2 -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M73,60.5 A12.5,12.5 0 1,1 62.2,66.75"
-        android:strokeWidth="2.1"
+        android:pathData="M72,56.8 A15.2,15.2 0 1,1 58.84,64.4"
+        android:strokeWidth="2.4"
         android:strokeColor="#FFC629"
         android:strokeLineCap="butt" />
 
-
-    <!-- Enemy Red Units (triangles heading down-right from (35,35) toward (54,54)) -->
+    <!-- Enemy Red Units (triangles heading down-right from (36,36) toward (54,54)) -->
     <path
         android:fillColor="#FF3366"
         android:pathData="M53.7,53.7 L48.2,51.7 L51.7,48.2 Z" />
@@ -39,12 +33,9 @@
         android:pathData="M53.4,48.2 L47.9,46.2 L51.4,42.7 Z" />
     <path
         android:fillColor="#FF3366"
-        android:pathData="M47.0,47.0 L41.5,45.0 L45.0,41.5 Z" />
-    <path
-        android:fillColor="#FF3366"
-        android:pathData="M42.8,49.8 L37.3,47.8 L40.8,44.3 Z" />
+        android:pathData="M47.4,47.4 L41.9,45.4 L45.4,41.9 Z" />
 
-    <!-- Player Gold Units (squares heading up-left from (73,73) toward (54,54)) -->
+    <!-- Player Gold Units (squares heading up-left from (72,72) toward (54,54)) -->
     <path
         android:fillColor="#FFC629"
         android:pathData="M54.8,54.8 h3.9 v3.9 h-3.9 z" />
@@ -56,19 +47,15 @@
         android:pathData="M54.9,60.2 h3.9 v3.9 h-3.9 z" />
     <path
         android:fillColor="#FFC629"
-        android:pathData="M60.6,60.6 h3.9 v3.9 h-3.9 z" />
-    <path
-        android:fillColor="#FFC629"
-        android:pathData="M64.8,57.8 h3.7 v3.7 h-3.7 z" />
+        android:pathData="M60.2,60.2 h3.9 v3.9 h-3.9 z" />
 
-
-    <!-- Top-left Enemy Red Base Body (35, 35), r=9.2 -->
+    <!-- Top-left Enemy Red Base Body (36, 36), r=11.8 -->
     <path
         android:fillColor="#FF3366"
-        android:pathData="M35,35m-9.2,0a9.2,9.2 0,1 1,18.4 0a9.2,9.2 0,1 1,-18.4 0" />
+        android:pathData="M36,36m-11.8,0a11.8,11.8 0,1 1,23.6 0a11.8,11.8 0,1 1,-23.6 0" />
 
-    <!-- Bottom-right Player Gold Base Body (73, 73), r=9.2 -->
+    <!-- Bottom-right Player Gold Base Body (72, 72), r=11.8 -->
     <path
         android:fillColor="#FFC629"
-        android:pathData="M73,73m-9.2,0a9.2,9.2 0,1 1,18.4 0a9.2,9.2 0,1 1,-18.4 0" />
+        android:pathData="M72,72m-11.8,0a11.8,11.8 0,1 1,23.6 0a11.8,11.8 0,1 1,-23.6 0" />
 </vector>
