@@ -204,7 +204,10 @@ class GameEngine(
 
     fun loadLevel(levelIndex: Int, context: Context, startPlaying: Boolean = true) {
         val levelData: LevelData = LevelLoader.loadLevel(context, levelIndex)
+        loadLevelData(levelData, levelIndex, startPlaying)
+    }
 
+    fun loadLevelData(levelData: LevelData, levelIndex: Int = 1, startPlaying: Boolean = true) {
         synchronized(stateLock) {
             currentLevelIndex = levelIndex
             levelGeneration++
