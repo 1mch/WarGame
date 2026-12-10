@@ -29,11 +29,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-_TOOLS_DIR = str(Path(__file__).resolve().parent.parent)
-if _TOOLS_DIR not in sys.path:
-    sys.path.insert(0, _TOOLS_DIR)
+_WEB_EDITOR_DIR = str(Path(__file__).resolve().parent)
+if _WEB_EDITOR_DIR not in sys.path:
+    sys.path.insert(0, _WEB_EDITOR_DIR)
 
-from editor import config as editor_config  # noqa: E402
+import config as editor_config  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 LEVELS_DIR = editor_config.find_levels_dir()
