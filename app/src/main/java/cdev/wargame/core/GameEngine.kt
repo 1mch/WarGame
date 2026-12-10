@@ -386,7 +386,7 @@ class GameEngine(
             // 2. Update AI agents
             if (status == GameStatus.RUNNING) {
                 for (ai in aiAgents) {
-                    ai.update(dtMs, bases, units, reachableBasesById)
+                    ai.update(dtMs, bases, units, reachableBasesById, destructibleBlocks)
                 }
             }
 

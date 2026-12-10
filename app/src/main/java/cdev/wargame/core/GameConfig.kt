@@ -177,6 +177,16 @@ object GameConfig {
     const val AI_DEFENSE_THREAT_MARGIN = 2 // Defend when incoming enemy units + margin >= current garrison + incoming friendlies
     const val AI_COORDINATED_MAX_BASES = 3 // Max bases participating in a single coordinated strike
     const val AI_REAR_SUPPLY_MIN_FILL_RATIO = 0.65f // Rear bases above this fill ratio reinforce frontline bases
+    const val AI_OVERSTACK_ENABLED = true // Allow full AI bases to feed frontline allies above maxUnits so sender keeps regenerating
+    const val AI_OVERSTACK_TRIGGER_FILL_RATIO = 0.96f // Fill ratio at which a base may overstack a frontline ally
+    const val AI_OVERSTACK_MAX_MULT = 3.0f // Soft cap multiplier on target ally's maxUnits for overstacking
+    const val AI_AVOID_INTERRUPT_SENDING = true // Avoid overwriting an active outgoing wave unless emergency defense / endgame push
+    const val AI_TRAVEL_REGEN_FACTOR = 0.85f // Factor of target base regen during unit flight time accounted for in attack strength
+    const val AI_WALL_AWARENESS_ENABLED = true // Factor destructible block barriers into target selection & breach wave sizing
+    const val AI_WALL_BREACH_HP_FACTOR = 0.85f // Multiplier on estimated blocking wall HP needed to punch through
+    const val AI_ENDGAME_PUSH_ENABLED = true // Trigger coordinated multi-base finishing push when AI holds clear dominance
+    const val AI_ENDGAME_ADVANTAGE_RATIO = 1.75f // Total AI units / foreign units ratio that unlocks endgame push
+    const val AI_ENDGAME_OVERSTACK_RATIO = 1.45f // Frontline base overstack ratio (unitCount / maxUnits) that unlocks endgame push
 
     // Per-tactic multipliers & behavioral weights
     const val AI_AGGRESSIVE_INTERVAL_MULT = 0.72f
