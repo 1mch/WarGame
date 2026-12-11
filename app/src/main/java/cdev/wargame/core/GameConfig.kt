@@ -467,13 +467,13 @@ object GameConfig {
     val COLOR_GOLD = Color.parseColor("#FFC629")
 
     val FACTIONS = mapOf(
-        0 to Faction(0, "Neutral", Color.parseColor("#303336"), Color.parseColor("#303336"), Color.parseColor("#303336"), UnitShape.TRIANGLE),
+        0 to Faction(0, "Neutral", Color.parseColor("#313131"), Color.parseColor("#303336"), Color.parseColor("#303336"), UnitShape.TRIANGLE),
         1 to Faction(1, "Player", Color.parseColor("#FFC629"), Color.parseColor("#FFC629"), Color.parseColor("#FFC629"), UnitShape.TRIANGLE),
-        2 to Faction(2, "Pink", Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), UnitShape.TRIANGLE),
-        3 to Faction(3, "Purple", Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), UnitShape.TRIANGLE),
-        4 to Faction(4, "Azure", Color.parseColor("#49bcbc"), Color.parseColor("#49bcbc"), Color.parseColor("#49bcbc"), UnitShape.TRIANGLE),
+        2 to Faction(2, "Pink", Color.parseColor("#c571b4"), Color.parseColor("#bc49a5"), Color.parseColor("#bc49a5"), UnitShape.TRIANGLE),
+        3 to Faction(3, "Purple", Color.parseColor("#7e46b2"), Color.parseColor("#8449bc"), Color.parseColor("#8449bc"), UnitShape.TRIANGLE),
+        4 to Faction(4, "Azure", Color.parseColor("#49b0bc"), Color.parseColor("#49bcbc"), Color.parseColor("#49bcbc"), UnitShape.TRIANGLE),
         5 to Faction(5, "Green", Color.parseColor("#84bc49"), Color.parseColor("#84bc49"), Color.parseColor("#84bc49"), UnitShape.TRIANGLE),
-        6 to Faction(6, "Orange", Color.parseColor("#bc8649"), Color.parseColor("#bc8649"), Color.parseColor("#bc8649"), UnitShape.TRIANGLE)
+        6 to Faction(6, "Orange", Color.parseColor("#aa8151"), Color.parseColor("#bc8649"), Color.parseColor("#bc8649"), UnitShape.TRIANGLE)
     )
 
     fun getFaction(ownerId: Int): Faction {
