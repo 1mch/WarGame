@@ -422,7 +422,61 @@
     renderLevelList();
   }
 
-  async function openLevel(filename) {
+  function confirmLeaveIfDirty() {
+    if (!state.dirty || !state.currentFilename) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const modal = $("unsavedModal");
+      const msg = $("unsavedModalMsg");
+      const btnSave = $("btnModalSave");
+      const btnDiscard = $("btnModalDiscard");
+      const btnCancel = $("btnModalCancel");
+      msg.textContent = `Level "${state.currentFilename}" má neuložené zmeny. Chceš ich pred opustením uložiť?`;
+      modal.classList.remove("hidden");
+
+      const cleanup = () => {
+        modal.classList.add("hidden");
+        btnSave.removeEventListener("click", onSave);
+        btnDiscard.removeEventListener("click", onDiscard);
+        btnCancel.removeEventListener("click", onCancel);
+        modal.removeEventListener("click", onBackdrop);
+        window.removeEventListener("keydown", onKey);
+      };
+      const onSave = async () => {
+        cleanup();
+        const ok = await saveCurrentLevel();
+        resolve(ok);
+      };
+      const onDiscard = () => {
+        cleanup();
+        resolve(true);
+      };
+      const onCancel = () => {
+        cleanup();
+        resolve(false);
+      };
+      const onBackdrop = (e) => {
+        if (e.target === modal) onCancel();
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          onCancel();
+        }
+      };
+
+      btnSave.addEventListener("click", onSave);
+      btnDiscard.addEventListener("click", onDiscard);
+      btnCancel.addEventListener("click", onCancel);
+      modal.addEventListener("click", onBackdrop);
+      window.addEventListener("keydown", onKey);
+    });
+  }
+
+  async function openLevel(filename, skipDirtyCheck = false) {
+    if (!skipDirtyCheck && filename !== state.currentFilename) {
+      const canLeave = await confirmLeaveIfDirty();
+      if (!canLeave) return;
+    }
     const res = await fetch(`/api/levels/${encodeURIComponent(filename)}`);
     if (!res.ok) return;
     const json = await res.json();
@@ -439,7 +493,7 @@
   }
 
   async function saveCurrentLevel() {
-    if (!state.currentFilename) return;
+    if (!state.currentFilename) return false;
     const res = await fetch(`/api/levels/${encodeURIComponent(state.currentFilename)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -449,12 +503,16 @@
       setDirty(false);
       await refreshLevelList();
       showToast(`✅ Uložené: ${state.currentFilename}`);
+      return true;
     } else {
       showToast("❌ Chyba pri ukladaní!");
+      return false;
     }
   }
 
   async function createNewLevel(duplicate = false) {
+    const canLeave = await confirmLeaveIfDirty();
+    if (!canLeave) return;
     let payload = {};
     if (duplicate && state.currentFilename) {
       const copy = deepClone(state.levelData);
@@ -473,7 +531,7 @@
     if (res.ok) {
       const json = await res.json();
       await refreshLevelList();
-      await openLevel(json.filename);
+      await openLevel(json.filename, true);
       showToast(`✨ Vytvorený: ${json.filename}`);
     }
   }
@@ -971,9 +1029,16 @@
     // View options
     $("chkSnap").addEventListener("change", (e) => { canvas.snapToGrid = e.target.checked; });
     $("chkAvoid").addEventListener("change", (e) => { canvas.showAvoidance = e.target.checked; canvas.render(); });
-    $("chkHud").addEventListener("change", (e) => { canvas.showHudZone = e.target.checked; canvas.render(); });
     $("chkCoords").addEventListener("change", (e) => { canvas.showCoords = e.target.checked; canvas.render(); });
     $("chkMoveRegWithBase").addEventListener("change", (e) => { canvas.moveRegionWithBase = e.target.checked; });
+
+    // Warn before closing/reloading browser tab if there are unsaved changes
+    window.addEventListener("beforeunload", (e) => {
+      if (state.dirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
 
     // Level & Inspector inputs
     $("inpLevelName").addEventListener("input", (e) => {

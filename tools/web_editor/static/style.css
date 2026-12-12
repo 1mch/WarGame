@@ -838,6 +838,61 @@ html, body {
   padding: 2px 4px;
 }
 
+/* MODAL */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 14, 0.72);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+
+.modal-card {
+  width: min(390px, calc(100vw - 32px));
+  background: #141923;
+  border: 1px solid rgba(255, 198, 41, 0.35);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #FFC629;
+}
+
+.modal-msg {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #CBD5E1;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.modal-actions .btn-primary {
+  background: #FFC629;
+  color: #0B0D12;
+  border-color: #FFC629;
+  font-weight: 800;
+}
+
+.modal-actions .btn-primary:hover {
+  filter: brightness(1.08);
+}
+
 /* TOAST */
 .toast {
   position: fixed;

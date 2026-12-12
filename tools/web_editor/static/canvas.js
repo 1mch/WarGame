@@ -179,7 +179,6 @@
       this.snapToGrid = true;
       this.snapStep = 5;
       this.showAvoidance = false;
-      this.showHudZone = true;
       this.showCoords = true;
       this.regionEditMode = false;
       this.moveRegionWithBase = true;
@@ -681,29 +680,7 @@
       ctx.fillStyle = "#090D16";
       ctx.fillRect(tl.x, tl.y, fw, fh);
 
-      // 2. Top HUD Safe Zone (-300 .. -255)
-      if (this.showHudZone) {
-        const hudBot = this.toScreen(hw, -255);
-        const hudH = hudBot.y - tl.y;
-        ctx.fillStyle = "rgba(255, 198, 41, 0.07)";
-        ctx.fillRect(tl.x, tl.y, fw, hudH);
-        ctx.save();
-        ctx.strokeStyle = "rgba(255, 198, 41, 0.30)";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.moveTo(tl.x, hudBot.y);
-        ctx.lineTo(br.x, hudBot.y);
-        ctx.stroke();
-        ctx.restore();
-        ctx.fillStyle = "rgba(255, 198, 41, 0.55)";
-        ctx.font = "bold 9px 'Segoe UI', sans-serif";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillText("TOP HUD ZONE (Y: -300 .. -255)", tl.x + 6, tl.y + 4);
-      }
-
-      // 3. Tactical Grid (50 logical pts from center)
+      // 2. Tactical Grid (50 logical pts from center)
       ctx.strokeStyle = "rgba(255, 255, 255, 0.065)";
       ctx.lineWidth = 1;
       const step = this.config.gridStep || 50;

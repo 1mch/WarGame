@@ -171,10 +171,6 @@
               <span id="lblAvoid">Avoid</span>
             </label>
             <label class="toggle-item">
-              <input id="chkHud" type="checkbox" checked />
-              <span>HUD zóna</span>
-            </label>
-            <label class="toggle-item">
               <input id="chkCoords" type="checkbox" checked />
               <span>ID &amp; (X,Y)</span>
             </label>
@@ -434,6 +430,19 @@
           zmenu hodnôt. Pravý klik na vrchol = zmaž vrchol.
         </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- UNSAVED CHANGES MODAL -->
+  <div id="unsavedModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-title">NEULOŽENÉ ZMENY</div>
+      <div id="unsavedModalMsg" class="modal-msg">Level má neuložené zmeny. Chceš ich pred opustením uložiť?</div>
+      <div class="modal-actions">
+        <button id="btnModalCancel" class="btn btn-sm">Zrušiť</button>
+        <button id="btnModalDiscard" class="btn btn-sm btn-danger">Neuložiť</button>
+        <button id="btnModalSave" class="btn btn-sm btn-primary">💾 Uložiť zmeny</button>
+      </div>
     </div>
   </div>
 
