@@ -1,0 +1,182 @@
+{
+  "name": "Last Isthmus",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 22,
+  "shieldMoves2": 15,
+  "shieldMoves3": 10,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 235,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 0,
+      "y": -235,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -110,
+      "y": 155,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 110,
+      "y": 155,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -110,
+      "y": -155,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 110,
+      "y": -155,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 0,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 22,
+      "type": "large"
+    }
+  ],
+  "obstacles": [],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -150,
+          "y": -30
+        },
+        {
+          "x": -105,
+          "y": -30
+        },
+        {
+          "x": -60,
+          "y": -5
+        },
+        {
+          "x": -70,
+          "y": 35
+        },
+        {
+          "x": -160,
+          "y": 10
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 60,
+          "y": -15
+        },
+        {
+          "x": 105,
+          "y": -15
+        },
+        {
+          "x": 155,
+          "y": -30
+        },
+        {
+          "x": 160,
+          "y": 10
+        },
+        {
+          "x": 70,
+          "y": 30
+        }
+      ]
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": -70,
+      "y": 75,
+      "points": [
+        {
+          "x": -35,
+          "y": 5
+        },
+        {
+          "x": -5,
+          "y": -5
+        },
+        {
+          "x": 25,
+          "y": -25
+        },
+        {
+          "x": 35,
+          "y": -5
+        },
+        {
+          "x": -25,
+          "y": 25
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst2",
+      "x": 70,
+      "y": -80,
+      "points": [
+        {
+          "x": -35,
+          "y": 10
+        },
+        {
+          "x": -5,
+          "y": -5
+        },
+        {
+          "x": 25,
+          "y": -20
+        },
+        {
+          "x": 35,
+          "y": -5
+        },
+        {
+          "x": -25,
+          "y": 30
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    }
+  ]
+}

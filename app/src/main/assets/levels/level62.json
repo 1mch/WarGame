@@ -1,0 +1,90 @@
+{
+  "name": "Verdant Vortex",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 27,
+  "shieldMoves2": 18,
+  "shieldMoves3": 12,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 235,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -115,
+      "y": -195,
+      "ownerId": 2,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": 115,
+      "y": -195,
+      "ownerId": 3,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b4",
+      "x": -115,
+      "y": 85,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 115,
+      "y": 85,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": -225,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 0,
+      "y": 10,
+      "ownerId": 0,
+      "initialUnits": 22,
+      "type": "large"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -55,
+      "y": 125,
+      "radius": 15,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": 55,
+      "y": 125,
+      "radius": 15,
+      "type": "attractor"
+    },
+    {
+      "id": "obs3",
+      "x": 0,
+      "y": -110,
+      "radius": 16,
+      "type": "attractor"
+    }
+  ]
+}

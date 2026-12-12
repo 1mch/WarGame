@@ -1,0 +1,118 @@
+{
+  "name": "Twin Atolls",
+  "weight": 100,
+  "starTime2Sec": 80,
+  "starTime3Sec": 50,
+  "shieldMoves1": 29,
+  "shieldMoves2": 20,
+  "shieldMoves3": 13,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -105,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 110,
+      "y": -220,
+      "ownerId": 2,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -110,
+      "y": -195,
+      "ownerId": 3,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 105,
+      "y": 185,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -20,
+      "y": 120,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 15,
+      "y": -110,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -105,
+      "y": 15,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "large"
+    },
+    {
+      "id": "b8",
+      "x": 105,
+      "y": -20,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "large"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 45,
+      "y": 70,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": -45,
+      "y": -70,
+      "radius": 14,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -20,
+          "y": -25
+        },
+        {
+          "x": 15,
+          "y": -15
+        },
+        {
+          "x": 40,
+          "y": 20
+        },
+        {
+          "x": 0,
+          "y": 30
+        },
+        {
+          "x": -30,
+          "y": 10
+        }
+      ]
+    }
+  ]
+}

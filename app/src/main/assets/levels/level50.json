@@ -1,0 +1,138 @@
+{
+  "name": "Shattered Ridge",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 22,
+  "shieldMoves2": 15,
+  "shieldMoves3": 10,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -90,
+      "y": 220,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 95,
+      "y": -220,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": 75,
+      "y": 195,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -110,
+      "y": 85,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 110,
+      "y": -85,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": -75,
+      "y": -195,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -15,
+      "y": -10,
+      "ownerId": 0,
+      "initialUnits": 20,
+      "type": "large"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -85,
+      "y": -40,
+      "radius": 14,
+      "type": "attractor"
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": 10,
+      "y": 90,
+      "points": [
+        {
+          "x": -75,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": -5
+        },
+        {
+          "x": 70,
+          "y": -25
+        },
+        {
+          "x": 75,
+          "y": 5
+        },
+        {
+          "x": -70,
+          "y": 30
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst2",
+      "x": -15,
+      "y": -110,
+      "points": [
+        {
+          "x": -70,
+          "y": 20
+        },
+        {
+          "x": -5,
+          "y": -15
+        },
+        {
+          "x": 65,
+          "y": -30
+        },
+        {
+          "x": 70,
+          "y": -10
+        },
+        {
+          "x": -65,
+          "y": 40
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    }
+  ]
+}

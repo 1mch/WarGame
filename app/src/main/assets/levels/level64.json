@@ -1,0 +1,190 @@
+{
+  "name": "Jagged Coast",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 22,
+  "shieldMoves2": 15,
+  "shieldMoves3": 10,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 105,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 100,
+      "y": -225,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": 110,
+      "y": 75,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 110,
+      "y": -75,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -15,
+      "y": 155,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": -15,
+      "y": -155,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -105,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 20,
+      "type": "large"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 25,
+      "y": 0,
+      "radius": 16,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -145,
+          "y": 175
+        },
+        {
+          "x": -145,
+          "y": 125
+        },
+        {
+          "x": -100,
+          "y": 110
+        },
+        {
+          "x": -80,
+          "y": 150
+        },
+        {
+          "x": -110,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": -145,
+          "y": -130
+        },
+        {
+          "x": -145,
+          "y": -175
+        },
+        {
+          "x": -95,
+          "y": -185
+        },
+        {
+          "x": -85,
+          "y": -135
+        },
+        {
+          "x": -115,
+          "y": -100
+        }
+      ]
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": 15,
+      "y": 75,
+      "points": [
+        {
+          "x": -40,
+          "y": 15
+        },
+        {
+          "x": -5,
+          "y": -5
+        },
+        {
+          "x": 30,
+          "y": -30
+        },
+        {
+          "x": 40,
+          "y": -15
+        },
+        {
+          "x": -30,
+          "y": 30
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst2",
+      "x": 15,
+      "y": -75,
+      "points": [
+        {
+          "x": -25,
+          "y": -35
+        },
+        {
+          "x": 5,
+          "y": -10
+        },
+        {
+          "x": 40,
+          "y": 20
+        },
+        {
+          "x": 25,
+          "y": 35
+        },
+        {
+          "x": -40,
+          "y": -20
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    }
+  ]
+}

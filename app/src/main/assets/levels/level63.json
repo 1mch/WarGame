@@ -1,0 +1,113 @@
+{
+  "name": "Sunken Crater",
+  "weight": 100,
+  "starTime2Sec": 90,
+  "starTime3Sec": 55,
+  "shieldMoves1": 36,
+  "shieldMoves2": 24,
+  "shieldMoves3": 16,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -95,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b2",
+      "x": 105,
+      "y": 210,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": 95,
+      "y": -225,
+      "ownerId": 3,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -105,
+      "y": -210,
+      "ownerId": 5,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 0,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b6",
+      "x": -120,
+      "y": 45,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 120,
+      "y": -45,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": 15,
+      "y": 125,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b9",
+      "x": -15,
+      "y": -125,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -60,
+      "y": -70,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 60,
+      "y": 70,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs3",
+      "x": -55,
+      "y": 65,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs4",
+      "x": 55,
+      "y": -65,
+      "radius": 14,
+      "type": "attractor"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "name": "Glass Pass",
+  "weight": 100,
+  "starTime2Sec": 80,
+  "starTime3Sec": 50,
+  "shieldMoves1": 24,
+  "shieldMoves2": 17,
+  "shieldMoves3": 11,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 235,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 0,
+      "y": -235,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -115,
+      "y": 150,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 115,
+      "y": 140,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b5",
+      "x": -115,
+      "y": -140,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 115,
+      "y": -150,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -75,
+      "y": 10,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 75,
+      "y": -10,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": -25,
+      "y": 105,
+      "points": [
+        {
+          "x": -65,
+          "y": -15
+        },
+        {
+          "x": 0,
+          "y": -10
+        },
+        {
+          "x": 65,
+          "y": 0
+        },
+        {
+          "x": 65,
+          "y": 25
+        },
+        {
+          "x": -65,
+          "y": 5
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst2",
+      "x": -5,
+      "y": -10,
+      "points": [
+        {
+          "x": -40,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": -5
+        },
+        {
+          "x": 40,
+          "y": -25
+        },
+        {
+          "x": 45,
+          "y": -5
+        },
+        {
+          "x": -35,
+          "y": 25
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst3",
+      "x": 25,
+      "y": -110,
+      "points": [
+        {
+          "x": -60,
+          "y": -25
+        },
+        {
+          "x": 0,
+          "y": -5
+        },
+        {
+          "x": 65,
+          "y": 5
+        },
+        {
+          "x": 60,
+          "y": 25
+        },
+        {
+          "x": -65,
+          "y": -5
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    }
+  ]
+}

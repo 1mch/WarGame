@@ -1,0 +1,98 @@
+{
+  "name": "Spiral Drift",
+  "weight": 100,
+  "starTime2Sec": 80,
+  "starTime3Sec": 50,
+  "shieldMoves1": 33,
+  "shieldMoves2": 23,
+  "shieldMoves3": 15,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -110,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 110,
+      "y": 215,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": 110,
+      "y": -225,
+      "ownerId": 3,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b4",
+      "x": -110,
+      "y": -215,
+      "ownerId": 4,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 0,
+      "y": 135,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 110,
+      "y": 10,
+      "ownerId": 0,
+      "initialUnits": 15,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 0,
+      "y": -135,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": -110,
+      "y": -10,
+      "ownerId": 0,
+      "initialUnits": 15,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 0,
+      "y": 0,
+      "radius": 16,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": -50,
+      "y": 70,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs3",
+      "x": 50,
+      "y": -70,
+      "radius": 14,
+      "type": "rock"
+    }
+  ]
+}

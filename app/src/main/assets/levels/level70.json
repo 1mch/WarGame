@@ -1,0 +1,143 @@
+{
+  "name": "Iron Reef",
+  "weight": 100,
+  "starTime2Sec": 80,
+  "starTime3Sec": 50,
+  "shieldMoves1": 33,
+  "shieldMoves2": 23,
+  "shieldMoves3": 15,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -110,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 110,
+      "y": 225,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": -110,
+      "y": -225,
+      "ownerId": 3,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 110,
+      "y": -225,
+      "ownerId": 4,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b5",
+      "x": 0,
+      "y": 110,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": -110,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -115,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 115,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 0,
+      "y": 210,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 0,
+      "y": -210,
+      "radius": 14,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -85,
+          "y": 25
+        },
+        {
+          "x": -55,
+          "y": 5
+        },
+        {
+          "x": -20,
+          "y": -15
+        },
+        {
+          "x": -5,
+          "y": 5
+        },
+        {
+          "x": -65,
+          "y": 50
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 5,
+          "y": -10
+        },
+        {
+          "x": 40,
+          "y": -25
+        },
+        {
+          "x": 70,
+          "y": -45
+        },
+        {
+          "x": 85,
+          "y": -25
+        },
+        {
+          "x": 20,
+          "y": 15
+        }
+      ]
+    }
+  ]
+}

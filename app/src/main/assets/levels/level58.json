@@ -1,0 +1,143 @@
+{
+  "name": "Red Canyon",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 24,
+  "shieldMoves2": 17,
+  "shieldMoves3": 11,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 100,
+      "y": 230,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -100,
+      "y": -230,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -105,
+      "y": 195,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 105,
+      "y": -195,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 10,
+      "y": 95,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": -15,
+      "y": -95,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": -115,
+      "y": 25,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": 115,
+      "y": -25,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -15,
+      "y": 15,
+      "radius": 15,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 35,
+      "y": -15,
+      "radius": 15,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -60,
+          "y": 125
+        },
+        {
+          "x": -30,
+          "y": 155
+        },
+        {
+          "x": 10,
+          "y": 180
+        },
+        {
+          "x": -5,
+          "y": 205
+        },
+        {
+          "x": -80,
+          "y": 150
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 0,
+          "y": -195
+        },
+        {
+          "x": 40,
+          "y": -180
+        },
+        {
+          "x": 80,
+          "y": -155
+        },
+        {
+          "x": 70,
+          "y": -130
+        },
+        {
+          "x": -10,
+          "y": -175
+        }
+      ]
+    }
+  ]
+}

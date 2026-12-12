@@ -1,0 +1,165 @@
+{
+  "name": "Amber Delta",
+  "weight": 100,
+  "starTime2Sec": 80,
+  "starTime3Sec": 50,
+  "shieldMoves1": 29,
+  "shieldMoves2": 20,
+  "shieldMoves3": 13,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 235,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -115,
+      "y": -220,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": 115,
+      "y": -220,
+      "ownerId": 5,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -105,
+      "y": 75,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium",
+      "region": [
+        {
+          "x": -65,
+          "y": 65
+        },
+        {
+          "x": -85,
+          "y": 110
+        },
+        {
+          "x": -115,
+          "y": 115
+        },
+        {
+          "x": -150,
+          "y": 85
+        },
+        {
+          "x": -125,
+          "y": 40
+        },
+        {
+          "x": -90,
+          "y": 35
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "x": 105,
+      "y": 55,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium",
+      "region": [
+        {
+          "x": 70,
+          "y": 55
+        },
+        {
+          "x": 75,
+          "y": 20
+        },
+        {
+          "x": 135,
+          "y": 25
+        },
+        {
+          "x": 140,
+          "y": 65
+        },
+        {
+          "x": 105,
+          "y": 90
+        }
+      ]
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": -35,
+      "ownerId": 0,
+      "initialUnits": 22,
+      "type": "large",
+      "region": [
+        {
+          "x": -25,
+          "y": -5
+        },
+        {
+          "x": -40,
+          "y": -40
+        },
+        {
+          "x": -15,
+          "y": -75
+        },
+        {
+          "x": 25,
+          "y": -70
+        },
+        {
+          "x": 45,
+          "y": -35
+        },
+        {
+          "x": 20,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "b7",
+      "x": -25,
+      "y": 130,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": 20,
+      "y": -165,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -55,
+      "y": -125,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 60,
+      "y": -120,
+      "radius": 14,
+      "type": "attractor"
+    }
+  ]
+}

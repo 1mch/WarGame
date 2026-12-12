@@ -1,0 +1,175 @@
+{
+  "name": "Eclipse Nexus",
+  "weight": 100,
+  "starTime2Sec": 105,
+  "starTime3Sec": 65,
+  "shieldMoves1": 40,
+  "shieldMoves2": 27,
+  "shieldMoves3": 18,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 235,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -115,
+      "y": 130,
+      "ownerId": 2,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": 115,
+      "y": 130,
+      "ownerId": 3,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -115,
+      "y": -205,
+      "ownerId": 4,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 115,
+      "y": -205,
+      "ownerId": 5,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b7",
+      "x": -115,
+      "y": -45,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": 115,
+      "y": -45,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b9",
+      "x": 0,
+      "y": -195,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -50,
+      "y": 75,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": 50,
+      "y": 75,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs3",
+      "x": -55,
+      "y": -110,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs4",
+      "x": 55,
+      "y": -110,
+      "radius": 14,
+      "type": "rock"
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": 0,
+      "y": 120,
+      "points": [
+        {
+          "x": -45,
+          "y": -15
+        },
+        {
+          "x": 0,
+          "y": -5
+        },
+        {
+          "x": 50,
+          "y": -5
+        },
+        {
+          "x": 45,
+          "y": 10
+        },
+        {
+          "x": -50,
+          "y": 10
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst2",
+      "x": 5,
+      "y": -90,
+      "points": [
+        {
+          "x": -35,
+          "y": -10
+        },
+        {
+          "x": 0,
+          "y": -5
+        },
+        {
+          "x": 35,
+          "y": 0
+        },
+        {
+          "x": 35,
+          "y": 15
+        },
+        {
+          "x": -40,
+          "y": 5
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "name": "Chaos Basin",
+  "weight": 100,
+  "starTime2Sec": 90,
+  "starTime3Sec": 55,
+  "shieldMoves1": 36,
+  "shieldMoves2": 24,
+  "shieldMoves3": 16,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -110,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 115,
+      "y": 175,
+      "ownerId": 2,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": -115,
+      "y": -175,
+      "ownerId": 3,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 110,
+      "y": -225,
+      "ownerId": 5,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b5",
+      "x": 0,
+      "y": 195,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": -195,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 0,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 22,
+      "type": "large"
+    },
+    {
+      "id": "b8",
+      "x": -110,
+      "y": 30,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b9",
+      "x": 110,
+      "y": -30,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 55,
+      "y": 85,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": -55,
+      "y": -85,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs3",
+      "x": -60,
+      "y": -10,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs4",
+      "x": 60,
+      "y": 10,
+      "radius": 14,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -40,
+          "y": 80
+        },
+        {
+          "x": -30,
+          "y": 100
+        },
+        {
+          "x": -50,
+          "y": 120
+        },
+        {
+          "x": -80,
+          "y": 105
+        },
+        {
+          "x": -70,
+          "y": 80
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 50,
+          "y": -70
+        },
+        {
+          "x": 20,
+          "y": -90
+        },
+        {
+          "x": 35,
+          "y": -115
+        },
+        {
+          "x": 65,
+          "y": -115
+        },
+        {
+          "x": 75,
+          "y": -90
+        }
+      ]
+    }
+  ]
+}

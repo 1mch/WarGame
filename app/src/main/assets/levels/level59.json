@@ -1,0 +1,176 @@
+{
+  "name": "Cracked Bastion",
+  "weight": 100,
+  "starTime2Sec": 90,
+  "starTime3Sec": 55,
+  "shieldMoves1": 31,
+  "shieldMoves2": 21,
+  "shieldMoves3": 14,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -110,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "medium"
+    },
+    {
+      "id": "b2",
+      "x": 115,
+      "y": 215,
+      "ownerId": 3,
+      "initialUnits": 24,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": 0,
+      "y": -230,
+      "ownerId": 2,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b4",
+      "x": 0,
+      "y": 10,
+      "ownerId": 0,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b5",
+      "x": -115,
+      "y": -45,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 115,
+      "y": -45,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 0,
+      "y": 155,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b8",
+      "x": -90,
+      "y": -165,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b9",
+      "x": 90,
+      "y": -165,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": -70,
+      "y": 70,
+      "points": [
+        {
+          "x": -40,
+          "y": 20
+        },
+        {
+          "x": -5,
+          "y": -10
+        },
+        {
+          "x": 35,
+          "y": -30
+        },
+        {
+          "x": 45,
+          "y": -10
+        },
+        {
+          "x": -25,
+          "y": 40
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst2",
+      "x": 65,
+      "y": 75,
+      "points": [
+        {
+          "x": -30,
+          "y": -30
+        },
+        {
+          "x": 5,
+          "y": -5
+        },
+        {
+          "x": 40,
+          "y": 15
+        },
+        {
+          "x": 30,
+          "y": 35
+        },
+        {
+          "x": -40,
+          "y": -15
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst3",
+      "x": 0,
+      "y": -90,
+      "points": [
+        {
+          "x": -55,
+          "y": -15
+        },
+        {
+          "x": 0,
+          "y": -10
+        },
+        {
+          "x": 55,
+          "y": 0
+        },
+        {
+          "x": 55,
+          "y": 15
+        },
+        {
+          "x": -55,
+          "y": 0
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    }
+  ]
+}

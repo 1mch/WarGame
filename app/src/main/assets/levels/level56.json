@@ -1,0 +1,182 @@
+{
+  "name": "Broken Arch",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 22,
+  "shieldMoves2": 15,
+  "shieldMoves3": 10,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 235,
+      "ownerId": 1,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 0,
+      "y": -235,
+      "ownerId": 2,
+      "initialUnits": 26,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -120,
+      "y": 130,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 120,
+      "y": 115,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b5",
+      "x": -120,
+      "y": -115,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 120,
+      "y": -130,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 0,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 22,
+      "type": "large"
+    }
+  ],
+  "obstacles": [],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -90,
+          "y": -45
+        },
+        {
+          "x": -70,
+          "y": -5
+        },
+        {
+          "x": -55,
+          "y": 35
+        },
+        {
+          "x": -80,
+          "y": 45
+        },
+        {
+          "x": -115,
+          "y": -35
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 55,
+          "y": 35
+        },
+        {
+          "x": 70,
+          "y": -5
+        },
+        {
+          "x": 90,
+          "y": -45
+        },
+        {
+          "x": 110,
+          "y": -40
+        },
+        {
+          "x": 80,
+          "y": 45
+        }
+      ]
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": 0,
+      "y": 100,
+      "points": [
+        {
+          "x": -75,
+          "y": -10
+        },
+        {
+          "x": 20,
+          "y": 10
+        },
+        {
+          "x": 65,
+          "y": 5
+        },
+        {
+          "x": 45,
+          "y": 25
+        },
+        {
+          "x": -55,
+          "y": 10
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    },
+    {
+      "id": "dst2",
+      "x": 0,
+      "y": -105,
+      "points": [
+        {
+          "x": -60,
+          "y": -5
+        },
+        {
+          "x": 0,
+          "y": -5
+        },
+        {
+          "x": 30,
+          "y": -15
+        },
+        {
+          "x": 80,
+          "y": 0
+        },
+        {
+          "x": -40,
+          "y": 15
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "name": "Gravity Well",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 24,
+  "shieldMoves2": 17,
+  "shieldMoves3": 11,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 230,
+      "ownerId": 1,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 0,
+      "y": -230,
+      "ownerId": 2,
+      "initialUnits": 28,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": -115,
+      "y": 125,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b4",
+      "x": 115,
+      "y": 110,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": -110,
+      "y": -110,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 115,
+      "y": -125,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": -45,
+      "y": 5,
+      "ownerId": 0,
+      "initialUnits": 15,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 55,
+      "y": -15,
+      "ownerId": 0,
+      "initialUnits": 15,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": 0,
+      "y": 105,
+      "radius": 15,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": 0,
+      "y": -105,
+      "radius": 15,
+      "type": "attractor"
+    },
+    {
+      "id": "obs3",
+      "x": -95,
+      "y": 5,
+      "radius": 15,
+      "type": "rock"
+    },
+    {
+      "id": "obs4",
+      "x": 100,
+      "y": 0,
+      "radius": 15,
+      "type": "rock"
+    }
+  ]
+}

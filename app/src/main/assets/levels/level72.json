@@ -1,0 +1,131 @@
+{
+  "name": "Wild Frontier",
+  "weight": 100,
+  "starTime2Sec": 105,
+  "starTime3Sec": 65,
+  "shieldMoves1": 40,
+  "shieldMoves2": 27,
+  "shieldMoves3": 18,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -105,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 115,
+      "y": 200,
+      "ownerId": 2,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": -115,
+      "y": -15,
+      "ownerId": 3,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": 115,
+      "y": -35,
+      "ownerId": 4,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 0,
+      "y": -230,
+      "ownerId": 5,
+      "initialUnits": 24,
+      "type": "large"
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": 115,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b7",
+      "x": 0,
+      "y": -105,
+      "ownerId": 0,
+      "initialUnits": 16,
+      "type": "large"
+    },
+    {
+      "id": "b8",
+      "x": -105,
+      "y": -185,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b9",
+      "x": 105,
+      "y": -185,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -55,
+      "y": 80,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": 55,
+      "y": 55,
+      "radius": 14,
+      "type": "rock"
+    }
+  ],
+  "destructibleRegions": [
+    {
+      "id": "dst1",
+      "x": 0,
+      "y": 10,
+      "points": [
+        {
+          "x": -50,
+          "y": 5
+        },
+        {
+          "x": -5,
+          "y": -10
+        },
+        {
+          "x": 45,
+          "y": -15
+        },
+        {
+          "x": 50,
+          "y": 5
+        },
+        {
+          "x": -45,
+          "y": 25
+        }
+      ],
+      "hp": 1,
+      "blockSize": 4,
+      "gap": 1
+    }
+  ]
+}

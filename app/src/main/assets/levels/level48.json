@@ -1,0 +1,135 @@
+{
+  "name": "Winding Gorge",
+  "weight": 100,
+  "starTime2Sec": 65,
+  "starTime3Sec": 40,
+  "shieldMoves1": 22,
+  "shieldMoves2": 15,
+  "shieldMoves3": 10,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -85,
+      "y": 225,
+      "ownerId": 1,
+      "initialUnits": 25,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": 85,
+      "y": -225,
+      "ownerId": 2,
+      "initialUnits": 25,
+      "type": "large"
+    },
+    {
+      "id": "b3",
+      "x": 45,
+      "y": 170,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -105,
+      "y": 80,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b5",
+      "x": 0,
+      "y": 10,
+      "ownerId": 0,
+      "initialUnits": 18,
+      "type": "large"
+    },
+    {
+      "id": "b6",
+      "x": 105,
+      "y": -75,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": -50,
+      "y": -170,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -15,
+      "y": 110,
+      "radius": 15,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 25,
+      "y": -110,
+      "radius": 15,
+      "type": "rock"
+    }
+  ],
+  "blockedRegions": [
+    {
+      "id": "blk1",
+      "points": [
+        {
+          "x": -140,
+          "y": -45
+        },
+        {
+          "x": -90,
+          "y": -60
+        },
+        {
+          "x": -35,
+          "y": -75
+        },
+        {
+          "x": -25,
+          "y": -45
+        },
+        {
+          "x": -130,
+          "y": -10
+        }
+      ]
+    },
+    {
+      "id": "blk2",
+      "points": [
+        {
+          "x": 30,
+          "y": 75
+        },
+        {
+          "x": 80,
+          "y": 55
+        },
+        {
+          "x": 130,
+          "y": 35
+        },
+        {
+          "x": 140,
+          "y": 60
+        },
+        {
+          "x": 40,
+          "y": 95
+        }
+      ]
+    }
+  ]
+}

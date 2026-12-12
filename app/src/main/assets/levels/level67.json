@@ -1,0 +1,114 @@
+{
+  "name": "Rift Archipelago",
+  "weight": 100,
+  "starTime2Sec": 100,
+  "starTime3Sec": 60,
+  "shieldMoves1": 45,
+  "shieldMoves2": 31,
+  "shieldMoves3": 20,
+  "bases": [
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 235,
+      "ownerId": 1,
+      "initialUnits": 25,
+      "type": "large"
+    },
+    {
+      "id": "b2",
+      "x": -120,
+      "y": 95,
+      "ownerId": 2,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": 120,
+      "y": 80,
+      "ownerId": 3,
+      "initialUnits": 20,
+      "type": "medium"
+    },
+    {
+      "id": "b4",
+      "x": -115,
+      "y": -210,
+      "ownerId": 4,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b5",
+      "x": 115,
+      "y": -210,
+      "ownerId": 5,
+      "initialUnits": 22,
+      "type": "medium"
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": 90,
+      "ownerId": 0,
+      "initialUnits": 12,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": 0,
+      "y": -35,
+      "ownerId": 0,
+      "initialUnits": 22,
+      "type": "large"
+    },
+    {
+      "id": "b8",
+      "x": -115,
+      "y": -65,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b9",
+      "x": 115,
+      "y": -75,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b10",
+      "x": 0,
+      "y": -185,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -55,
+      "y": 155,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs2",
+      "x": 55,
+      "y": 155,
+      "radius": 14,
+      "type": "attractor"
+    },
+    {
+      "id": "obs3",
+      "x": 0,
+      "y": -115,
+      "radius": 14,
+      "type": "rock"
+    }
+  ]
+}

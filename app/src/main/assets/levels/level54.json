@@ -1,0 +1,105 @@
+{
+  "name": "Slingshot Valley",
+  "weight": 100,
+  "starTime2Sec": 75,
+  "starTime3Sec": 45,
+  "shieldMoves1": 24,
+  "shieldMoves2": 17,
+  "shieldMoves3": 11,
+  "bases": [
+    {
+      "id": "b1",
+      "x": -105,
+      "y": 220,
+      "ownerId": 1,
+      "initialUnits": 24,
+      "type": "medium"
+    },
+    {
+      "id": "b2",
+      "x": 105,
+      "y": -220,
+      "ownerId": 2,
+      "initialUnits": 24,
+      "type": "medium"
+    },
+    {
+      "id": "b3",
+      "x": 105,
+      "y": 210,
+      "ownerId": 0,
+      "initialUnits": 18,
+      "type": "large"
+    },
+    {
+      "id": "b4",
+      "x": -105,
+      "y": -210,
+      "ownerId": 0,
+      "initialUnits": 18,
+      "type": "large"
+    },
+    {
+      "id": "b5",
+      "x": 0,
+      "y": 125,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": -125,
+      "ownerId": 0,
+      "initialUnits": 10,
+      "type": "small"
+    },
+    {
+      "id": "b7",
+      "x": -95,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    },
+    {
+      "id": "b8",
+      "x": 95,
+      "y": 0,
+      "ownerId": 0,
+      "initialUnits": 14,
+      "type": "medium"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs1",
+      "x": -30,
+      "y": 45,
+      "radius": 15,
+      "type": "attractor"
+    },
+    {
+      "id": "obs2",
+      "x": 30,
+      "y": -45,
+      "radius": 15,
+      "type": "attractor"
+    },
+    {
+      "id": "obs3",
+      "x": 35,
+      "y": 55,
+      "radius": 14,
+      "type": "rock"
+    },
+    {
+      "id": "obs4",
+      "x": -35,
+      "y": -55,
+      "radius": 14,
+      "type": "rock"
+    }
+  ]
+}
